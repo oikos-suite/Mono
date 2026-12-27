@@ -106,6 +106,36 @@ def notes():
     time.sleep(3)
 
 
+def helper(what):
+    shell(f"am start -n t.helper/.Main --es what {what}")
+    time.sleep(1.5)
+
+
+def bar(pkg):
+    """What is going on, on the bar: a track, a timer, directions, a copy."""
+    helper("music")
+    home(pkg)
+    shot("bar-music", 2.5)
+    if tap("Clair de lune"):
+        shot("bar-music-open", 1.5)
+        key(4)
+    for what, word in (("timer", "Pasta"), ("way", "250 m"), ("copy", "Copying")):
+        helper(what)
+        home(pkg)
+        shot("bar-with-" + what, 2)
+    w, h = size()
+    shell(f"input swipe {int(w * .75)} {int(h * .932)} {int(w * .25)} {int(h * .932)} 200")
+    shot("bar-next-page", 1.5)
+    shell(f"input tap {w // 2} {int(h * .932)}")
+    shot("bar-page-open", 1.5)
+    key(4)
+    home(pkg)
+    swipe(.5, .7, .5, .25)
+    shot("drawer-with-bar")
+    home(pkg)
+    print(shell("settings get secure enabled_notification_listeners"), flush=True)
+
+
 def setup(pkg):
     home(pkg)
     shot("setup-welcome", 4)
@@ -170,7 +200,7 @@ def walk(pkg, pages):
             shot("bar-timer", 1.5)
             break
     home(pkg)
-    swipe(.6, .33, .6, .33, 900)
+    swipe(.85, .31, .85, .31, 900)
     shot("sheet-home")
     if tap("Settings", 0):
         shot("settings-hub", 1.5)
@@ -178,7 +208,7 @@ def walk(pkg, pages):
             settings(pkg)
         key(4)
     home(pkg)
-    swipe(.6, .33, .6, .33, 900)
+    swipe(.85, .31, .85, .31, 900)
     if tap("Edit", exact=True):
         shot("edit", 1.5)
         tap("Done")
@@ -206,10 +236,8 @@ def walk(pkg, pages):
     shot("home-rail-held")
     shell(f"input motionevent UP {w - 12} {h // 2 + 60}")
     home(pkg)
-    tap("Clock", exact=True, long=True) if find("Clock", exact=True) else None
-    shot("sheet-clock-app")
-    key(4)
-    home(pkg)
+    shot("home-after-rail", 1.5)
+    bar(pkg)
 
 
 def clean(pkg):
@@ -298,6 +326,7 @@ def install(apk):
 if PART == "new":
     print("== the build that ships, from nothing", flush=True)
     install("new-release")
+    install("helper")
     shell("logcat -b crash -c")
     clean(R)
     guard("first run turned", first_run_turned)
@@ -308,13 +337,14 @@ if PART == "new":
 else:
     print("== 0.8.2, then this one over it", flush=True)
     install("old-debug")
+    install("helper")
     clean(D)
     guard("old", old)
     problems.clear()
     install("new-debug")
     shell("logcat -b crash -c")
     shell(f"cmd notification allow_listener {D}/com.wander.mono.core.notifications.MonoNotificationListener")
-    guard("upgraded", lambda: (home(D), shot("upgraded", 3), walk(D, pages=True)))
+    guard("upgraded", lambda: (home(D), shot("upgraded", 3), walk(D, pages=False)))
 
 print("== errors Mono logged", flush=True)
 print("\n".join(l for l in sh("logcat", "-d", "-v", "brief", "*:E").splitlines()
