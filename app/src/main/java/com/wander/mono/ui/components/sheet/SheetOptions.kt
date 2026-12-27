@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -50,7 +51,7 @@ private fun Option(option: SheetOption, modifier: Modifier) {
             option.onChoose()
         },
         modifier = modifier.heightIn(min = 56.dp).semantics { role = Role.RadioButton },
-        shapes = ToggleButtonDefaults.shapes(
+        shapes = ToggleButtonShapes(
             shape = RoundedCornerShape(14.dp),
             pressedShape = RoundedCornerShape(20.dp),
             checkedShape = RoundedCornerShape(28.dp),
