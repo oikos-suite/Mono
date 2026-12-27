@@ -99,13 +99,16 @@ def home(pkg):
 
 
 def notes():
-    shell("cmd notification post -S messaging --conversation Lea --message 'Lea:See you at 7?' -t Lea m1 'See you at 7?'")
-    shell("cmd notification post -S bigtext -t Note n2 'Milk, bread and a very long line to see how it ends when it does not fit'")
+    """A text message through the phone's own app, and a timer in its clock: what a real phone would say."""
+    sh("emu", "sms", "send", "5551234", "See you at 7? I booked the table by the window")
+    shell("am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 900 "
+          "--ez android.intent.extra.alarm.SKIP_UI true")
+    time.sleep(3)
 
 
 def setup(pkg):
     home(pkg)
-    shot("setup-welcome", 2.5)
+    shot("setup-welcome", 4)
     tap("Get started")
     shot("setup-apps")
     for app in ("Phone", "Messag", "Camera", "Chrome", "Contacts", "Calendar"):
@@ -116,7 +119,7 @@ def setup(pkg):
     shot("setup-picked")
     tap("Another app")
     shot("setup-another-app", 2)
-    tap("Settings")
+    tap("Clock")
     shot("setup-back-from-drawer", 2)
     tap("Continue")
     shot("setup-access")
@@ -128,31 +131,57 @@ def setup(pkg):
     shell("am start -a android.settings.SETTINGS")
     time.sleep(2)
     home(pkg)
-    shot("setup-calendar", 2)
-    shell(f"pm grant {pkg} android.permission.READ_CALENDAR")
-    tap("Show my events")
+    shot("setup-after-access", 2)
+    if find("Allow", exact=True):
+        tap("Later", exact=True)
+    if find("Show my events"):
+        shot("setup-calendar")
+        tap("Show my events")
     shot("home", 2.5)
 
 
-def walk(pkg):
+def settings(pkg):
+    for page in ("Home", "Appearance", "Drawer", "Focus", "Privacy"):
+        if tap(page, 0):
+            shot("page-" + page, 1.5)
+            swipe(.5, .8, .5, .2)
+            swipe(.5, .8, .5, .1)
+            shot("page-" + page + "-end")
+            key(4)
+
+
+def walk(pkg, pages):
     notes()
     home(pkg)
     shot("home-notes", 2)
-    swipe(.5, .3, .5, .3, 900)
+    if find("See you"):
+        tap("See you")
+        shot("message-in-place", 1.5)
+        if find("Reply"):
+            tap("Reply")
+            shot("reply-bar", 1.5)
+            key(4)
+        key(4)
+    home(pkg)
+    for word in ("Timer", "Clock timer", "14:"):
+        at = find(word)
+        if at:
+            shell(f"input tap {at[0]} {at[1]}")
+            shot("bar-timer", 1.5)
+            break
+    home(pkg)
+    swipe(.6, .33, .6, .33, 900)
     shot("sheet-home")
     if tap("Settings", 0):
-        time.sleep(.12)
-        shot("settings-growing", 0)
-        shot("settings-hub")
-        for page in ("Home", "Appearance", "Drawer", "Focus", "Privacy"):
-            if tap(page, 0):
-                shot("page-" + page + "-growing", .05)
-                shot("page-" + page, 1.5)
-                swipe(.5, .8, .5, .2)
-                swipe(.5, .8, .5, .1)
-                shot("page-" + page + "-end")
-                key(4)
+        shot("settings-hub", 1.5)
+        if pages:
+            settings(pkg)
         key(4)
+    home(pkg)
+    swipe(.6, .33, .6, .33, 900)
+    if tap("Edit", exact=True):
+        shot("edit", 1.5)
+        tap("Done")
     home(pkg)
     swipe(.5, .75, .5, .25)
     shot("drawer")
@@ -164,20 +193,21 @@ def walk(pkg):
     shot("search")
     key(4), key(4), key(4)
     home(pkg)
-    for row in ("Settings", "Phone", "Camera"):
-        if find(row):
-            tap(row, long=True)
-            shot("sheet-app", 1.5)
-            break
-    key(4)
-    tap("Phone", 0) if find("Phone") else None
-    time.sleep(2)
+    if tap("Phone", long=True):
+        shot("sheet-app", 1.5)
+        key(4)
+    tap("Phone", 2)
+    crashed("open an app")
     home(pkg)
-    swipe(.98, .5, .98, .7, 700)
-    shot("home-rail")
+    shot("home-after-app")
+    w, h = size()
+    shell(f"input motionevent DOWN {w - 12} {h // 2}")
+    shell(f"input motionevent MOVE {w - 12} {h // 2 + 60}")
+    shot("home-rail-held")
+    shell(f"input motionevent UP {w - 12} {h // 2 + 60}")
     home(pkg)
-    swipe(.5, .2, .5, .6)
-    shot("pulled-down")
+    tap("Clock", exact=True, long=True) if find("Clock", exact=True) else None
+    shot("sheet-clock-app")
     key(4)
     home(pkg)
 
@@ -196,26 +226,22 @@ shell("settings put global development_settings_enabled 1")
 shell("settings put secure navigation_mode 2")
 shell("cmd overlay enable com.android.internal.systemui.navbar.gestural")
 
-print("== the build that ships, from nothing", flush=True)
-print(sh("install", "-g", "apks/new-release.apk"), flush=True)
-shell("appops set com.wander.mono POST_NOTIFICATION allow")
-shell("logcat -b crash -c")
-clean("com.wander.mono")
-guard("setup", lambda: setup("com.wander.mono"))
-guard("walk", lambda: walk("com.wander.mono"))
+PART = sys.argv[1]
+R, D = "com.wander.mono", "com.wander.mono.debug"
+for p in ("com.google.android.deskclock", "com.android.deskclock", "com.google.android.apps.messaging"):
+    shell(f"pm grant {p} android.permission.POST_NOTIFICATIONS")
 
 
 def turned():
     shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
-    home("com.wander.mono")
+    home(R)
     shot("landscape", 3)
     shell("settings put system user_rotation 0")
     shell("wm size 1600x2560; wm density 240; settings put system user_rotation 1")
     time.sleep(4)
-    home("com.wander.mono")
+    home(R)
     shot("wide", 3)
-    if find("Search"):
-        tap("Search", 2)
+    if tap("Search", 2):
         shell("input text ca")
         shot("wide-search")
         key(4), key(4), key(4)
@@ -223,44 +249,75 @@ def turned():
     time.sleep(3)
 
 
-guard("turned", turned)
-shell("cmd uimode night yes")
-home("com.wander.mono")
-shot("dark", 3)
-shell("settings put system font_scale 2.0")
-home("com.wander.mono")
-shot("font-200", 3)
-shell("settings put system font_scale 1.0; cmd uimode night no")
+def looks():
+    shell("cmd uimode night yes")
+    home(R)
+    shot("dark", 3)
+    swipe(.5, .75, .5, .25)
+    shot("dark-drawer")
+    shell("settings put system font_scale 2.0")
+    home(R)
+    shot("font-200", 3)
+    shell("settings put system font_scale 1.0; cmd uimode night no")
 
-print("== 0.8.2, then this one over it", flush=True)
-D = "com.wander.mono.debug"
-sh("uninstall", "com.wander.mono")
-print(sh("install", "-g", "apks/old-debug.apk"), flush=True)
-clean(D)
+
+def first_run_turned():
+    home(R)
+    shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+    shot("setup-landscape", 4)
+    shell("wm size 1600x2560; wm density 240")
+    time.sleep(4)
+    home(R)
+    shot("setup-wide", 3)
+    shell("settings put system user_rotation 0; wm size reset; wm density reset")
+    time.sleep(3)
 
 
 def old():
     home(D)
-    for _ in range(9):
-        for word in ("Continue", "Skip", "Start", "Add to home"):
-            if word == "Add to home" and find(word):
-                for app in ("Phone", "Camera", "Contacts", "Calendar"):
-                    at = find(app)
-                    shell(f"input tap {at[0]} {at[1]}") if at else None
-            at = find(word, exact=True)
+    shot("old-welcome", 3)
+    for n in range(8):
+        for word in ("Add to home", "Continue", "Skip", "Start"):
+            at = find(word)
             if at:
+                for app in ("Phone", "Camera", "Contacts", "Calendar") if find("Contacts") else ():
+                    a = find(app, exact=True)
+                    shell(f"input tap {a[0]} {a[1]}") if a else None
                 shell(f"input tap {at[0]} {at[1]}")
                 time.sleep(1.2)
                 break
-    shell(f"cmd notification allow_listener {D}/com.wander.mono.core.notifications.MonoNotificationListener")
+        else:
+            break
     shot("old-home", 2)
 
 
-guard("old", old)
-print(sh("install", "-r", "-g", "apks/new-debug.apk"), flush=True)
-guard("upgraded", lambda: (home(D), shot("upgraded", 3), walk(D)))
+def install(apk):
+    print(sh("install", "-r", "-g", f"apks/{apk}.apk"), flush=True)
+
+
+if PART == "new":
+    print("== the build that ships, from nothing", flush=True)
+    install("new-release")
+    shell("logcat -b crash -c")
+    clean(R)
+    guard("first run turned", first_run_turned)
+    guard("setup", lambda: setup(R))
+    guard("walk", lambda: walk(R, pages=False))
+    guard("turned", turned)
+    guard("looks", looks)
+else:
+    print("== 0.8.2, then this one over it", flush=True)
+    install("old-debug")
+    clean(D)
+    guard("old", old)
+    problems.clear()
+    install("new-debug")
+    shell("logcat -b crash -c")
+    shell(f"cmd notification allow_listener {D}/com.wander.mono.core.notifications.MonoNotificationListener")
+    guard("upgraded", lambda: (home(D), shot("upgraded", 3), walk(D, pages=True)))
 
 print("== errors Mono logged", flush=True)
-print("\n".join(l for l in sh("logcat", "-d", "-v", "brief", "*:E").splitlines() if "wander" in l.lower())[:4000])
+print("\n".join(l for l in sh("logcat", "-d", "-v", "brief", "*:E").splitlines()
+                if "wander" in l.lower() and "SurfaceFlinger" not in l)[:4000])
 print("PROBLEMS:", problems, flush=True)
 sys.exit(1 if any(p.startswith("crash") for p in problems) else 0)
