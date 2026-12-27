@@ -12,8 +12,8 @@ import com.wander.mono.ui.drawer.RailScrub
  * finger holds a letter home shows that letter's apps in place of its own ([shown]). Lifting on a
  * letter [land]s it for the drawer to open at ([landing]); lifting on ★, the top, leaves home as it is,
  * and on the lock that ends the rail of a phone with a private space goes there. Once landed, the letter
- * stays shown until the drawer covers home ([drawerCovers]), so nothing flickers as one hands over to
- * the other.
+ * stays shown until the drawer covers home, or closes before it does ([handedOver]), so nothing
+ * flickers as one hands over to the other.
  */
 @Stable
 class HomeRailState {
@@ -51,8 +51,8 @@ class HomeRailState {
         }
     }
 
-    /** The drawer now covers home: home goes back to showing itself, out of sight. */
-    fun drawerCovers() {
+    /** The drawer now covers home, or closed before it could: home goes back to showing itself. */
+    fun handedOver() {
         landed = -1
     }
 }

@@ -63,12 +63,27 @@ class LegibilityTest {
     }
 
     @Test
+    fun `a blurred wallpaper needs less of the base scrim, never less than the contrast asks for`() {
+        val light = WallpaperTone(listOf(0xFFF0EEE8.toInt()), supportsDarkText = true)
+        assertEquals(0.245f, scrimAlpha(light, lightSurface, darkText, share = 0.7f), 0.001f)
+        val night = WallpaperTone(listOf(black), supportsDarkText = false)
+        val alpha = scrimAlpha(night, lightSurface, darkText, share = 0.7f)
+        assertTrue(contrast(darkText, blend(lightSurface, black, alpha)) >= 4.5f)
+    }
+
+    @Test
+    fun `every line of text stands on the whole scrim`() {
+        val stops = scrimStops(height = 1000f, headerBottom = 200f, listTop = 700f, reach = 100f)
+        assertTrue(stops.filter { (at, _) -> at <= 0.2f || at >= 0.7f }.all { (_, strength) -> strength == 1f })
+    }
+
+    @Test
     fun `scrim is full at both edges and clear between header and list`() {
-        val stops = scrimStops(height = 1000f, headerBottom = 200f, listTop = 700f, reach = 100f).toMap()
+        val stops = scrimStops(height = 1000f, headerBottom = 200f, listTop = 700f, reach = 50f).toMap()
         assertEquals(1f, stops.getValue(0f), 0.001f)
         assertEquals(1f, stops.getValue(1f), 0.001f)
-        // 437.5 lies past the header's reach (300) and before the list's (600).
-        assertEquals(0f, stops.getValue(0.4375f), 0.001f)
+        // 437.5 lies next to the middle of the room between them (450).
+        assertEquals(0f, stops.getValue(0.4375f), 0.01f)
     }
 
     @Test

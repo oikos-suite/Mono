@@ -56,8 +56,8 @@ fun HomeScrimLayer(
             .homeScrim(
                 color = { scrim.value },
                 strength = { strength.value },
-                // Reachable, the header is under the list: one scrim rising from the rows covers both.
-                headerBottom = { if (reachable) -reach else edges.headerBottom },
+                // Reachable, the header is under the list: only the status bar stands at the top.
+                headerBottom = { if (reachable) 0f else edges.headerBottom },
                 listTop = { edges.listTop + listState.contentTop() },
                 reach = reach,
                 taper = { taper * (1f - strength.value) },

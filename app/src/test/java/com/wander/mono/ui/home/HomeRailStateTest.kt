@@ -17,7 +17,7 @@ class HomeRailStateTest {
     }
 
     @Test
-    fun `lifting on a letter lands it for the drawer and keeps it shown until the drawer covers home`() {
+    fun `lifting on a letter lands it for the drawer and keeps it shown until the drawer takes over`() {
         val rail = HomeRailState()
         var opened = false
         rail.hold(3)
@@ -26,7 +26,7 @@ class HomeRailStateTest {
         assertEquals(3, rail.shown)
         assertEquals(3, rail.landing.take())
         assertEquals(RailLanding.NONE, rail.landing.take())
-        rail.drawerCovers()
+        rail.handedOver()
         assertEquals(-1, rail.shown)
     }
 

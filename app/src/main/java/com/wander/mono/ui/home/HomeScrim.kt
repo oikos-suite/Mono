@@ -18,11 +18,10 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Draws the legibility scrim behind the header and the list only (spec 5.4): [color] (read at draw
- * time, so its tint easing in or out only redraws) at full
- * strength at the screen's top and bottom edges, easing out to nothing over [reach] px past the
- * header and before the list. The ease is a smoothstep sampled finely, so the falloff has no visible
- * edge. Positions and [strength] (0..1, the fade while the window is not focused) are read at draw
- * time, so scrolling and the fade only redraw.
+ * time, so its tint easing in or out only redraws) at full strength behind every line of both, easing
+ * out between them only when they stand far apart, in steps of [reach] px ([scrimStops]). The ease is a
+ * smoothstep sampled finely, so the falloff has no visible edge. Positions and [strength] (0..1, the fade while
+ * the window is not focused) are read at draw time, so scrolling and the fade only redraw.
  *
  * The outermost [taper] px on every side (read at draw time too) ease to nothing: the caller grows
  * it as the window loses focus, so when the system scales Mono's window (the recents gesture) but not
@@ -94,22 +93,20 @@ internal fun edgeStops(length: Float, taper: Float): List<Pair<Float, Float>> {
 }
 
 /**
- * Gradient stops as (fraction of [height], strength 0..1). The top holds full strength over the
- * upper half of the header, then eases to 0 by [reach] below [headerBottom]; the bottom rises from 0
- * at [reach] above [listTop] to full at the screen's bottom edge. As the gap between them closes
- * below room for both falloffs, a floor rises with it, reaching full everywhere when the content
- * meets: the scrim never jumps from one layout to the next.
+ * Gradient stops as (fraction of [height], strength 0..1): full behind the header, down to
+ * [headerBottom], and behind the list, from [listTop], since the scrim's alpha is measured for text to
+ * read on. Between them it thins toward the middle as they stand further apart: not at all up to
+ * [CLOSED_GAP] times [reach], as on a phone, where a dip would only draw a stripe across the
+ * wallpaper; to nothing from [OPEN_GAP] times, on a large window.
  */
 internal fun scrimStops(height: Float, headerBottom: Float, listTop: Float, reach: Float): List<Pair<Float, Float>> {
     if (height <= 0f) return listOf(0f to 1f, 1f to 1f)
-    val topHold = headerBottom * TOP_HOLD
-    val topEnd = headerBottom + reach
-    val bottomStart = listTop - reach
-    val floor = if (reach > 0f) (1f - (listTop - headerBottom) / (2 * reach)).coerceIn(0f, 1f) else 0f
-    fun strength(y: Float): Float {
-        val top = 1f - smoothstep(topHold, topEnd, y)
-        val bottom = smoothstep(bottomStart, height, y)
-        return maxOf(top, bottom, floor)
+    val middle = (headerBottom + listTop) / 2
+    val open = smoothstep(CLOSED_GAP * reach, OPEN_GAP * reach, listTop - headerBottom)
+    fun strength(y: Float): Float = when {
+        y <= headerBottom || y >= listTop -> 1f
+        y < middle -> 1f - open * smoothstep(headerBottom, middle, y)
+        else -> 1f - open * (1f - smoothstep(middle, listTop, y))
     }
     return (0..STEPS).map { step ->
         val fraction = step / STEPS.toFloat()
@@ -124,17 +121,17 @@ private fun smoothstep(from: Float, to: Float, x: Float): Float {
     return t * t * (SMOOTH_A - SMOOTH_B * t)
 }
 
-/** How far the scrim eases out into the empty space past the header and before the list. */
+/** What the room between the header and the list is counted in, for the scrim to open there. */
 internal val ScrimReach = 120.dp
+
+private const val CLOSED_GAP = 2f
+private const val OPEN_GAP = 8f
 
 /**
  * How far in from each window edge the scrim eases from nothing once the window is unfocused, so no
  * opaque band meets the border as the system scales the window.
  */
 internal val ScrimTaper = 24.dp
-
-/** How far down the header the top scrim holds full strength before easing out. */
-private const val TOP_HOLD = 0.4f
 
 /** The smoothstep polynomial, 3t² − 2t³. */
 private const val SMOOTH_A = 3f

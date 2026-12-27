@@ -42,20 +42,16 @@ import java.util.function.Consumer
 @Composable
 internal fun drawerBackdrop(look: DrawerLook, revealed: () -> Float): Color {
     val scheme = MaterialTheme.colorScheme
-    val legible = remember(look.tone, scheme.surface, scheme.onSurface) {
-        scrimAlpha(look.tone, scheme.surface.toArgb(), scheme.onSurface.toArgb())
+    val blurred = look.background == DrawerBackground.SoftBlur && blurredBehind(SOFT_BLUR_RADIUS, revealed)
+    // Measured for the list's faintest text, its details and letters: no halo helps them here.
+    val legible = remember(look.tone, scheme.surface, scheme.onSurfaceVariant, blurred) {
+        val share = if (blurred) SOFT_BLUR_VEIL else 1f
+        scrimAlpha(look.tone, scheme.surface.toArgb(), scheme.onSurfaceVariant.toArgb(), share)
     }
-    val highContrast = look.highContrast
-    val alpha = when (look.background) {
-        DrawerBackground.Solid -> return scheme.surface
-        // As home with a text shadow: no scrim, the shadow carries the text.
-        DrawerBackground.None -> homeScrimAlpha(legible, textShadow = true, highContrast = highContrast)
-        DrawerBackground.SoftBlur -> {
-            val base = if (blurredBehind(SOFT_BLUR_RADIUS, revealed)) legible * SOFT_BLUR_VEIL else legible
-            homeScrimAlpha(base, textShadow = false, highContrast = highContrast)
-        }
-        DrawerBackground.Scrim -> homeScrimAlpha(legible, textShadow = false, highContrast = highContrast)
-    }
+    if (look.background == DrawerBackground.Solid) return scheme.surface
+    // On the bare wallpaper, as home with a text shadow: no scrim, the shadow carries the text.
+    val bare = look.background == DrawerBackground.None
+    val alpha = homeScrimAlpha(legible, textShadow = bare, highContrast = look.highContrast)
     return scheme.surface.copy(alpha = alpha)
 }
 
@@ -123,7 +119,7 @@ private val SOFT_BLUR_RADIUS = 20.dp
 private const val BLUR_STEPS = 16
 
 /**
- * The blur evens the wallpaper out, so the veil over it needs only this share of home's measured
- * scrim to keep text legible without any shadow.
+ * The blur evens the wallpaper out, so the veil over it starts from only this share of home's base
+ * scrim; a wallpaper that works against the text still raises it.
  */
 private const val SOFT_BLUR_VEIL = 0.7f

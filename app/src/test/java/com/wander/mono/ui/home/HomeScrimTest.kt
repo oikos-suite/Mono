@@ -25,6 +25,11 @@ class HomeScrimTest {
     }
 
     @Test
+    fun `whole across a phone, where header and list stand close`() {
+        assertTrue(stops(gap = 2 * REACH).all { it.second == 1f })
+    }
+
+    @Test
     fun `full everywhere once the content meets`() {
         assertTrue(stops(gap = 0f).all { it.second == 1f })
         assertTrue(stops(gap = -50f).all { it.second == 1f })
@@ -32,8 +37,8 @@ class HomeScrimTest {
 
     @Test
     fun `strength changes continuously as the gap closes`() {
-        var previous = stops(gap = 3 * REACH)
-        var gap = 3 * REACH
+        var previous = stops(gap = 8 * REACH)
+        var gap = 8 * REACH
         while (gap > 0f) {
             gap -= 1f
             val next = stops(gap)
@@ -58,7 +63,7 @@ class HomeScrimTest {
     private companion object {
         const val HEIGHT = 2_400f
         const val HEADER = 600f
-        const val REACH = 300f
+        const val REACH = 150f
 
         /** A 1 px change in the gap moves no stop by more than this. */
         const val MAX_STEP = 0.02f

@@ -22,11 +22,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
 import com.wander.mono.ui.LauncherViewModel
+import com.wander.mono.ui.home.NotificationPreviewViewModel
 
 /**
  * A one-time chip on home, "Swipe up for all apps", from the end of setup until the drawer is
- * first opened, however it was opened; tapping it opens the drawer too. [hidden] folds it away
- * for a while (edit mode) without counting as seen. Place it where home is always composed.
+ * first opened, however it was opened; tapping it opens the drawer too. [hidden] (edit mode) or a
+ * reply being typed folds it away for a while without counting as seen. Place it where home is always composed.
  */
 @Composable
 fun SwipeHint(
@@ -34,15 +35,17 @@ fun SwipeHint(
     hidden: Boolean = false,
     hint: SwipeHintViewModel = viewModel(),
     launcher: LauncherViewModel = viewModel(),
+    previews: NotificationPreviewViewModel = viewModel(),
 ) {
     val shown by hint.shown.collectAsStateWithLifecycle()
     val drawerOpen by launcher.drawerOpen.collectAsStateWithLifecycle()
+    val replying by previews.replying.collectAsStateWithLifecycle()
     LaunchedEffect(drawerOpen) {
         if (drawerOpen) hint.drawerOpened()
     }
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
-        visible = shown && !hidden,
+        visible = shown && !hidden && replying == null,
         modifier = modifier,
         enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
