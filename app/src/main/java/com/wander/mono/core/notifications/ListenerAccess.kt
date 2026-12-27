@@ -1,5 +1,6 @@
 package com.wander.mono.core.notifications
 
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -47,6 +48,11 @@ class ListenerAccess @Inject constructor(@ApplicationContext private val context
         }
     }
 
+    /** Asked of the notification service itself: the setting that lists the listeners can lag behind it. */
     private fun isGranted(): Boolean =
-        context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            context.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(component)
+        } else {
+            context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+        }
 }

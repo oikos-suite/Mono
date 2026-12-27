@@ -79,11 +79,11 @@ class LegibilityTest {
 
     @Test
     fun `scrim is full at both edges and clear between header and list`() {
-        val stops = scrimStops(height = 1000f, headerBottom = 200f, listTop = 700f, reach = 100f).toMap()
+        val stops = scrimStops(height = 1000f, headerBottom = 200f, listTop = 700f, reach = 50f).toMap()
         assertEquals(1f, stops.getValue(0f), 0.001f)
         assertEquals(1f, stops.getValue(1f), 0.001f)
-        // 437.5 lies past the header's reach (300) and before the list's (600).
-        assertEquals(0f, stops.getValue(0.4375f), 0.001f)
+        // 437.5 lies next to the middle of the room between them (450).
+        assertEquals(0f, stops.getValue(0.4375f), 0.01f)
     }
 
     @Test

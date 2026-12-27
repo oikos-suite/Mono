@@ -204,6 +204,7 @@ fun LauncherApp(
                     HomeRailLayer(
                         homeRail, drawerState, homeIcons,
                         enabled = !drawerOpen && !editingOn && !quietOn && railOnList,
+                        drawerOpen = drawerOpen,
                         drawerMotion = drawerMotion,
                         onOpenDrawer = { launcher.openDrawer() },
                         onOpenPrivate = opener::openPrivateSpace,

@@ -25,8 +25,9 @@ import com.wander.mono.ui.home.HomeRailState
  * Letting go on a letter confirms with a light buzz and opens the drawer in place at that letter
  * ([DrawerMotion.openInPlace], then [onOpenDrawer]); the held letter fades with home behind the
  * drawer as it comes in. On the lock that ends the rail it goes to the private space ([onOpenPrivate]).
- * Once the drawer covers home, home goes back to showing itself. Every letter's icons are loaded ahead
- * ([PrewarmIcons]), so held letters draw complete from their first frame.
+ * Once the drawer covers home, or closes again ([drawerOpen]), home goes back to showing itself.
+ * Every letter's icons are loaded ahead ([PrewarmIcons]), so held letters draw complete from their
+ * first frame.
  */
 @Composable
 fun BoxScope.HomeRailLayer(
@@ -34,6 +35,7 @@ fun BoxScope.HomeRailLayer(
     drawer: DrawerUiState,
     icons: AppIcons,
     enabled: Boolean,
+    drawerOpen: Boolean,
     drawerMotion: DrawerMotion,
     onOpenDrawer: () -> Unit,
     onOpenPrivate: () -> Unit,
@@ -43,8 +45,10 @@ fun BoxScope.HomeRailLayer(
     val haptics = rememberMonoHaptics()
     // Every letter's icons in memory before a finger ever holds one: no icon blinks in on home.
     PrewarmIcons(drawer.groups, icons)
-    LaunchedEffect(rail, drawerMotion) {
-        snapshotFlow { drawerMotion.shown >= 1f }.collect { covered -> if (covered) rail.drawerCovers() }
+    LaunchedEffect(rail, drawerMotion, drawerOpen) {
+        // Closed while still coming in (a home press right after letting go), it never covers home.
+        if (!drawerOpen) rail.handedOver()
+        snapshotFlow { drawerMotion.shown >= 1f }.collect { covered -> if (covered) rail.handedOver() }
     }
     if (rail.scrub.active || rail.shown > 0) {
         HeldLetterGroup(

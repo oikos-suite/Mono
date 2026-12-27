@@ -200,7 +200,7 @@ Clock styles (setting): Default (above), Stacked (hours over minutes, like `ref:
 ### 5.4 Colour over arbitrary wallpapers
 
 - Theme: `MaterialExpressiveTheme` with `dynamicDarkColorScheme`/`dynamicLightColorScheme` from wallpaper.
-- **Legibility scrim:** home draws a vertical gradient scrim behind header and list only (not the whole screen): `surface` at alpha α behind the whole header and every row, eased (smoothstep, no visible band) to 0 over 120 dp past the header and before the list. A soft `surface` halo under home text carries legibility where the scrim thins. α is computed once per wallpaper change from `WallpaperManager.getWallpaperColors()` + `HINT_SUPPORTS_DARK_TEXT`:
+- **Legibility scrim:** home draws a vertical gradient scrim behind header and list only (not the whole screen): `surface` at alpha α behind the whole header and every row, even across a phone; where the two stand far apart (a large window) it eases (smoothstep, no visible band) to 0 halfway between them. A soft `surface` halo under home text carries legibility where the scrim thins. α is computed once per wallpaper change from `WallpaperManager.getWallpaperColors()` + `HINT_SUPPORTS_DARK_TEXT`:
   - dark-text-friendly wallpaper in light theme → α 0.35, `onSurface` text;
   - otherwise dark scheme text, α 0.45 (0.65 if wallpaper is busy, see below).
   - Listen to `WallpaperManager.OnColorsChangedListener` (no polling).
