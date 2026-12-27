@@ -49,7 +49,7 @@ fun SwipeHint(
     ) {
         SuggestionChip(
             onClick = { launcher.openDrawer() },
-            label = { Text(stringResource(R.string.home_empty_hint)) },
+            label = { Text(stringResource(R.string.home_swipe_hint)) },
             icon = {
                 Icon(painterResource(R.drawable.sym_keyboard_arrow_up), contentDescription = null)
             },

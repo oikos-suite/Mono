@@ -24,7 +24,7 @@
 
 ---
 
-Mono is a home screen with almost nothing on it: your favourite apps as **one vertical list of names**, and what they are doing right now shown **inline, right under the app doing it**. The song that is playing, your next meeting, the last message, a widget: each is a row next to its app, never a screen of its own.
+Mono is a home screen with almost nothing on it: your favourite apps as **one vertical list of names**, with what each has to say **in place, under its name**. What is going on right now (the song that is playing, a timer, a route) lives in **one bar under your thumb**, which is also where you search, reply and edit.
 
 Swipe up for every app, alphabetical, with a letter rail and a search that also finds shortcuts, contacts, settings pages and sums.
 
@@ -71,9 +71,10 @@ Yes. Every app, shortcut and launch goes through Android's <code>LauncherApps</c
 ## Key Capabilities
 
 ### Home
-* **Glance header**: A big clock, the date, your next alarm and, when no calendar row is shown, your next event.
+* **Glance header**: A big clock and one line under it, the fact nearest in time: your next event, your alarm, the battery, the date. Tap it for the day.
 * **Favourites in your order**: Hold to lift and drag; rename an app's label, remove or hide it from the same sheet.
-* **Live rows**: Now playing (tinted by its artwork, with up next, seek by drag and the output device), notification previews with inline reply, upcoming events and hosted widgets, each under its app and switchable per app.
+* **The bar**: Now playing (with up next and seek by drag), timers, routes and downloads, quiet mode, search, replies and edit mode, one at a time, always at the same place.
+* **In its row**: Unread counts, message previews that open in place with inline reply, hosted widgets.
 * **Quiet mode**: Home shows only the apps you keep for quiet hours, with an optional Do Not Disturb of Mono's own and a Quick Settings tile.
 
 ### Drawer & Search
@@ -112,7 +113,7 @@ The codebase enforces strict engineering rules documented in [CLAUDE.md](CLAUDE.
 
 * **300 Lines Max Per File**: Split at 250 lines; one concept per file.
 * **`LauncherApps` Is the App Source**: Apps, profiles, shortcuts, launch and app info, so work profiles behave.
-* **Rows, Not Screens**: Home is a list of sealed `HomeRow`s; live content sits next to its app.
+* **Rows, One Bar**: Home is a list of sealed `HomeRow`s; whatever is going on is a page of the bar.
 * **Strict Material 3 Expressive**: `MaterialExpressiveTheme`, wallpaper dynamic colour, motion from the theme's motion scheme, explicit edge-to-edge insets.
 
 ```

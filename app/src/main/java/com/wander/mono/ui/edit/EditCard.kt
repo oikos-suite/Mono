@@ -16,7 +16,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.wander.mono.R
-import com.wander.mono.ui.home.HomeCardCorner
+import com.wander.mono.ui.components.SegmentInner
+import com.wander.mono.ui.components.SegmentOuter
 
 /** How far a dragged row has risen, 0 at rest to 1 lifted, on the motion scheme's fast spatial spec. */
 @Composable
@@ -30,18 +31,31 @@ internal fun Modifier.liftScale(lift: State<Float>): Modifier = graphicsLayer {
     scaleY = scale
 }
 
+/** Where an edit card sits in the list: its outer corners round off the list's two ends. */
+internal class EditPlace(val first: Boolean, val last: Boolean) {
+    companion object {
+        /** The place of the row keyed [key] among [siblings]. */
+        fun of(key: String, siblings: List<String>) =
+            EditPlace(first = siblings.firstOrNull() == key, last = siblings.lastOrNull() == key)
+    }
+}
+
 /**
- * The container of an edit card: larger corners, a shadow and a brighter surface as it lifts.
- * The shadow is drawn by this layer, so the card is clipped to the same shape.
+ * The container of an edit card: one segment of the list, square to its neighbours and round at the
+ * list's ends ([place]), which rounds all over, brightens and casts a shadow as it lifts. The shadow
+ * is drawn by this layer, so the card is clipped to the same shape.
  */
 @Composable
-internal fun Modifier.editCard(lift: State<Float>): Modifier {
+internal fun Modifier.editCard(lift: State<Float>, place: EditPlace): Modifier {
     val scheme = MaterialTheme.colorScheme
     return graphicsLayer {
-        shadowElevation = LIFT_ELEVATION.toPx() * lift.value
-        shape = RoundedCornerShape(lerp(REST_CORNER, LIFTED_CORNER, lift.value))
+        val risen = lift.value.coerceIn(0f, 1f)
+        val top = lerp(if (place.first) SegmentOuter else SegmentInner, SegmentOuter, risen)
+        val bottom = lerp(if (place.last) SegmentOuter else SegmentInner, SegmentOuter, risen)
+        shadowElevation = LIFT_ELEVATION.toPx() * risen
+        shape = RoundedCornerShape(top, top, bottom, bottom)
         clip = true
-    }.background(lerp(scheme.surfaceContainerHigh, scheme.surfaceContainerHighest, lift.value))
+    }.background(lerp(scheme.surfaceContainer, scheme.surfaceContainerHighest, lift.value.coerceIn(0f, 1f)))
 }
 
 /** The grip a row is dragged by; [handle] carries its gesture. */
@@ -57,7 +71,3 @@ internal fun DragHandle(handle: Modifier) {
 
 private const val LIFT_SCALE = 0.03f
 private val LIFT_ELEVATION = 8.dp
-
-/** At rest the card has home's card corner, as its live-row placeholders do; lifted, `extraLarge`. */
-private val REST_CORNER = HomeCardCorner
-private val LIFTED_CORNER = 36.dp

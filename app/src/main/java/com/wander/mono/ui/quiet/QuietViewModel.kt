@@ -38,6 +38,11 @@ class QuietViewModel @Inject constructor(
         ::DrawerLook,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DrawerLook())
 
+    /** On until [until] (epoch millis); 0 for no end. */
+    fun start(until: Long) {
+        viewModelScope.launch { quiet.start(until) }
+    }
+
     fun setEnabled(on: Boolean) {
         viewModelScope.launch { quiet.set(on) }
     }

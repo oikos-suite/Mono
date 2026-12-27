@@ -35,6 +35,9 @@ class SearchHistory @Inject constructor(@ApplicationContext context: Context) {
         store.edit { it.remove(RECENT) }
     }
 
+    /** Puts back what [clear] forgot. */
+    suspend fun restore(searches: List<RecentSearch>) = edit { searches }
+
     private suspend fun edit(change: (List<RecentSearch>) -> List<RecentSearch>) {
         store.edit { prefs ->
             prefs[RECENT] = RecentSearches.encode(change(RecentSearches.decode(prefs[RECENT].orEmpty())))

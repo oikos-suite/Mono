@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -26,26 +27,27 @@ import com.wander.mono.ui.components.expressivePress
 import com.wander.mono.ui.components.rememberMonoHaptics
 import com.wander.mono.ui.components.rememberRowAccent
 import com.wander.mono.ui.home.FavoriteRow
+import com.wander.mono.ui.home.FavoriteRowMetrics
 import com.wander.mono.ui.home.HomeCardCorner
 import com.wander.mono.ui.home.HomeRow
 import com.wander.mono.ui.home.InlineShortcutStrip
 import com.wander.mono.ui.home.InlineShortcuts
 import com.wander.mono.ui.home.LocalRowDensity
 import com.wander.mono.ui.home.favoriteRowMetrics
-import com.wander.mono.ui.home.rememberInlineShortcutNope
 import com.wander.mono.ui.home.rememberLaunchOrigin
 
 /**
- * A favourite on home, in or out of edit mode. The gestures live here, around both looks, so a
- * hold-and-drag that starts edit mode carries on as the row turns into its edit form.
- * [siblings] are the movable rows' keys (favourites and, in edit mode, widgets) in shown order:
- * what a drag moves among. A swipe right unfolds its [inline] shortcuts under it or, when it has
- * none, expands its notification preview ([onShowPreview], null when it has none); with neither,
- * the row bounces back. [swipeLeft] is what the user chose for a swipe left, null for nothing.
- * [overLimit] dims it: today's time in the app is past its daily limit.
+ * A favourite on home, in or out of edit mode, with what opens under it: its shortcuts and its messages.
+ * The gestures live here, around both looks, so a hold-and-drag that starts edit mode carries on as the
+ * row turns into its edit form. [siblings] are the movable rows' keys (favourites and, in edit mode,
+ * widgets) in shown order: what a drag moves among. A sideways drag moves the row with the finger
+ * ([RowSwipe]): to the right it unfolds the [inline] shortcuts or, with none, the messages; to the left it
+ * runs [swipeLeft], what the user chose, shown behind the row as it moves. [messagesOpen] shows the
+ * messages under the row; [onMessages] is null when it has none. [overLimit] dims it: today's time in
+ * the app is past its daily limit.
  */
 @Composable
-fun ReorderableFavorite(
+internal fun ReorderableFavorite(
     row: HomeRow.App,
     icons: AppIcons,
     siblings: List<String>,
@@ -54,17 +56,20 @@ fun ReorderableFavorite(
     onLaunch: (LaunchSource?) -> Unit,
     onLongPress: () -> Unit,
     onAppInfo: () -> Unit,
-    onShowPreview: (() -> Unit)?,
+    messagesOpen: Boolean,
+    onMessages: (() -> Unit)?,
+    inline: InlineShortcuts,
     modifier: Modifier = Modifier,
+    metrics: FavoriteRowMetrics = favoriteRowMetrics(LocalRowDensity.current),
     swipeLeft: SwipeLeft? = null,
     overLimit: Boolean = false,
-    inline: InlineShortcuts? = null,
+    messages: @Composable () -> Unit = {},
 ) {
     val haptics = rememberMonoHaptics()
-    val nope = rememberInlineShortcutNope()
+    val swipe = rememberRowSwipe()
     val interactions = remember { MutableInteractionSource() }
     // With "Tint rows with app colour", the press ripples in the app's colour; else the theme's.
-    val accent = rememberRowAccent(row.app.key, icons, favoriteRowMetrics(LocalRowDensity.current).iconSize)
+    val accent = rememberRowAccent(row.app.key, icons, metrics.iconSize)
     val reorder = editing.reorder
     val lifted = reorder.dragging == row.key
     val settle = rememberDropSettle()
@@ -72,25 +77,21 @@ fun ReorderableFavorite(
     // The app's window grows out of this row (spec 7.4.4).
     val origin = rememberLaunchOrigin()
     val launch = { onLaunch(origin.source()) }
-    val actions = FavoriteActions(launch, onLongPress, onAppInfo, onShowPreview, swipeLeft, inline)
+    val actions = FavoriteActions(launch, onLongPress, onAppInfo, messagesOpen, onMessages, swipeLeft, inline)
+    val sides = buildSet {
+        if (onMessages != null || inline.shortcutsOf(row.app.key).isNotEmpty()) add(SwipeSide.Right)
+        if (swipeLeft != null) add(SwipeSide.Left)
+    }
     val callbacks = rememberUpdatedState(
         FavoriteGestureCallbacks(
             editing = editing.active,
             onTap = launch,
-            onSwipeRight = {
-                when {
-                    inline?.toggle(row.app.key) == true -> haptics.threshold()
-                    onShowPreview != null -> {
-                        haptics.threshold()
-                        onShowPreview()
-                    }
-                    else -> nope.play()
-                }
-            },
-            onSwipeLeft = swipeLeft?.let { swipe ->
-                {
-                    haptics.threshold()
-                    swipe.run()
+            onSwipe = { dx -> swipe.dragBy(dx, sides) },
+            onSwipeEnd = { velocity ->
+                when (swipe.release(velocity, sides)) {
+                    SwipeSide.Right -> if (!inline.toggle(row.app.key)) onMessages?.invoke()
+                    SwipeSide.Left -> swipeLeft?.run?.invoke()
+                    null -> Unit
                 }
             },
             onHeld = { haptics.longPress() },
@@ -110,26 +111,12 @@ fun ReorderableFavorite(
             },
         ),
     )
-    // The edit form draws its own container and lift shadow, which the press's clip would cut off.
-    val press = if (editing.active) {
-        Modifier
-    } else {
-        Modifier.expressivePress(interactions, PressMorph.squarer(HomeCardCorner))
-    }
-    // Lift and list placement on the root, so the chips under the row move with it.
-    Column(
-        Modifier
-            .reorderLift(lifted, reorder, settle)
-            .then(modifier)
-            .then(inline?.insideTouch(row.app.key) ?: Modifier),
-    ) {
+    // Lift and list placement on the root, so what opens under the row moves with it.
+    Column(Modifier.reorderLift(lifted, reorder, settle).then(modifier).then(inline.insideTouch(row.app.key))) {
         Box(
             Modifier
-                .then(nope.modifier)
                 .then(origin.modifier)
                 .favoriteSemantics(row, siblings, rows, editing, actions)
-                .then(press)
-                .indication(interactions, if (editing.active) null else ripple(color = accent ?: Color.Unspecified))
                 .pointerInput(row.key) { detectFavoriteGestures(interactions, callbacks) },
         ) {
             if (editing.active) {
@@ -138,22 +125,35 @@ fun ReorderableFavorite(
                     icons = icons,
                     toggles = editing.toggles[row.app.key].orEmpty(),
                     lifted = lifted,
-                    onRename = { editing.onRename(row.app.key) },
+                    place = EditPlace.of(row.key, siblings),
                     onRemove = { editing.onRemove(row.app.key) },
                     onSetLiveRow = editing.onSetLiveRow,
                     handle = Modifier.pointerInput(row.key) { detectHandleDrag(callbacks) },
                 )
             } else {
-                FavoriteRow(row, icons, overLimit = overLimit)
+                swipeLeft?.let { SwipeLeftHint(it, { swipe.hint }, Modifier.matchParentSize()) }
+                FavoriteRow(
+                    row,
+                    icons,
+                    metrics,
+                    messagesOpen = messagesOpen,
+                    onToggleMessages = { onMessages?.invoke() },
+                    modifier = Modifier
+                        .graphicsLayer { translationX = swipe.offset }
+                        .expressivePress(interactions, PressMorph.squarer(HomeCardCorner))
+                        .indication(interactions, ripple(color = accent ?: Color.Unspecified)),
+                    overLimit = overLimit,
+                )
             }
         }
-        if (inline != null) InlineShortcutStrip(inline, row.app, icons)
+        InlineShortcutStrip(inline, row.app, icons, metrics)
+        messages()
     }
 }
 
 /**
  * Outside edit mode the row is one button (open, options) offering App info, its shortcuts and
- * Show notifications (the swipe right), the swipe left's action and the moves among the favourites as custom
+ * messages (the swipe right), the swipe left's action and the moves among the favourites as custom
  * actions, so TalkBack can reorder without entering edit mode. In edit mode its buttons and
  * switches stay separate nodes, and the row offers TalkBack the moves a drag does, among
  * favourites and widgets alike.
@@ -172,8 +172,10 @@ private fun Modifier.favoriteSemantics(
     val moveUp = stringResource(R.string.sheet_move_up)
     val moveDown = stringResource(R.string.sheet_move_down)
     val appInfo = stringResource(R.string.sheet_app_info)
-    val showPreview = stringResource(R.string.favorite_show_notifications)
-    val shortcutsOpen = actions.inline?.isOpen(row.app.key) == true
+    val messagesLabel = stringResource(
+        if (actions.messagesOpen) R.string.favorite_hide_notifications else R.string.favorite_show_notifications,
+    )
+    val shortcutsOpen = actions.inline.isOpen(row.app.key)
     val shortcutsLabel =
         stringResource(if (shortcutsOpen) R.string.favorite_hide_shortcuts else R.string.favorite_show_shortcuts)
     val favorites = rows.filterIsInstance<HomeRow.App>()
@@ -184,10 +186,12 @@ private fun Modifier.favoriteSemantics(
         onLongClick(optionsLabel) { actions.onLongPress().let { true } }
         customActions = buildList {
             add(CustomAccessibilityAction(appInfo) { actions.onAppInfo().let { true } })
-            actions.inline?.takeIf { it.shortcutsOf(key).isNotEmpty() }?.let { inline ->
-                add(CustomAccessibilityAction(shortcutsLabel) { inline.toggle(key) })
+            if (actions.inline.shortcutsOf(key).isNotEmpty()) {
+                add(CustomAccessibilityAction(shortcutsLabel) { actions.inline.toggle(key) })
             }
-            actions.onShowPreview?.let { show -> add(CustomAccessibilityAction(showPreview) { show().let { true } }) }
+            actions.onMessages?.let { toggle ->
+                add(CustomAccessibilityAction(messagesLabel) { toggle().let { true } })
+            }
             actions.swipeLeft?.let { swipe -> add(CustomAccessibilityAction(swipe.label) { swipe.run().let { true } }) }
             if (index > 0) add(CustomAccessibilityAction(moveUp) { editing.onMove(key, -1).let { true } })
             if (index in 0 until favorites.lastIndex) {
@@ -202,7 +206,8 @@ private class FavoriteActions(
     val onLaunch: () -> Unit,
     val onLongPress: () -> Unit,
     val onAppInfo: () -> Unit,
-    val onShowPreview: (() -> Unit)?,
+    val messagesOpen: Boolean,
+    val onMessages: (() -> Unit)?,
     val swipeLeft: SwipeLeft?,
-    val inline: InlineShortcuts?,
+    val inline: InlineShortcuts,
 )

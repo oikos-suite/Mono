@@ -10,9 +10,10 @@ import com.wander.mono.ui.drawer.RailScrub
 /**
  * Home's own letter rail, Niagara's: a finger on home's edge ([scrub]) brings it out, and while the
  * finger holds a letter home shows that letter's apps in place of its own ([shown]). Lifting on a
- * letter [land]s it for the drawer to open at ([landing]); lifting on ★, the top, leaves home as it is.
- * Once landed, the letter stays shown until the drawer covers home ([drawerCovers]), so nothing
- * flickers as one hands over to the other.
+ * letter [land]s it for the drawer to open at ([landing]); lifting on ★, the top, leaves home as it is,
+ * and on the lock that ends the rail of a phone with a private space goes there. Once landed, the letter
+ * stays shown until the drawer covers home ([drawerCovers]), so nothing flickers as one hands over to
+ * the other.
  */
 @Stable
 class HomeRailState {
@@ -24,15 +25,17 @@ class HomeRailState {
         private set
 
     private var landed by mutableIntStateOf(-1)
+    private var letters by mutableIntStateOf(0)
 
-    /** The letter home shows instead of itself, held or just landed; -1 for home itself. */
-    val shown: Int get() = if (held > 0) held else landed
+    /** The letter home shows instead of itself, held or just landed; -1 for home itself, as over ★ and the lock. */
+    val shown: Int get() = if (held in 1..letters) held else landed
 
     /**
      * The rail heard [entry] under the finger (-1 once it lifts) on a rail of [letters] letters;
-     * a lift on a letter lands it and runs [onLand].
+     * a lift on a letter lands it and runs [onLand], one past them, on the lock, runs [onLock].
      */
-    fun hold(entry: Int, letters: Int, onLand: () -> Unit) {
+    fun hold(entry: Int, letters: Int, onLand: () -> Unit, onLock: () -> Unit) {
+        this.letters = letters
         if (entry >= 0) {
             held = entry
             return
@@ -43,6 +46,8 @@ class HomeRailState {
             landed = last
             landing.land(last)
             onLand()
+        } else if (last > letters) {
+            onLock()
         }
     }
 

@@ -1,15 +1,13 @@
 package com.wander.mono.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,16 +19,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
 import com.wander.mono.data.settings.DrawerSort
 import com.wander.mono.data.settings.SwipeUpAction
+import com.wander.mono.ui.bar.BarButtonViewModel
+import com.wander.mono.ui.bar.BarPlace
+import com.wander.mono.ui.bar.rememberBarState
 import com.wander.mono.ui.components.AppIcons
-import com.wander.mono.ui.components.SheetBack
 import com.wander.mono.ui.components.depthScrim
 import com.wander.mono.ui.components.outOfFocus
 import com.wander.mono.ui.components.rememberCredentialPrompt
 import com.wander.mono.ui.components.rememberPullUpConnection
+import com.wander.mono.ui.components.sheet.SheetHost
+import com.wander.mono.ui.components.sheet.SheetStage
 import com.wander.mono.ui.drawer.DrawerViewModel
+import com.wander.mono.ui.drawer.RailLanding
+import com.wander.mono.ui.drawer.rememberDrawerSearch
 import com.wander.mono.ui.edit.EditEffects
 import com.wander.mono.ui.edit.EditHomeViewModel
-import com.wander.mono.ui.edit.EditToolbar
 import com.wander.mono.ui.edit.rememberHomeEditing
 import com.wander.mono.ui.home.HomeLookViewModel
 import com.wander.mono.ui.home.HomeRailState
@@ -41,17 +44,16 @@ import com.wander.mono.ui.home.givesWayToHeldLetter
 import com.wander.mono.ui.home.rememberHeroConnection
 import com.wander.mono.ui.home.rememberHeroPull
 import com.wander.mono.ui.quiet.QuietViewModel
-import com.wander.mono.ui.settings.SettingsScreen
-import com.wander.mono.ui.settings.SettingsTwoPane
 import com.wander.mono.ui.sheet.AppSheetViewModel
-import com.wander.mono.ui.sheet.RenameViewModel
 import com.wander.mono.ui.theme.LocalReducedMotion
 import com.wander.mono.ui.widgets.WidgetsViewModel
+import kotlinx.coroutines.launch
 
 /**
- * Home, with the drawer and settings sliding over it, the long-press sheets and the error snackbar.
- * On a wide window ([rememberWideWindow]) the drawer stands beside home instead, and settings
- * opens as a two-pane hub. Every overlay recedes what is under it the same way ([recede]).
+ * Home, with the drawer and settings sliding over it, the bar under the thumb over home and the drawer
+ * alike, the long-press sheets and the error snackbar. On a wide window ([rememberWideWindow]) the
+ * drawer stands beside home instead, each with its own bar, and settings opens as a two-pane hub.
+ * Every overlay recedes what is under it the same way ([recede]).
  */
 @Composable
 fun LauncherApp(
@@ -62,16 +64,17 @@ fun LauncherApp(
     drawer: DrawerViewModel = viewModel(),
     sheet: AppSheetViewModel = viewModel(),
     edit: EditHomeViewModel = viewModel(),
-    rename: RenameViewModel = viewModel(),
     quiet: QuietViewModel = viewModel(),
     widgets: WidgetsViewModel = viewModel(),
     gestures: GestureViewModel = viewModel(),
+    button: BarButtonViewModel = viewModel(),
 ) {
     val drawerOpen by launcher.drawerOpen.collectAsStateWithLifecycle()
     val swipeUp by gestures.swipeUp.collectAsStateWithLifecycle()
     val swipeDown by gestures.swipeDown.collectAsStateWithLifecycle()
+    val focusSearch by launcher.focusSearch.collectAsStateWithLifecycle()
     val settingsOpen by launcher.settingsOpen.collectAsStateWithLifecycle()
-    val sheetOpen = anySheetOpen(launcher, sheet, rename, widgets)
+    val settingsPage by launcher.settingsPage.collectAsStateWithLifecycle()
     val overlaysAnimate by launcher.overlaysAnimate.collectAsStateWithLifecycle()
     val rows by home.rows.collectAsStateWithLifecycle()
     val query by drawer.query.collectAsStateWithLifecycle()
@@ -95,7 +98,6 @@ fun LauncherApp(
         edit,
         onEnter = { launcher.setEditing(true) },
         onHoldCancelled = sheet::dismiss,
-        onRename = rename::show,
     )
     val drawerMotion = rememberDrawerMotion(drawerOpen) { open ->
         if (open) launcher.openDrawer(focusSearch = swipeUp == SwipeUpAction.Search) else launcher.closeDrawer()
@@ -108,18 +110,14 @@ fun LauncherApp(
     // only when the swipe up is set to search.
     val panelPull = rememberPanelSearchPull { launcher.openDrawer(focusSearch = swipeUp == SwipeUpAction.Search) }
     val pullDown = gestures.pullDownFor(swipeDown) { launcher.openDrawer(focusSearch = true) }
-    val hero = rememberHeroPull(pullDownActive = pullDown != null)
+    val hero = rememberHeroPull(pullDownActive = pullDown != null, onDay = launcher::openDay)
     val homeGestures = rememberHeroConnection(
         rememberPullUpConnection(if (wide) panelPull else drawerMotion, onPullDown = pullDown),
         hero,
     )
     val settings = rememberOverlayPresence(settingsOpen)
-    val motion = MaterialTheme.motionScheme
-    val sheetCover by animateFloatAsState(
-        if (sheetOpen) 1f else 0f,
-        if (sheetOpen) motion.defaultSpatialSpec() else motion.fastSpatialSpec(),
-    )
-    val sheetBack = remember { SheetBack() }
+    val sheets = remember { SheetHost() }
+    SideEffect { sheets.animates = overlaysAnimate }
 
     val reducedMotion = LocalReducedMotion.current
     LaunchedEffect(launcher, reducedMotion) {
@@ -131,8 +129,21 @@ fun LauncherApp(
     LaunchedEffect(drawerOpen) { drawerMotion.follow(drawerOpen, overlaysAnimate) }
     SidePanelReset(wide, drawerOpen, launcher, drawer)
     EditEffects(editing, rows, homeList)
-    LauncherBack(launcher, drawer, query, drawerOpen, editingOn, wide)
-
+    val bar = rememberBarState()
+    val search = rememberDrawerSearch(drawerOpen, focusSearch)
+    val opener = rememberDrawerOpener(launcher, drawer, edit, button, search)
+    LauncherBack(launcher, drawer, query, search, focusSearch, drawerOpen, editingOn, wide)
+    val barLayer = @Composable { side: BarSide, place: BarPlace, modifier: Modifier ->
+        LauncherBarLayer(
+            side, bar, place, rows, editingOn, search, homeIcons, launcher, drawer, opener, sheet, modifier,
+        )
+    }
+    val drawerContent = @Composable { revealed: () -> Float, landing: RailLanding? ->
+        LauncherDrawer(
+            revealed, quietOn, search, homeIcons, launcher, drawer, opener, sheet, unlockHidden,
+            landing = landing,
+        )
+    }
     val homeLayer = @Composable { modifier: Modifier, contentModifier: Modifier ->
         LauncherHome(
             launcher, home, homeLookModel, shellModel, sheet, widgets, gestures,
@@ -143,20 +154,20 @@ fun LauncherApp(
             gestureScroll = homeGestures,
             hero = hero,
             scrimEdges = scrimEdges,
+            bar = bar,
             modifier = modifier,
             contentModifier = contentModifier,
         )
     }
     // The blur is motion of its own: with motion reduced, what is under settings only dims.
     val settingsDim = depthScrim(overlayScrim(), blur = !reducedMotion)
-    val sheetDepth = { coverOf(sheetCover, sheetBack.progress) }
-    Box(Modifier.fillMaxSize().onSizeChanged { drawerMotion.travel = it.height * TRAVEL_FRACTION }) {
+    SheetStage(sheets, Modifier.onSizeChanged { drawerMotion.travel = it.height * TRAVEL_FRACTION }) {
         // Scrims never scale with the layers they lie on, so no edge of theirs shows as those recede.
         LauncherHomeScrim(
             homeLookModel, shellModel, editing.active, scrimEdges, homeList, wide,
             if (wide) Modifier else Modifier.fadeBehindDrawer(drawerMotion),
         )
-        Box(Modifier.fillMaxSize().recede(sheetDepth, OverlayLevel.Sheet)) {
+        Box(Modifier.fillMaxSize().recede(sheets::cover, OverlayLevel.Sheet)) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -166,15 +177,14 @@ fun LauncherApp(
                     .outOfFocus(settings::cover, blur = !reducedMotion),
             ) {
                 if (wide) {
-                    Row(Modifier.fillMaxSize()) {
-                        homeLayer(Modifier.weight(1f), Modifier)
+                    WidePanes(
+                        home = { homeLayer(Modifier, Modifier) },
                         // Never blurs the wallpaper: it is home's too, beside the panel.
-                        Box(Modifier.weight(1f)) {
-                            LauncherDrawer(
-                                drawerOpen, { 0f }, quietOn, launcher, drawer, sheet, edit, unlockHidden,
-                            )
-                        }
-                    }
+                        drawer = { drawerContent({ 0f }, null) },
+                        bar = barLayer,
+                        pull = panelPull,
+                        covered = settingsOpen,
+                    )
                 } else {
                     homeLayer(
                         Modifier.fadeBehindDrawer(drawerMotion),
@@ -185,14 +195,15 @@ fun LauncherApp(
                         enabled = !drawerOpen && !editingOn && !quietOn && railOnList,
                         drawerMotion = drawerMotion,
                         onOpenDrawer = { launcher.openDrawer() },
+                        onOpenPrivate = opener::openPrivateSpace,
                         onLaunchApp = { drawer.launch(it) },
                         onLongPress = { sheet.show(it.key) },
                     )
                     DrawerLayer(
                         motion = drawerMotion,
                         open = drawerOpen,
-                        // Settings over the drawer and a typed query each take back first.
-                        backEnabled = !settingsOpen && query.isEmpty(),
+                        // Settings over the drawer, a typed query and a search begun in it take back first.
+                        backEnabled = !settingsOpen && query.isEmpty() && (focusSearch || !search.isOpen),
                         onBack = launcher::closeDrawer,
                         // Every way of closing (back, swipe, launch, home press) starts the next opening
                         // afresh, once the drawer has faded out showing what it showed.
@@ -204,42 +215,24 @@ fun LauncherApp(
                     ) {
                         // Hidden apps unlocked for this opening only.
                         DisposableEffect(Unit) { onDispose(drawer::relockHidden) }
-                        LauncherDrawer(
-                            drawerOpen, { drawerMotion.shown }, quietOn, launcher, drawer, sheet, edit, unlockHidden,
-                            landing = homeRail.landing,
-                        )
+                        drawerContent({ drawerMotion.shown }, homeRail.landing)
                     }
+                    val place = BarPlace({ drawerMotion.shown }, inDrawer = drawerOpen, drawerMotion, settingsOpen)
+                    barLayer(BarSide.Whole, place, Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
         Spacer(Modifier.fillMaxSize().overlayDim(settings::cover, settingsDim))
         // Receding under a sheet as the layers under it do, in step.
-        Box(Modifier.fillMaxSize().recede(sheetDepth, OverlayLevel.Sheet)) {
+        Box(Modifier.fillMaxSize().recede(sheets::cover, OverlayLevel.Sheet)) {
             SettingsLayer(settings, settingsOpen, animateExit = overlaysAnimate, onBack = launcher::closeSettings) {
                 // Hidden apps unlocked in settings (its list, a backup) stay open only until it closes.
                 DisposableEffect(Unit) { onDispose(drawer::relockHidden) }
-                if (wide) {
-                    SettingsTwoPane(onBack = launcher::closeSettings)
-                } else {
-                    SettingsScreen(onBack = launcher::closeSettings)
-                }
+                LauncherSettings(launcher, opener, homeIcons, wide, settingsPage)
             }
         }
-        EditToolbar(
-            visible = editingOn && (!drawerOpen || wide) && !settingsOpen,
-            onDone = { launcher.setEditing(false) },
-            onAddApp = { launcher.pickApp(PickTarget.Favorite) },
-            onAddWidget = widgets::openPicker,
-            onOpenSettings = launcher::openSettings,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-        LauncherSnackbar(
-            launcher,
-            overlayOpen = (drawerOpen && !wide) || settingsOpen,
-            editing = editingOn,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        LauncherSnackbar(launcher, overSettings = settingsOpen, Modifier.align(Alignment.BottomCenter))
+        LauncherSheets(launcher, sheet, quiet, widgets, gestures, homeIcons)
     }
-    LauncherSheets(launcher, sheet, rename, quiet, widgets, homeIcons, sheetBack)
     AppLockGate()
 }

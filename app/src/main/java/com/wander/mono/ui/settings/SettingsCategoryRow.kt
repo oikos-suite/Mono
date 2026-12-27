@@ -3,14 +3,16 @@ package com.wander.mono.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,40 +24,34 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wander.mono.ui.components.PressMorph
+import com.wander.mono.R
 import com.wander.mono.ui.components.expressivePress
 import com.wander.mono.ui.components.instantPress
-import com.wander.mono.ui.components.rememberPressShape
 
 /**
- * One place on the settings hub: a shaped badge in a theme colour, the title, and a short line of
- * what is inside (taking a second line rather than an ellipsis at large font sizes). Under the
- * finger the row shrinks a little and the badge relaxes into a circle, both on the theme's motion.
- * The badge and row show the press, so no ripple is drawn over them.
+ * One place on the settings hub: a round badge in the page's tone, the title, and a short line of
+ * what is inside (taking a second line rather than an ellipsis at large font sizes). The row shrinks a
+ * little under the finger, which shows the press, so no ripple is drawn over it.
  */
 @Composable
 internal fun SettingsCategoryRow(category: SettingsCategory, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
-    val shape = rememberPressShape(interaction, PressMorph.Polygons(category.shape, MaterialShapes.Circle))
     val (container, glyph) = category.colors(MaterialTheme.colorScheme)
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
             .fillMaxWidth()
             .expressivePress(interaction)
             .instantPress(interaction)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Box(Modifier.size(BadgeSize).background(container, shape), contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(category.icon),
-                contentDescription = null,
-                tint = glyph,
-                modifier = Modifier.size(GlyphSize),
-            )
+        Box(Modifier.size(BadgeSize).background(container, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(category.icon), contentDescription = null, tint = glyph)
         }
-        Column(Modifier.padding(start = 16.dp)) {
+        Column(Modifier.weight(1f)) {
             Text(
                 stringResource(category.title),
                 style = MaterialTheme.typography.titleMedium,
@@ -70,8 +66,13 @@ internal fun SettingsCategoryRow(category: SettingsCategory, onClick: () -> Unit
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        Icon(
+            painterResource(R.drawable.sym_chevron_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
-private val BadgeSize = 56.dp
-private val GlyphSize = 28.dp
+private val BadgeSize = 48.dp

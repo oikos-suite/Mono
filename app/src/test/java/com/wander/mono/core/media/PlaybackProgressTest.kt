@@ -14,19 +14,19 @@ class PlaybackProgressTest {
     @Test
     fun `playing extrapolates from the last report at the playback speed`() {
         val progress = playbackProgress(10_000L, 100_000L, 2f, updatedAtMs = 1_000L, isPlaying = true)!!
-        assertEquals(0.3f, progress.fractionAt(11_000L), DELTA)
+        assertEquals(30_000L, progress.positionAt(11_000L))
     }
 
     @Test
     fun `paused stays where it was`() {
         val progress = playbackProgress(10_000L, 100_000L, 1f, updatedAtMs = 1_000L, isPlaying = false)!!
-        assertEquals(0.1f, progress.fractionAt(60_000L), DELTA)
+        assertEquals(10_000L, progress.positionAt(60_000L))
     }
 
     @Test
-    fun `the fraction is clamped to the track`() {
+    fun `the position is clamped to the track`() {
         val progress = playbackProgress(90_000L, 100_000L, 1f, updatedAtMs = 0L, isPlaying = true)!!
-        assertEquals(1f, progress.fractionAt(500_000L), DELTA)
+        assertEquals(100_000L, progress.positionAt(500_000L))
     }
 
     @Test
@@ -40,9 +40,5 @@ class PlaybackProgressTest {
     fun `a faster speed reaches the next second sooner`() {
         val progress = playbackProgress(10_000L, 100_000L, 2f, updatedAtMs = 0L, isPlaying = true)!!
         assertEquals(500L, progress.msToNextSecondAt(0L))
-    }
-
-    private companion object {
-        const val DELTA = 0.0001f
     }
 }

@@ -1,6 +1,6 @@
 # Mono
 
-Minimalist Android launcher in the Niagara style: one vertical list of favourites with live rows (previews, calendar, live activities, widgets) inline, the now-playing player under the clock, and an alphabetical drawer with search. Built for GrapheneOS. Strict Material 3 Expressive. Battery- and privacy-first: no network permission, zero telemetry, no Google services.
+Minimalist Android launcher in the Niagara style: one vertical list of favourites with what they have to say in place, one bar under the thumb that is whatever the moment needs (search, player, timer, route, reply, edit tools), and an alphabetical drawer. Built for GrapheneOS. Strict Material 3 Expressive. Battery- and privacy-first: no network permission, zero telemetry, no Google services.
 
 ## 1. Non-Negotiable Hard Rules
 
@@ -10,7 +10,10 @@ Minimalist Android launcher in the Niagara style: one vertical list of favourite
 | **No network, ever** | No `INTERNET` permission. A launcher has nothing to fetch; nothing leaves the device. |
 | **`LauncherApps` is the app source** | Apps, profiles, shortcuts, launch, app info: always through `LauncherApps`, so work profiles behave. |
 | **No polling** | React to `LauncherApps.Callback`, broadcasts and listener callbacks; re-check only on `onStart` what has no event. |
-| **Rows, not screens** | The home list is a sealed `HomeRow`; live content (previews, calendar, live activities, widgets) is a row under its app. Now playing is not a row: it is the player in the glance header, under the clock. |
+| **Rows, not screens** | The home list is a sealed `HomeRow`: apps, folders, widgets. What an app has to say opens in its row, in place. |
+| **One bar** | Whatever is going on right now (player, timers, routes, progress, quiet mode, focus) is a page of the bar (`BarPage`), and so are the search field, the reply field and edit mode's tools. Never a second floating control, never a live row. |
+| **Everything grows from what was touched** | A sheet, a page or a panel comes out of the thing that opened it and goes back to it, follows a back swipe, and never holds up the next touch while it closes. |
+| **Sheets in home's own window** | `MonoSheet` (`ui/components/sheet`), never `ModalBottomSheet` or a dialog window; a time picker is the one exception. |
 | **Strict Material 3 Expressive** | `MaterialExpressiveTheme`, wallpaper dynamic color, motion from `MaterialTheme.motionScheme`, never hand-rolled `spring()`. |
 | **Explicit window insets** | Edge-to-edge needs manual container-edge padding. |
 | **No Google services** | No Play Services, Firebase or GMS fonts. |
@@ -34,7 +37,7 @@ Single module `:app`, package root `com.wander.mono`.
 | `core/contacts` | Opt-in contact lookup by name for search (`READ_CONTACTS`), never cached. |
 | `core/quiet` | Quiet mode state, its Quick Settings tile and Mono's own Do Not Disturb rule (`AutomaticZenRule`, opt-in policy access). |
 | `core/security` | Hidden-apps lock and app lock (`AppLock`, `LockedApps`: launches and notification intents held until the screen lock, unlocked until screen off, in memory only); `BackupCipher`, the passphrase cipher for sealed backups. |
-| `core/tiles` | Quick Settings tiles that act through home (`TileRequest`): Search, Private space. |
+| `core/tiles` | Quick Settings tiles that act through home (`TileRequest`): Search, Private space; asking Android to add the latter (`PrivateSpaceTile`). |
 | `core/usage` | Opt-in usage access (`UsageStatsManager`): today's foreground time per app, read on demand. |
 | `core/widgets` | The `AppWidgetHost`, widget providers, binding and configure flow, placement and sizes. |
 | `core/siblings` | Wanda and Phalanx providers (signature permission, `docs/design/sibling-contract.md`): up next, library search, per-room unread; absent means hidden. |
@@ -42,18 +45,19 @@ Single module `:app`, package root `com.wander.mono`.
 | `data/backup` | Backup file the user saves and restores through the file picker: favourites, hidden apps, names, live rows, quiet apps, locked apps, home structure (folders, swipes, muted apps, limits, routines), settings (no widgets); optionally encrypted with a passphrase. |
 | `data/settings` | User settings: `Setting` types, `SettingsStore` (its own DataStore file), one `*Settings.kt` per feature. |
 | `di` | Hilt modules and the app coroutine scope. |
-| `ui/home` | Glance header with the now-playing player under the clock (`NowPlayingCard`, `HomePlayerSlot`), `HomeRow` assembly, favourite / preview / calendar / prompt rows, the list's position, quiet and routine filters; the round button (`HomeButton`) and home's letter rail (`HomeRail`, the held letter's apps in home's place: `HeldLetterGroup`). |
-| `ui/home/live` | Live activity rows: timer, navigation and progress cards under their app. |
-| `ui/home/folders` | Folder rows, their tile, overlays and naming dialog. |
-| `ui/home/media` | The player's parts: its expansion (collapse on outside tap, back, scroll), head (art morph, words, strip transport), scrub line, blurred backdrop, app chip, expanded controls, transport shapes, playback clock. |
-| `ui/drawer` | Alphabetical list, letter rail, ranked search (calculator, apps, shortcuts, contacts, settings, web hand-off). |
-| `ui/edit` | Edit mode: drag reorder of favourites and widgets, live-row toggles, floating toolbar (with the list position slider). |
-| `ui/widgets` | Widget picker, widget options and size sheets. |
+| `ui/home` | Glance header: the clock, the one line under it (`GlanceLine`: the fact nearest in time) and the day it unfolds (`DayCard`); `HomeRow` assembly, favourite rows with their messages in place (`MessagesCard`), the list's position, quiet and routine filters; home's letter rail (`HomeRail`, the held letter's apps in home's place: `HeldLetterGroup`). |
+| `ui/home/folders` | Folder rows, their tile and their sheet. |
+| `ui/bar` | The bar: its pages (`BarPage`), resting strip and open pane, the search, reply and edit contents, its round button and what that opens (`BarButtonViewModel`). |
+| `ui/bar/live`, `ui/bar/media` | The parts of a live activity's page; the player's: artwork, transport, wavy scrub line, playback clock. |
+| `ui/drawer` | Alphabetical list with its letters in the margin, letter rail, work and private space cards, list options, ranked search in one list (calculator, apps, private space, shortcuts, contacts, settings, web hand-off). The search field is the bar's. |
+| `ui/edit` | Edit mode: drag reorder of favourites and widgets, live-row toggles, row swipes. Its tools are the bar's. |
+| `ui/widgets` | Widget picker, options and size, as sheets. |
 | `ui/onboarding` | First-run steps (home, favourites, notification access, calendar) and the one-time swipe hint. |
-| `ui/quiet` | Quiet mode's drawer gate and its view model. |
-| `ui/components` | Shared composables: app icons, segmented lists, badges, sheets, wavy seek bar, press motion. |
-| `ui/sheet` | Long-press options: per app (`AppSheet`) and for home itself (`HomeSheet`). |
-| `ui/settings` | Settings screen, reusable setting rows, one `*Section.kt` per feature. |
+| `ui/quiet` | Quiet mode's drawer gate, how long it lasts (`QuietLengthPage`) and its view model. |
+| `ui/components` | Shared composables: app icons, segmented lists, badges, wavy seek bar, press motion. |
+| `ui/components/sheet` | The one kit every sheet is made of: host and layer, pages (`SheetPager`), rows, tiles, options, buttons, fields, the icon that flies in from its row. |
+| `ui/sheet` | The sheets a long press opens: an app's (`AppSheet`), home's, the clock's, the player's, the bar button's (`LauncherSheet`). |
+| `ui/settings` | Settings: hub, five pages, the row kit (`SettingRow`, `SettingBlock`, `Fold`), one `*Section.kt` per feature. |
 | `ui/theme` | `MonoTheme`, reduced motion, icon mask, window backdrop (wallpaper or solid black). |
 
 ## 3. Window Insets & Motion
@@ -64,11 +68,11 @@ Single module `:app`, package root `com.wander.mono`.
 
 ## 4. Adding a Setting
 
-Settings opens from long-pressing the clock or an empty spot on home (`HomeSheet`) and from the gear in the drawer's search field. It is an overlay driven by `LauncherViewModel.settingsOpen`, like the drawer, and closes on `leaveToHome`.
+Settings opens from the sheet of an empty spot on home (`HomeSheet`), from the drawer's list options and from search. It is an overlay driven by `LauncherViewModel.settingsOpen`, like the drawer, and closes on `leaveToHome`.
 
 1. Declare the key in your own `data/settings/<Feature>Settings.kt`: `BooleanSetting(name, default)` or `EnumSetting(name, default, entries)` with an enum implementing `StoredEnum` (its `stored` string is what is saved; never change it).
-2. Add rows in your own `ui/settings/<Feature>Section.kt` with `SettingsGroup`, `SwitchSetting`, `ChoiceSetting`.
-3. Register the section with one line in `ui/settings/SettingsSections.kt`, in the hub page it belongs to (the pages are the categories in `ui/settings/SettingsCategory.kt`), and the setting in `backedUpSettings` (`data/settings/BackedUpSettings.kt`) so backups carry it. Read the value elsewhere with `SettingsStore[setting]` (a `Flow`).
+2. Add rows in your own `ui/settings/<Feature>Section.kt` with `SettingsGroup`, `SwitchSetting`, `ChoiceSetting`, `SliderSetting`, `ToggleChipsSetting`. No icon on a plain setting: only a row that leads somewhere (`ActionRow`) has one. A row that depends on another setting goes in a `Fold`, never an `if`, so it unfolds.
+3. Register the section with one line in `ui/settings/SettingsSections.kt`, in the hub page it belongs to (the pages are the categories in `ui/settings/SettingsCategory.kt`), and the setting in `backedUpSettings` (`data/settings/BackedUpSettings.kt`) so backups carry it. Read the value elsewhere with `SettingsStore[setting]` (a `Flow`). What a row opens outside settings goes through `SettingsLinks`.
 
 ```kotlin
 object DrawerSettings { val NewApps = BooleanSetting("drawer_new_apps", default = true) }

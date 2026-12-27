@@ -2,6 +2,7 @@ package com.wander.mono.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.wander.mono.ui.settings.SettingsCategory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -12,8 +13,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * What is open over home (drawer, settings, home options, the clock and media sheets; kept across
- * rotation and process death) and what a home press does. Settings opens over the drawer, so back
+ * What is open over home (drawer, settings, one of its own sheets; kept across rotation and process
+ * death) and what a home press does. Settings opens over the drawer, so back
  * from settings returns there.
  */
 @HiltViewModel
@@ -25,16 +26,21 @@ class LauncherViewModel @Inject constructor(
 
     /** The drawer was opened from home's search button, so its search field takes focus and the keyboard. */
     val focusSearch: StateFlow<Boolean> = savedState.getStateFlow(FOCUS_SEARCH, false)
+
+    /** The drawer is on its way to the private space's card, until it gets there. */
+    val goingPrivate: StateFlow<Boolean> = savedState.getStateFlow(GOING_PRIVATE, false)
     val settingsOpen: StateFlow<Boolean> = savedState.getStateFlow(SETTINGS_OPEN, false)
-    val homeOptionsOpen: StateFlow<Boolean> = savedState.getStateFlow(HOME_OPTIONS_OPEN, false)
 
-    /** The clock's own sheet, from a long press on it: its face, live. */
-    val clockSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(CLOCK_SHEET_OPEN, false)
+    /** The page settings opened straight on, from what it is about; null for its hub. */
+    val settingsPage: StateFlow<SettingsCategory?> = savedState.getStateFlow(SETTINGS_PAGE, null)
 
-    /** The player's sheet, from a long press on it under the clock. */
-    val mediaSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(MEDIA_SHEET_OPEN, false)
+    /** The sheet of the launcher's own that is open; null when none is. */
+    val sheet: StateFlow<LauncherSheet?> = savedState.getStateFlow(SHEET, null)
 
-    /** Edit mode: favourites can be dragged, renamed, removed and their live rows switched. */
+    /** The day unfolded under the clock. */
+    val dayOpen: StateFlow<Boolean> = savedState.getStateFlow(DAY_OPEN, false)
+
+    /** Edit mode: favourites can be dragged and removed, and their live rows switched. */
     val editing: StateFlow<Boolean> = savedState.getStateFlow(EDITING, false)
 
     /** The drawer was opened to pick an app, and what for (a favourite, home's button); null otherwise. */
@@ -55,6 +61,16 @@ class LauncherViewModel @Inject constructor(
         setAnimated(DRAWER_OPEN, true)
     }
 
+    /** Opens the drawer, or whatever of it is up, at the private space, which then asks for its lock. */
+    fun openPrivateSpace() {
+        savedState[GOING_PRIVATE] = true
+        openDrawer()
+    }
+
+    fun reachedPrivateSpace() {
+        savedState[GOING_PRIVATE] = false
+    }
+
     /** Closes the drawer; what it was opened for stays until [drawerClosed], so it fades out unchanged. */
     fun closeDrawer() = setAnimated(DRAWER_OPEN, false)
 
@@ -62,34 +78,37 @@ class LauncherViewModel @Inject constructor(
     fun drawerClosed() {
         savedState[PICK_TARGET] = null
         savedState[FOCUS_SEARCH] = false
+        savedState[GOING_PRIVATE] = false
     }
 
     fun setEditing(editing: Boolean) {
-        savedState[HOME_OPTIONS_OPEN] = false
+        savedState[SHEET] = null
         savedState[EDITING] = editing
     }
 
     /** Opens the drawer so the next app tapped goes to [target] instead of being launched. */
     fun pickApp(target: PickTarget) = openDrawer(picking = target)
 
-    fun openSettings() {
-        savedState[HOME_OPTIONS_OPEN] = false
+    /** Opens settings, straight on [page] when what was asked for is there. */
+    fun openSettings(page: SettingsCategory? = null) {
+        savedState[SHEET] = null
+        savedState[SETTINGS_PAGE] = page
         setAnimated(SETTINGS_OPEN, true)
     }
 
     fun closeSettings() = setAnimated(SETTINGS_OPEN, false)
 
-    /** The long-press options for home itself, opened from the clock or an empty spot. */
-    fun showHomeOptions(show: Boolean) {
-        savedState[HOME_OPTIONS_OPEN] = show
+    /** Opens [sheet] in place of the one that is open; null closes it. */
+    fun showSheet(sheet: LauncherSheet?) {
+        savedState[SHEET] = sheet
     }
 
-    fun showClockSheet(show: Boolean) {
-        savedState[CLOCK_SHEET_OPEN] = show
+    fun openDay() {
+        savedState[DAY_OPEN] = true
     }
 
-    fun showMediaSheet(show: Boolean) {
-        savedState[MEDIA_SHEET_OPEN] = show
+    fun toggleDay() {
+        savedState[DAY_OPEN] = !dayOpen.value
     }
 
     /**
@@ -102,9 +121,11 @@ class LauncherViewModel @Inject constructor(
         mutableOverlaysAnimate.value = false
         savedState[DRAWER_OPEN] = false
         savedState[FOCUS_SEARCH] = false
+        savedState[GOING_PRIVATE] = false
         savedState[SETTINGS_OPEN] = false
         savedState[PICK_TARGET] = null
         savedState[EDITING] = false
+        savedState[DAY_OPEN] = false
     }
 
     /**
@@ -112,13 +133,12 @@ class LauncherViewModel @Inject constructor(
      * scrolls the home list back to the top. Coming back from another app only closes.
      */
     fun onHomePressed(alreadyOnHome: Boolean) {
-        val wasOpen = drawerOpen.value || settingsOpen.value || editing.value
+        val wasOpen = drawerOpen.value || settingsOpen.value || editing.value || dayOpen.value
         closeDrawer()
         closeSettings()
-        showHomeOptions(false)
-        showClockSheet(false)
-        showMediaSheet(false)
+        showSheet(null)
         setEditing(false)
+        savedState[DAY_OPEN] = false
         if (alreadyOnHome && !wasOpen) mutableScrollToTop.tryEmit(Unit)
     }
 
@@ -130,10 +150,11 @@ class LauncherViewModel @Inject constructor(
     private companion object {
         const val DRAWER_OPEN = "drawer_open"
         const val FOCUS_SEARCH = "focus_search"
+        const val GOING_PRIVATE = "going_private"
         const val SETTINGS_OPEN = "settings_open"
-        const val HOME_OPTIONS_OPEN = "home_options_open"
-        const val CLOCK_SHEET_OPEN = "clock_sheet_open"
-        const val MEDIA_SHEET_OPEN = "media_sheet_open"
+        const val SETTINGS_PAGE = "settings_page"
+        const val SHEET = "sheet"
+        const val DAY_OPEN = "day_open"
         const val EDITING = "editing"
         const val PICK_TARGET = "pick_target"
     }

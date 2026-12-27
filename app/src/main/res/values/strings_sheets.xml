@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The sheets that come up from the foot of the screen. -->
+
+    <!-- Home's options: one word under each symbol. -->
+    <string name="home_sheet_short_edit">Edit</string>
+    <string name="home_sheet_short_widget">Widget</string>
+    <string name="home_sheet_short_quiet">Quiet</string>
+    <string name="home_sheet_short_quiet_off">End quiet</string>
+    <string name="home_sheet_short_settings">Settings</string>
+    <!-- Opens the settings page about how Mono looks. -->
+    <string name="home_sheet_look">Style and wallpaper</string>
+    <string name="home_sheet_lock">Lock the screen</string>
+
+    <!-- Turning quiet mode on: for how long. -->
+    <string name="quiet_length_about">Only your quiet apps stay. Everything else waits, silently.</string>
+    <!-- %1$s is a time of day. -->
+    <string name="quiet_length_until">Until %1$s</string>
+    <string name="quiet_length_open">No end</string>
+
+    <!-- The bar's round button: what a tap on it opens. -->
+    <string name="bar_button_title">Bar button</string>
+    <string name="bar_button_about">What the round button opens. Hold it to change this.</string>
+    <!-- Picks an app in the drawer. -->
+    <string name="bar_button_other">Another app…</string>
+
+    <!-- The player's sheet. -->
+    <string name="media_change_output">Change output</string>
+    <!-- %1$s is the player's name. -->
+    <string name="media_open_named">Open %1$s</string>
+
+    <!-- An app's options: a line of explanation on the pages that ask something. -->
+    <string name="sheet_folder_about">It opens in place, in the list.</string>
+    <!-- %1$s is the app's name. -->
+    <string name="sheet_swipe_about">What %1$s does in one gesture, without opening first.</string>
+    <!-- %1$s is the app's name. -->
+    <string name="sheet_limit_about">Past it, %1$s fades on home until tomorrow.</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The bar at the foot of home and the drawer. -->
+    <!-- TalkBack: tapping what is going on (the player, a timer, a route) shows its controls. -->
+    <string name="bar_expand">Show controls</string>
+    <!-- TalkBack: a long press on what is going on. -->
+    <string name="bar_options">Options</string>
+    <!-- The bar's search field at rest: one short word beside a magnifier. -->
+    <string name="bar_search_hint">Search</string>
+    <!-- TalkBack: empties the search field. -->
+    <string name="bar_clear">Clear</string>
+    <!-- Quiet mode on the bar, over until when. -->
+    <string name="bar_quiet">Quiet</string>
+    <!-- Under Quiet or a focus: when it ends by itself ("until 18:00"). -->
+    <string name="bar_until">until %1$s</string>
+    <!-- Under Quiet, with no end set. -->
+    <string name="bar_quiet_open_end">until you end it</string>
+    <!-- Home focused on one app: its name. -->
+    <string name="bar_only">Only %1$s</string>
+    <!-- Lets quiet mode run one more hour. -->
+    <string name="bar_one_more_hour">+1 h</string>
+    <!-- Ends quiet mode or a focus now. -->
+    <string name="bar_end">End</string>
+    <!-- The reply field's hint: whose message it answers. -->
+    <string name="bar_reply_to">Reply to %1$s</string>
+    <!-- Edit mode's tools: add an app, add a widget. -->
+    <string name="bar_add_app">App</string>
+    <string name="bar_add_widget">Widget</string>
+    <!-- The player's output button, read out: where it is heard. -->
+    <string name="media_output_named">Heard on %1$s. Switch output</string>
+</resources>

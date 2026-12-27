@@ -1,25 +1,32 @@
 package com.wander.mono.ui.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
-/**
- * One category's page as list content, the same on one pane and two: its preview ([pinnedOf]),
- * held at the top of the list (under the title bar, which the list never runs beneath), then its
- * sections ([sectionsOf]). The preview sits on the page's own surface, so rows scroll under it
- * unseen.
- */
-internal fun LazyListScope.categoryPage(category: SettingsCategory, settings: SettingsViewModel) {
-    pinnedOf(category)?.let { pinned ->
-        stickyHeader(key = "${category.name}:pinned") {
-            Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) { pinned(settings) }
-        }
+/** One category's page, the same on one pane and two: its preview ([previewOf]), then its sections ([sectionsOf]). */
+@Composable
+internal fun CategoryPage(
+    category: SettingsCategory,
+    onBack: (() -> Unit)?,
+    settings: SettingsViewModel,
+    links: SettingsLinks,
+    modifier: Modifier = Modifier,
+    sides: WindowInsetsSides = WindowInsetsSides.Horizontal,
+) {
+    val sections = remember(category) { sectionsOf(category) }
+    SettingsPage(
+        category.title,
+        onBack,
+        modifier,
+        tone = category.colors(MaterialTheme.colorScheme).first,
+        sides = sides,
+        preview = previewOf(category),
+    ) {
+        // A section's place on its page is its identity: the list is fixed per category.
+        items(sections.size, key = { "${category.name}:$it" }) { sections[it](settings, links) }
     }
-    val sections = sectionsOf(category)
-    // A section's place on its page is its identity: the list is fixed per category.
-    items(sections.size, key = { "${category.name}:$it" }) { sections[it](settings) }
 }

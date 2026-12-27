@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 /** Whether the session has something to show at all: a session without a title gets no player. */
 internal fun MediaController.hasTitle() = metadata?.title() != null
 
-/** What the player under the clock shows for [controller], or null when it has no titled metadata. */
+/** What the player on the bar shows for [controller], or null when it has no titled metadata. */
 internal fun playingMedia(controller: MediaController, art: ArtMemo, output: AudioOutput?): PlayingMedia? {
     val metadata = controller.metadata
     val title = metadata?.title() ?: return null

@@ -4,7 +4,7 @@ import com.wander.mono.core.notifications.LiveActivityKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Which ongoing notifications become live rows under their app; each can also be switched off per app. */
+/** Which ongoing notifications show on the bar; each can also be switched off per app. */
 object LiveActivitySettings {
     /** Downloads, deliveries, Android 16 Live Updates: anything under way with a progress. */
     val LiveUpdates = BooleanSetting("live_rows_live_updates", default = true)
@@ -16,7 +16,7 @@ object LiveActivitySettings {
     val Navigation = BooleanSetting("live_rows_navigation", default = true)
 }
 
-/** The kinds of live row switched on. */
+/** The kinds of live activity switched on. */
 fun SettingsStore.liveActivityKinds(): Flow<Set<LiveActivityKind>> = combine(
     this[LiveActivitySettings.LiveUpdates],
     this[LiveActivitySettings.Timers],

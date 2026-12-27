@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,33 +28,27 @@ fun NoticeRow(hit: SearchHit.Notice, icons: AppIcons, onOpen: () -> Unit, modifi
             .fillMaxWidth()
             .heightIn(min = MIN_ROW_HEIGHT)
             .rowPress(onClickLabel = stringResource(R.string.action_open), onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = RowInset, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(hit.app.key, icons)
+        AppIcon(hit.app.key, icons, size = RowIcon)
         Column {
             Text(
                 rememberHighlighted(hit.title, hit.matched),
-                style = MaterialTheme.typography.titleMedium,
+                style = rowTitleStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             hit.text?.let { text ->
                 Text(
                     rememberHighlighted(text, hit.textMatched),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = rowDetailStyle(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                hit.app.label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            RowDetail(hit.app.label)
         }
     }
 }

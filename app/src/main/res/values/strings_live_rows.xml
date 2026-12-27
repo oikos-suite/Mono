@@ -13,14 +13,13 @@
     <string name="live_next_turn">Next turn</string>
 
     <!-- Settings -->
-    <string name="settings_live_rows">Live rows</string>
+    <string name="settings_live_rows">Live in the bar</string>
     <string name="settings_live_updates">Progress</string>
     <string name="settings_live_timers">Timers</string>
     <string name="settings_live_navigation">Navigation</string>
 
     <!-- Calendar card actions -->
     <string name="calendar_action_join">Join</string>
-    <string name="calendar_action_map">Map</string>
 
     <!-- Errors -->
     <string name="error_no_maps_app">No app can show this place</string>

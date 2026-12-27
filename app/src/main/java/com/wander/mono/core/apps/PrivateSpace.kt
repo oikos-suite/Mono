@@ -27,8 +27,11 @@ import kotlinx.coroutines.flow.stateIn
 
 /** Android 15's private space as the drawer shows it. */
 sealed interface PrivateSpaceState {
-    /** No private space, Mono may not see it, or it is locked and the user asked for no trace of it then. */
+    /** No private space, or Mono may not see it. */
     data object Absent : PrivateSpaceState
+
+    /** Locked, and the user asked for no trace of it then: only searching for its name finds it. */
+    data object Hidden : PrivateSpaceState
 
     /** [canOpenSettings]: Android 16 lets the launcher open the private space's own settings. */
     data class Present(val locked: Boolean, val canOpenSettings: Boolean) : PrivateSpaceState
@@ -56,11 +59,14 @@ class PrivateSpace @Inject constructor(
         .flowOn(Dispatchers.IO)
         .stateIn(scope, SharingStarted.Eagerly, PrivateSpaceState.Absent)
 
+    /** What the private space is called, for search to find it by. */
+    val name: String get() = context.getString(R.string.drawer_private)
+
     private fun read(): PrivateSpaceState = profiles.privateSpace()?.let { user ->
         // Locked until its apps can be listed, so it never shows open with none of them.
         val locked = !profiles.isReady(user)
         if (locked && profiles.hidesWhileLocked(user)) {
-            null
+            PrivateSpaceState.Hidden
         } else {
             PrivateSpaceState.Present(locked, canOpenSettings = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
         }

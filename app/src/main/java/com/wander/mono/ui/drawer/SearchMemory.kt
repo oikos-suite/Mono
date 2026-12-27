@@ -34,6 +34,8 @@ class SearchMemory @Inject constructor(
 
     suspend fun forget(search: RecentSearch) = history.forget(search)
 
+    suspend fun forgetAll() = history.clear()
+
     private fun rememberable(hit: SearchHit): Boolean = when (hit) {
         is SearchHit.Notice, is SearchHit.Link, is SearchHit.ShareText, is SearchHit.Note -> false
         else -> true

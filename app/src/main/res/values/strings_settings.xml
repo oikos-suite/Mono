@@ -2,20 +2,20 @@
 <resources>
     <!-- Settings hub -->
     <string name="settings_category_home">Home</string>
-    <string name="settings_category_home_sub">Clock, player, gestures</string>
-    <string name="settings_category_drawer">Drawer &amp; search</string>
-    <string name="settings_category_drawer_sub">Background, search</string>
-    <string name="settings_category_appearance">Look</string>
-    <string name="settings_category_appearance_sub">Theme, icons, text size</string>
+    <string name="settings_category_home_sub">Clock, music, gestures</string>
+    <string name="settings_category_drawer">Drawer</string>
+    <string name="settings_category_drawer_sub">List, letters, search</string>
+    <string name="settings_category_appearance">Appearance</string>
+    <string name="settings_category_appearance_sub">Looks, colours, icons</string>
     <string name="settings_category_privacy">Privacy</string>
-    <string name="settings_category_privacy_sub">Access, hidden apps, backup</string>
+    <string name="settings_category_privacy_sub">Access, private space, backup</string>
 
     <!-- Short summaries: one line, only where the title needs it -->
-    <string name="settings_calendar_short">Read only, never leaves your phone</string>
+    <string name="settings_calendar_short">Read only, nothing leaves this phone</string>
     <string name="settings_calendar_denied_short">Access refused. Tap to allow in App info</string>
-    <string name="settings_search_contacts_short">Read only while you type</string>
+    <string name="settings_search_contacts_short">Read as you type, never kept</string>
     <string name="settings_quiet_dnd_grant_short">Needs Do Not Disturb access. Tap to allow</string>
-    <string name="settings_hidden_lock_short">Ask for your screen lock first</string>
+    <string name="settings_hidden_lock_short">Asked for before they show</string>
     <string name="settings_usage_grant_short">Needs usage access. Tap to allow</string>
 
     <!-- Icon packs -->
@@ -47,27 +47,15 @@
     <string name="settings_glance_event">Event</string>
     <string name="settings_glance_battery">Battery</string>
 
-    <!-- Glance header -->
-    <string name="glance_open_clock">Open alarms</string>
     <string name="glance_open_alarms">Open alarms</string>
     <string name="glance_open_calendar">Open calendar</string>
-    <string name="glance_open_event">Open event</string>
     <string name="glance_battery_percent">%1$d%%</string>
-    <string name="glance_battery_low">Battery low, %1$d percent</string>
-    <string name="glance_battery_charging">Charging, %1$d percent</string>
-    <string name="glance_quiet">Quiet</string>
-    <string name="glance_quiet_until">Quiet until %1$s</string>
-    <string name="glance_quiet_end">End quiet mode now</string>
-    <string name="glance_quiet_extend">One more hour, then end</string>
     <string name="error_clock_missing">No clock app can show alarms</string>
     <string name="error_calendar_app_missing">No calendar app is installed</string>
 
     <!-- About -->
-    <string name="settings_about">About</string>
-    <string name="settings_about_version">Version</string>
     <string name="settings_about_licences">Font licences</string>
     <string name="settings_about_ofl">SIL Open Font License 1.1</string>
-    <string name="about_licence_close">Close</string>
     <string name="about_font_google_sans_flex">Google Sans Flex</string>
     <string name="about_font_nunito">Nunito</string>
     <string name="about_font_dm_serif_display">DM Serif Display</string>

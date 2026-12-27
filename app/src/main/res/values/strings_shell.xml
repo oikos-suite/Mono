@@ -9,7 +9,5 @@
     <string name="settings_label_scale_value">%1$d%%</string>
     <string name="settings_reachable_layout">Clock at bottom</string>
 
-    <!-- Glance header: the next-alarm line's long press -->
-    <string name="glance_dismiss_alarm">Dismiss next alarm</string>
     <string name="error_alarm_dismiss_missing">Your clock app can\'t dismiss alarms from here</string>
 </resources>

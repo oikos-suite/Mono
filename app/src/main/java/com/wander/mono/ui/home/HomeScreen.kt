@@ -1,21 +1,13 @@
 package com.wander.mono.ui.home
 
 import android.content.Context
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +21,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -37,44 +30,40 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.core.apps.AppKey
 import com.wander.mono.core.apps.LaunchSource
 import com.wander.mono.core.apps.LaunchableApp
-import com.wander.mono.core.calendar.CalendarEvent
 import com.wander.mono.core.widgets.MonoWidgetHostView
+import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.components.ReadableLayout
 import com.wander.mono.ui.components.readableColumn
-import com.wander.mono.ui.edit.EditToolbarClearance
 import com.wander.mono.ui.edit.HomeEditing
 import com.wander.mono.ui.onboarding.SwipeHint
 import com.wander.mono.ui.theme.LocalHighContrast
 
 /**
  * The home screen over the wallpaper: the glance header at the top (or, [shell] reachable, just
- * over the dock) with the player under the clock ([nowPlaying], told whether the header is
- * compact), the rows where the user placed them ([HomeLook.listPosition], by default the bottom so
- * favourites sit in the thumb zone), and the round button under them at the end ([HomeButton]):
- * search, or the [buttonApp] chosen for it with a long press ([onChooseButton]). [hero] is how far the hero
- * pull has grown the clock. Drags anywhere (past the end of the list when it scrolls) go to
- * [gestureScroll]: up pulls the drawer, down opens the notification shade. Long-pressing an empty
+ * over the bar), then the rows where the user placed them ([HomeLook.listPosition], by default the
+ * bottom so favourites sit in the thumb zone), clear of the bar at its foot ([BarRoom]). [hero] is how
+ * far the hero pull has grown the clock. Drags anywhere (past the end of the list when it scrolls) go
+ * to [gestureScroll]: up pulls the drawer, down opens the notification shade. Long-pressing an empty
  * spot opens the home options and double-tapping one runs [onDoubleTap]; rows consume their own
- * presses, so they never reach them.
- * Long-pressing the clock opens its own sheet ([onClockOptions]); the player handles its own.
+ * presses, so they never reach them, as does the clock ([glanceTouch]).
  * The favourite [pulse] keys, just added, pulses once, then [onPulsed] clears it.
  * The [lifted] favourites go first while headphones are connected, outside edit mode only.
  *
  * The scrim and the edit dim are not drawn here but by [HomeScrimLayer] under home, at the
- * [scrimEdges] measured here; [contentModifier] applies to the header, list and dock alone.
+ * [scrimEdges] measured here; [contentModifier] applies to the header and list alone.
  */
 @Composable
 fun HomeScreen(
     rows: List<HomeRow>?,
     lifted: Set<AppKey>,
     glance: Glance,
+    glanceTouch: GlanceTouch,
     look: HomeLook,
     listState: LazyListState,
     icons: AppIcons,
@@ -85,13 +74,10 @@ fun HomeScreen(
     onLongPress: (LaunchableApp) -> Unit,
     onAppInfo: (LaunchableApp) -> Unit,
     onGrantAccess: () -> Unit,
-    onOpenEvent: (CalendarEvent) -> Unit,
     onOpenDrawer: () -> Unit,
-    onSearch: () -> Unit,
     gestureScroll: NestedScrollConnection,
     onDoubleTap: (() -> Unit)?,
     onHomeOptions: () -> Unit,
-    onClockOptions: () -> Unit,
     createWidgetView: (Context, Int) -> MonoWidgetHostView,
     onWidgetLongPress: (WidgetHomeRow) -> Unit,
     scrimEdges: ScrimEdges,
@@ -99,18 +85,17 @@ fun HomeScreen(
     contentModifier: Modifier = Modifier,
     shell: HomeShell = HomeShell(),
     hero: () -> Float = { 0f },
-    nowPlaying: @Composable (compact: Boolean) -> Unit = {},
-    buttonApp: LaunchableApp? = null,
-    onChooseButton: () -> Unit = {},
     previews: NotificationPreviewViewModel = viewModel(),
 ) {
-    // The header and button are not scrollable; this lets drags on them reach gestureScroll too.
+    // The header is not scrollable; this lets drags on it reach gestureScroll too.
     val stillDrag = rememberScrollableState { 0f }
-    val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val replyOpen = previews.replying.collectAsStateWithLifecycle().value != null
-    val editPadding = animateDpAsState(if (editing.active) EditToolbarClearance else 16.dp, motion.defaultSpatialSpec())
+    // The day needs the room: messages left open under a favourite fold as it unfolds.
+    LaunchedEffect(glanceTouch.dayOpen) {
+        if (glanceTouch.dayOpen) previews.collapse()
+    }
     // The halo steps aside with the scrim while the window is unfocused.
     val shadow = wallpaperTextShadow(look.textShadow, halo = windowFocusStrength().value)
 
@@ -138,6 +123,7 @@ fun HomeScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             val gutter = ReadableLayout.gutter(maxWidth)
+            BackHandler(glanceTouch.dayOpen, glanceTouch.onToggleDay)
             // A phone on its side: the header shrinks so the list keeps room to scroll.
             val compactHeader = ReadableLayout.isCompactHeight(maxHeight)
             Column(
@@ -148,19 +134,20 @@ fun HomeScreen(
                     // Not the IME: home stays put behind the drawer while its search keyboard is up.
                     .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                     .then(replyImePadding(replyOpen))
-                    .readableColumn()
-                    .padding(horizontal = gutter),
+                    .padding(bottom = BarRoom)
+                    .readableColumn(),
             ) {
                 val header = @Composable {
                     HomeGlanceSlot(
                         glance,
+                        glanceTouch,
                         shell,
                         compactHeader,
+                        gutter,
                         hero,
                         scrimEdges::onHeader,
                         onHomeOptions,
-                        onClockOptions,
-                    ) { nowPlaying(compactHeader) }
+                    )
                 }
                 if (!shell.reachable) header()
                 val listModifier = Modifier
@@ -177,14 +164,13 @@ fun HomeScreen(
                         previews = previews,
                         pulse = pulse,
                         onPulsed = onPulsed,
-                        // In edit mode the floating toolbar covers the list's foot: keep the last row clear of it.
-                        contentPadding = PaddingValues(bottom = editPadding.value.coerceAtLeast(0.dp)),
                         position = look.listPosition,
+                        // The rows' own inset lines their icons up with the clock.
+                        gutter = gutter - FavoriteRowInset,
                         onLaunch = onLaunch,
                         onLongPress = onLongPress,
                         onAppInfo = onAppInfo,
                         onGrantAccess = onGrantAccess,
-                        onOpenEvent = onOpenEvent,
                         onOpenDrawer = onOpenDrawer,
                         createWidgetView = createWidgetView,
                         onWidgetLongPress = onWidgetLongPress,
@@ -197,29 +183,7 @@ fun HomeScreen(
                     hidden = editing.active || rows.orEmpty().none { it is HomeRow.App || it is HomeRow.Folder },
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
-                // In edit mode the floating toolbar takes this place; the button shrinks away as the
-                // list's clearance grows on the same spec, so the rows never jump.
-                AnimatedVisibility(
-                    visible = !editing.active,
-                    modifier = Modifier.align(Alignment.End),
-                    enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()) +
-                        scaleIn(motion.defaultSpatialSpec(), initialScale = HIDDEN_BUTTON_SCALE),
-                    exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.fastEffectsSpec()) +
-                        scaleOut(motion.fastSpatialSpec(), targetScale = HIDDEN_BUTTON_SCALE),
-                ) {
-                    HomeButton(
-                        app = buttonApp,
-                        icons = icons,
-                        onSearch = onSearch,
-                        onLaunch = { onLaunch(it, null) },
-                        onChoose = onChooseButton,
-                        modifier = Modifier.padding(vertical = 8.dp),
-                    )
-                }
             }
         }
     }
 }
-
-/** How small home's button gets as it leaves for edit mode, and starts as it comes back. */
-private const val HIDDEN_BUTTON_SCALE = 0.6f

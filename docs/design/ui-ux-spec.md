@@ -1,6 +1,6 @@
 # Mono — UI/UX spec
 
-Status: v1, aligned with the shipped app (2026-10-30). Scope: home, drawer/search, inline widget rows, settings, onboarding.
+Status: v2, the bar (2026-12-27). Scope: home, the bar, drawer/search, sheets, settings, onboarding.
 Reference screenshots live in `docs/design/references/<launcher>/` (local only, gitignored; sources in `references/SOURCES.md`). Cited below as `ref:<launcher>/<NN>`.
 
 Hard constraints from `AGENTS.md` that shape every decision here: no `INTERNET` permission, no polling, `LauncherApps` as the app source, rows not screens (`HomeRow`), strict Material 3 Expressive with `MaterialTheme.motionScheme`, no Google services, strings in `strings.xml`, never placeholder data.
@@ -9,11 +9,12 @@ Hard constraints from `AGENTS.md` that shape every decision here: no `INTERNET` 
 
 ## 1. Design principles
 
-1. **One calm column.** Everything important lives in one vertical list. No pages, no grid, no dock. If it is not worth a row, it is not on home.
-2. **Live where it belongs.** Live content sits directly under the app it comes from (now-playing under Wanda, unread under Phalanx). Context is never moved to a separate dashboard.
-3. **Quiet by default, rich on request.** At rest a row is one line of big text. Detail (artwork, previews, controls) appears only when there is something live, and expands only on touch.
-4. **Legible on any wallpaper.** Typography and scrims adapt to the wallpaper; we never trust the user's wallpaper to be "nice".
-5. **Private and honest.** All data stays on device; every permission is asked for in context with the exact reason; missing permissions show a real prompt row, never fake data.
+1. **One calm column.** The apps you chose live in one vertical list. No pages, no grid, no dock. If it is not worth a row, it is not on home.
+2. **One bar under the thumb.** What is going on right now (music, a timer, a route, quiet mode) and what you do with your thumb (search, reply, edit) share one bar that never moves, on home and over the drawer. What an app has to say stays in its own row.
+3. **Quiet by default, rich on request.** At rest a row is one line of big text and the bar one line of words. Detail opens in place, on touch.
+4. **Everything grows from what was touched.** A sheet, a page, a panel comes out of what opened it and goes back to it; a back swipe shows where it leads; closing never holds up the next touch.
+5. **Legible on any wallpaper.** Typography and scrims adapt to the wallpaper; we never trust the user's wallpaper to be "nice".
+6. **Private and honest.** All data stays on device; every permission is asked for in context with the exact reason; missing permissions show a real prompt row, never fake data.
 
 ---
 
@@ -36,20 +37,23 @@ Hard constraints from `AGENTS.md` that shape every decision here: no `INTERNET` 
 ## 3. Information architecture
 
 ```
-Home (list)  ── swipe up / tap search ──▶  Drawer + Search (one surface)
-   │                                              │
-   ├─ long-press row ─▶ Row sheet                 ├─ long-press app ─▶ App sheet
-   ├─ long-press empty / pinch ─▶ Edit mode       └─ ⋮ ─▶ Settings
+Home (list)  ── swipe up ──▶  Drawer (all apps)
+   │                              │
+   ├─ the bar: search, player, timer, route, reply, edit tools (same place on both)
+   ├─ long-press an app ─▶ its sheet (its icon flies into it)
+   ├─ long-press empty ─▶ home's sheet ─▶ edit, widget, quiet mode, settings
+   ├─ tap / long-press the clock ─▶ the day / the clock's sheet
    └─ swipe down ─▶ system notification shade
 ```
 
 | Place | Lives here | Why |
 | --- | --- | --- |
-| **Home** | Glance header, favourites (≤ ~9), widget rows attached to a favourite or free-standing (calendar), permission prompt rows | One-thumb daily surface; everything here earns its pixels. |
+| **Home** | Glance header, favourites (≤ ~9) and folders, widget rows, a permission prompt row | One-thumb daily surface; everything here earns its pixels. |
+| **The bar** | A round button and one strip: a page per thing going on, the search field, the reply field, edit mode's tools | The thumb always finds it at the same place, so nothing else has to float |
 | **Drawer/search** | All apps A–Z, letter rail, search (apps, shortcuts incl. Phalanx conversations, settings, calculator, contacts later), hidden apps entry at the very end | Search and browse are the same task: find the thing. Keyboard opens immediately when entered via the search gesture. |
-| **Row sheet** (bottom sheet) | Per-row actions: reorder, remove, attach/detach widget row, app shortcuts, hide, app info, uninstall | Keeps home free of chrome. |
-| **Edit mode** | Drag to reorder, add widget row, add favourite, row density | Spatial edits need a spatial mode, not a settings page. |
-| **Settings** | Appearance, home, widgets & live rows, drawer & search, gestures, privacy & permissions, quiet mode, about | Configuration that is rarely touched. Reached from drawer ⋮ and from edit mode. |
+| **Sheets** | An app's options (with its pages: name, folder, swipe left, daily limit), home's, the clock's, the player's, the bar button's; widgets, folders, backup | Keeps home free of chrome. Drawn in home's own window, so they move with it. |
+| **Edit mode** | Drag to reorder, remove, add a favourite or a widget, density, list position | Spatial edits need a spatial mode, not a settings page. |
+| **Settings** | Home, appearance, drawer, focus, privacy (§10) | Configuration that is rarely touched. Reached from home's sheet, the drawer's list options and search. |
 
 ---
 
@@ -61,46 +65,42 @@ Home (list)  ── swipe up / tap search ──▶  Drawer + Search (one surfac
 ┌──────────────────────────────────────┐
 │ status bar (transparent)             │
 │                                      │
-│  09:41                               │  displayLarge, emphasized
-│  Thu 29 Oct · ⏰ 07:00 · Standup 10:00│  titleMedium, onSurfaceVariant
+│  14:08                               │  the clock
+│  Standup in 12 min                   │  one line: the fact nearest in time
 │                                      │
 │                                      │  ← flexible space (list bottom-anchored)
-│  ◐  Wanda                            │  headlineSmall label
-│  ┌──────────────────────────────────┐│
-│  │ ▣  Harvest Moon                  ││  now-playing row (inline card)
-│  │    Neil Young     ⏮  ( ▶ )  ⏭   ││
-│  │ ∿∿∿∿∿∿∿∿∿∿──────────────          ││  wavy progress
-│  └──────────────────────────────────┘│
-│  ◐  Phalanx                     ● 3  │  badge count
-│     Léa: on se voit à 19h ?          │  notification preview line (1)
+│  ◐  Wanda                            │
+│  ◐  Phalanx                     ● 3  │  count; opens the messages in place
+│     Léa: see you at 7 pm?            │  latest message (1 line)
 │  ◐  Calendar                         │
-│     10:00 Standup · 14:30 Dentist    │  calendar row (compact)
 │  ◐  Camera                           │
 │  ◐  Firefox                          │
-│  ◐  Signal                      ● 1  │
 │                                      │
-│                                 (⌕) │  round button (thumb zone)
+│ ┌───────────────────────────┐  ╭───╮ │
+│ │ ▣ Harvest Moon · N. Young │  │ ⌕ │ │  the bar: what is going on, and the button
+│ └───────────────────────────┘  ╰───╯ │
 └──────────────────────────────────────┘   letter rail appears on edge touch
 ```
 
 - **Bottom-anchored list.** Favourites stack upward from the search affordance, so the most-used rows are in the thumb zone (Niagara and Olauncher both centre/bottom their lists: `ref:niagara/09`, `ref:olauncher/01`). Header stays top-left.
-- **Row order is user order.** Live rows never reorder favourites; they only expand under their owner.
-- **Round button** is a 56 dp `surfaceContainerHighest` circle at the bottom end (`ref:niagara`): search by default, opening the drawer with its keyboard, or an app chosen with a long press (the drawer opens to pick it, with "Use search" to go back). Opaque and tonal, no logo or brand. The swipe-up gesture still opens the drawer.
+- **Row order is user order.** Nothing live reorders favourites.
+- **Round button** at the bar's end: search by default, or an app chosen from its sheet (long press). With nothing going on, the bar is this button alone. The swipe up still opens the drawer.
 - **Rail on home.** A finger on home's end edge, anywhere from under the status bar to the button, brings out the letter rail (§7.5). Holding a letter fades and sinks home's content (to 96 %) and shows that letter's apps where the drawer's list would; ★ brings home back. Lifting on a letter fades the drawer in at that letter without rising; lifting on ★ stays home.
 
 ### 4.2 Glance header
 
-| Slot | Source (no network) | Shown when |
-| --- | --- | --- |
-| Time | `core/system` clock tick (`ACTION_TIME_TICK`) | Always |
-| Date | Same | Always |
-| Next alarm | `AlarmManager.getNextAlarmClock()` + `ACTION_NEXT_ALARM_CLOCK_CHANGED` | Alarm within 24 h |
-| Next event | `CalendarContract` (needs `READ_CALENDAR`), observed via `ContentObserver` | Permission granted, event within 12 h, and no calendar row on home |
-| Battery | `ACTION_BATTERY_CHANGED` sticky | Only when ≤ 15 % or charging (quiet by default) |
+The clock, then **one line**: the fact nearest in time among those allowed in settings.
 
-- Tap time → clock app; tap date/event → calendar app at that day; tap alarm → alarm list.
+| Fact | Source (no network) | Said when |
+| --- | --- | --- |
+| Next event | `CalendarContract` (`READ_CALENDAR`), observed | Granted and switched on, event close enough to matter |
+| Next alarm | `AlarmManager.getNextAlarmClock()` + its broadcast | Rings within 12 h |
+| Battery | `ACTION_BATTERY_CHANGED` sticky | Low, charging or saving |
+| Date | `ACTION_TIME_TICK` | Nothing nearer |
+
+- Tapping the clock or the line, or pulling home down, unfolds the **day** under it (`DayCard`): what is ahead, each with its action.
+- Long-pressing the clock opens its sheet: the clock's settings under the clock itself, which follows each change.
 - No weather: requires network. Do not offer it (no fake fallback).
-- Header text is a single `Column`; each slot is a `Text` with its own `contentDescription`-friendly string.
 
 ### 4.3 Favourite row
 
@@ -113,23 +113,25 @@ Home (list)  ── swipe up / tap search ──▶  Drawer + Search (one surfac
 | Work profile | Small briefcase badge on icon (from `LauncherApps` user badge) |
 | Press | Shape morph of the row's pressed container (rounded 12 → 28 dp, `MaterialShapes` not needed) + label scale 0.98 |
 
-### 4.4 Inline widget rows
+### 4.4 The bar (`ui/bar`)
 
-All live rows are `HomeRow` subtypes, drawn by Mono in Compose (not hosted `AppWidget`s) unless stated. They hang off an *owner* favourite and render directly under it, inset 16 dp from the label start, inside a `surfaceContainer` card with `shapes.large` (16 dp) corners.
+A strip of 64 dp and a round button, at the same place on home and over the drawer. It holds one page at a time; with several things going on, a swipe along it goes from one to the next.
 
-| Row | Owner | Data source | Collapsed | Expanded (tap) |
-| --- | --- | --- | --- | --- |
-| **Now playing** | App owning the active `MediaSession` (Wanda, or any player) | `MediaSessionManager.getActiveSessions` via listener grant; callbacks only | Artwork 48 dp, title/artist, play-pause pill, wavy progress | Artwork 96 dp, prev/next, seek by drag on wavy bar, output device chip (`ref:android16-system-ui/02`) |
-| **Unread (Phalanx and any messenger)** | App with notifications | `MonoNotificationListener` | Count badge + latest sender: one-line preview | Up to 3 conversations (`MessagingStyle`), inline reply field, actions (Mark read, Mute) (`ref:niagara/07`) |
-| **Calendar** | Calendar app or free-standing | `CalendarContract.Instances`, `ContentObserver` | Next 2 events today, one line | Today + tomorrow agenda, tap event → calendar |
-| **Notification preview** (generic) | Any favourite with a non-silent notification | Listener | One-line title · text, 2 lines max | Full text + notification actions as tonal chips |
-| **Hosted widget** (later) | Any app | `AppWidgetHost` with size from row width | Fixed height per widget, M3 card wrapper | n/a (the widget handles its own taps) |
+| Page | Data source | Resting | Open (tap) |
+| --- | --- | --- | --- |
+| **Music** | `MediaSessionManager` via the listener grant; callbacks only | Artwork, title, artist, play/pause; progress along the strip | Artwork, transport, wavy seek line, what is up next |
+| **Live activity** (timer, route, progress) | Ongoing notifications | What it says, its time | Its words in full and its own actions |
+| **Quiet mode**, **focus on one app** | Mono | What is on, until when | How to end or extend it |
+| **Search** | — | The field, in the drawer or from the button | Results rise above it, best one nearest the thumb |
+| **Reply** | `RemoteInput` of the conversation answered from its row | The field, and who it goes to | — |
+| **Edit** | — | Add, density, list position, done | — |
 
 Rules:
-- A live row appears only with real data. No session → no now-playing row. No permission → a single prompt row (existing pattern).
-- Max **one expanded row** at a time; expanding another collapses the previous.
-- Live rows can be **disabled per app** (row sheet → "Show live row").
-- Sibling-app contract (Wanda, Phalanx): optional signature-protected `ContentProvider`/broadcast so they can publish richer, non-notification data (Wanda: "Up next"; Phalanx: unread per room even when notifications are muted). Same signing key, `protectionLevel="signature"`, no network. Mono works fully without it.
+- Only real data: nothing going on, no page. No permission → a single prompt row on home.
+- The strip opens upwards out of itself and closes on a tap outside, a scroll, a drag down or back.
+- Sibling-app contract (Wanda, Phalanx): optional signature-protected provider so they can publish richer data (Wanda: "Up next"; Phalanx: unread per room). No network. Mono works fully without it.
+
+**Messages** stay with their app: its count or its preview line opens them under its row, in place, with reply, mark read and the notification's own actions. **Widgets** are rows next to the app they belong to.
 
 ### 4.5 Empty state (first launch, no favourites)
 
@@ -146,21 +148,10 @@ Rules:
 
 ### 4.6 Edit mode
 
-Entry: long-press empty space, or row sheet → "Edit home".
+Entry: long-press empty space → *Edit*, or drag a held favourite.
 
-```
-│  Edit home                    [Done] │  top bar, Done = filled tonal
-│  ≡  ◐ Wanda                    ⊖     │  drag handle ≡, remove ⊖
-│     └ ▣ Now playing        [On ●]    │  live row toggle, indented
-│  ≡  ◐ Phalanx                  ⊖     │
-│     └ ✉ Unread preview     [On ●]    │
-│  ≡  ▦ Calendar (free row)      ⊖     │
-│  ≡  ◐ Camera                   ⊖     │
-│                                      │
-│  [ + App ]  [ + Live row ]  [ Density ▾ ]  │  floating toolbar (M3E)
-```
-
-- Wallpaper dims (scrim to 60 %) to signal the mode; list rows get `surfaceContainerHigh` backgrounds.
+- The rows become cards with a handle and a remove button; the wallpaper dims.
+- The bar becomes the tools: add an app or a widget, density, where the list sits, done.
 - Drag uses haptic `SEGMENT_TICK` on each slot change, `GESTURE_END` on drop.
 - Accessible alternative: each row exposes custom actions "Move up", "Move down", "Remove".
 
@@ -199,11 +190,11 @@ Clock styles (setting): Default (above), Stacked (hours over minutes, like `ref:
 | --- | --- |
 | Scale | 8 / 12 / 18 / 26 / 36 dp (`ui/theme/Shape.kt`), rounder than baseline, shared with Wanda and Phalanx |
 | Grouped lists (drawer letters, search results, settings, sheets) | Segmented: 26 dp outer corners, 8 dp at the seams, 2 dp gaps (`SegmentedColumn`) |
-| Live row card | `shapes.large` (26 dp) → `extraLarge` (36 dp) when expanded (morph) |
+| The bar | A 64 dp pill whose corners ease to 32 dp as it opens |
+| A choice in a row | Connected buttons; the chosen one rounds out and takes a little more of the row |
 | Play/pause | Round → squircle on press (`ToggleButton`/`IconButton` shape morph) |
 | Rail bubble | A circle (`CircleShape`) in `inverseSurface`, 56 dp, scaling up from 60 % on scrub start; its letter swaps at once |
-| Sheets | `extraLarge` top corners on `surfaceContainerLow`; main actions as tall tonal tiles whose corners tighten on press |
-| Edit toolbar | `FloatingToolbar` (fully rounded) |
+| Sheets | Round top corners on `surfaceContainerLow`; main actions as tall tonal tiles whose corners tighten on press |
 | Icon mask (full-colour adaptive icons) | System mask by default; setting: Circle, Squircle, Cookie (`Cookie9Sided`), Clover (`Clover4Leaf`). Work icons keep the system mask under their badge |
 
 ### 5.4 Colour over arbitrary wallpapers
@@ -216,7 +207,7 @@ Clock styles (setting): Default (above), Stacked (hours over minutes, like `ref:
 - **Busy wallpaper fallback:** optional "Text shadow" setting (1 dp y-offset, 4 dp blur, `scrim` 40 %) for users who refuse a scrim (fixes the `ref:olauncher/02` snow case).
 - Target contrast: row labels ≥ 4.5:1 against the scrimmed wallpaper; badges and icons ≥ 3:1.
 - Live cards are opaque `surfaceContainer` (never glass), so their contents always meet contrast regardless of wallpaper (reject `ref:smart-launcher/02`).
-- Now-playing card may tint from artwork (`Palette`-free: derive seed with `dynamicColorScheme`-style quantization in-app, or keep `secondaryContainer`) — must still pass 4.5:1.
+- The player's page may tint from artwork (`Palette`-free: derive seed with `dynamicColorScheme`-style quantization in-app, or keep `secondaryContainer`) — must still pass 4.5:1.
 
 ### 5.5 Icons vs text-only
 
@@ -246,14 +237,15 @@ All specs from `MaterialTheme.motionScheme` (Expressive scheme via `MaterialExpr
 | Drawer list rows | Rise 24 dp and fade in, staggered, on `defaultSpatialSpec()` | Only as the drawer opens |
 | Drawer list ends | Rubber band past the end (up to 64 dp), back on `defaultSpatialSpec()` without wobble; a fling into the end is nudged past it by a third of its leftover speed | Replaces the platform stretch; the top end still pulls the drawer down |
 | Drawer → search keyboard | `fastEffectsSpec()` fade of list chrome | IME inset animated by `WindowInsets.ime` (system) |
-| Row expand (live row) | `defaultSpatialSpec()` for height (`animateContentSize`), shape morph large→extraLarge via same spec; content `fastEffectsSpec()` fade-in after 50 % | One expanded at a time |
-| Widget row appear (media starts) | `slowSpatialSpec()` height from 0 + `defaultEffectsSpec()` alpha | Row below slides down; never jumps |
-| Widget row disappear | `fastSpatialSpec()` | Leave quickly |
+| The bar opening, a row's messages | `defaultSpatialSpec()` for height (`animateContentSize`), shape morph large→extraLarge via same spec; content `fastEffectsSpec()` fade-in after 50 % | One expanded at a time |
+| A page comes to the bar (media starts) | `slowSpatialSpec()` height from 0 + `defaultEffectsSpec()` alpha | The strip grows out of the button |
 | Badge count change | `fastSpatialSpec()` scale 0.8→1 | No bounce for decrements |
 | Letter rail scrub | Wave centre and bubble follow the finger one to one (direct manipulation); the bend comes in on `fastSpatialSpec()` and settles back on `defaultSpatialSpec()` (a little overshoot); bubble scale `fastSpatialSpec()`; on home the letters fade in from the finger outward | Bend 40 dp on touch plus up to 48 dp more as the finger slides toward the list, raised-cosine falloff over ±9 letters, no letter zoom (`ref:niagara/03`) |
 | Press feedback | `fastSpatialSpec()` shape/scale | |
 | Edit mode enter | `defaultEffectsSpec()` scrim + `defaultSpatialSpec()` handles slide in | |
-| Sheets | M3 `ModalBottomSheet` defaults | |
+| Sheets | `defaultSpatialSpec()`, home stepping back behind them; the app's icon flies from its row into the sheet's head and back | Drawn in home's window; a closing sheet takes no touches |
+| Settings page | Over the hub, on `defaultSpatialSpec()`; back seeks the way out | |
+| A setting that depends on another | Unfolds in its card, whose corners follow | |
 
 Haptics (`View.performHapticFeedback`, respects system setting):
 
@@ -276,7 +268,7 @@ Shipped (`ui/onboarding`). Each step is a full-screen pane with one primary acti
 1. **Welcome** — "A calm home for your phone." Primary: *Continue*.
 2. **Set as home** — `RoleManager.createRequestRoleIntent(ROLE_HOME)`. If already holder, auto-skip. If declined, show how to change later (Settings → Apps → Default apps).
 3. **Pick favourites** — checklist of launchable apps (`LauncherApps`, no private space). With usage access, ordered by today's foreground time and the top 5 used for at least a minute pre-ticked; otherwise A–Z with nothing ticked. Past 9 ticks: "Fewer is calmer". Order = tick order; *Add to home* writes them, Skip writes nothing.
-4. **Live rows (optional)** — Explains now-playing, unread previews, badges. Primary: *Allow notification access*.
+4. **Notifications (optional)** — Explains now-playing, unread previews, badges. Primary: *Allow notification access*.
    - 4a. **Restricted settings check (Android 13+ / GrapheneOS):** if access is still off after asking, a 3-step card: ① *Open App info* ② tap ⋮ → *Allow restricted settings* and confirm ③ come back and *Try again*. Copy explains this is an Android safety step, not a Mono requirement.
    - 4b. Open `ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS` with Mono's component.
 5. **Calendar (optional)** — `READ_CALENDAR` request with rationale "Nothing leaves your phone"; granted turns the Calendar setting on, Skip leaves it off.
@@ -288,20 +280,18 @@ Until it is known whether setup was done (a few ms on a cold start) nothing is d
 
 1. Drawer → long-press app → sheet → *Add to home*. (Or edit mode → *+ App* → picker.)
 2. Row is inserted at the bottom of the list (closest to thumb); toast-free: the drawer closes and the new row pulses once (`defaultEffectsSpec` highlight).
-3. If the app has an active session/notification, its live row appears immediately.
+3. If it has notifications, its count and preview line are there at once.
 
-### 7.3 Adding / positioning a widget row
+### 7.3 Adding a widget
 
-1. Edit mode → *+ Live row*.
-2. Sheet lists available row types with live preview built from **real** data only (Now playing, Notification preview, Calendar, later: hosted widgets). Types without permission show "Needs access" and route to the grant flow.
-3. Attached types (now playing, previews) ask for the owner app (default: the obvious one); free-standing types (calendar) are inserted below the selected position.
-4. Drag handle positions free-standing rows; attached rows move with their owner.
-5. *Done* → rows animate to rest.
+1. Home's sheet → *Widget*, or edit mode → add.
+2. A sheet lists the installed widgets by app; picking one binds it, then its own setup if it has one.
+3. It is a row: drag it in edit mode, long-press it for its size and options.
 
 ### 7.4 Searching & launching
 
-1. Swipe up anywhere on home (or tap ⌕) → drawer; the drawer's field rests folded into a round ⌕ button at the bottom end, and tapping it grows the field out of it (the button widening into the pill on `defaultSpatialSpec()`), focuses search and opens IME. Left empty, the field folds back.
-2. Typing filters instantly (case/accent-insensitive, initials match — existing ranking). Results order: calculator result → apps (best first) → shortcuts (e.g. Phalanx rooms) → contacts (opt-in) → settings → "Search in <browser>" (only when nothing else matched; the browser does the searching).
+1. Tap the bar's button → its strip becomes the field, with the keyboard up. Swiping up opens the drawer, where the same button does the same. Left empty, the field folds back.
+2. Typing filters instantly (case/accent-insensitive, initials match — existing ranking). Results are one list: calculator result → apps (best first) → the private space, by name → shortcuts (e.g. Phalanx rooms) → contacts (opt-in) → settings → "Search in <browser>" (only when nothing else matched; the browser does the searching).
 3. *Go* on keyboard launches the top result; the top result has a tonal highlight so users know what Go does.
 4. Launch: app opens with the system launch animation from the row's bounds (`ActivityOptions.makeClipRevealAnimation` / `makeScaleUpAnimation`).
 5. Back/home returns to a cleared search.
@@ -317,24 +307,24 @@ Until it is known whether setup was done (a few ms on a cold start) nothing is d
 
 ### 7.6 Interacting with now-playing
 
-| Gesture | Action |
+| Gesture on the bar's music page | Action |
 | --- | --- |
 | Tap play/pause | `transportControls.play()/pause()` |
-| Tap card body | Expand (prev/next, seek, output chip) |
-| Tap artwork / title | Open owner app (`sessionActivity` PendingIntent) |
-| Horizontal swipe on card | Next / previous track |
-| Drag on wavy bar (expanded) | Seek (`seekTo`), if `ACTION_SEEK_TO` supported |
-| Long-press card | Row sheet: hide live row for this app |
-| Session ends | Row collapses after 10 min paused, or immediately when the session is destroyed |
+| Tap the strip | Open the player (transport, seek, up next) |
+| Tap the artwork or the title, player open | Open its app (`sessionActivity`) |
+| Swipe the artwork, player open | Next / previous track |
+| Drag on the wavy line | Seek (`seekTo`), if supported |
+| Long-press | The player's sheet: its settings |
+| Session ends | The page leaves after the time paused chosen in settings, or at once when the session is destroyed |
 
 ### 7.7 Reading / replying to a notification inline
 
-1. Phalanx row shows "● 3" and one preview line (latest message, `MessagingStyle` sender: text).
-2. Tap preview → row expands: up to 3 conversations, each with last 2 messages.
-3. Tap *Reply* chip → inline `TextField` appears in the row, IME opens, list scrolls to keep field above IME (`imePadding`).
-4. Send → fires the notification's `RemoteInput` action; on success field clears and haptic `CONFIRM`; on failure an inline error text (no silent drop).
+1. Phalanx's row shows its count and one preview line (latest message, `MessagingStyle` sender: text).
+2. Tapping either opens its conversations under the row, in place.
+3. *Reply* → the bar becomes the field, over the keyboard, naming who it goes to; the row stays in view above it.
+4. Send → fires the notification's `RemoteInput` action; on success haptic `CONFIRM`; on failure an error (no silent drop).
 5. *Mark read* / other actions → fire the notification's own actions; Mono never invents actions.
-6. Tap conversation title → opens the notification's `contentIntent` (deep link into the room).
+6. Tap a conversation → opens the notification's `contentIntent` (deep link into the room).
 7. Sensitive content: if the system redacts content (Android 15 OTP redaction, lock-screen privacy), show "Content hidden", not a guess.
 
 ### 7.8 Hiding apps
@@ -346,10 +336,14 @@ Until it is known whether setup was done (a few ms on a cold start) nothing is d
 
 ### 7.9 Focus / quiet mode
 
-1. Toggle from: long-press clock → *Quiet mode*, or Settings, or a Quick Settings tile (`TileService`).
+1. Toggle from: home's sheet or Settings, which ask for how long, or a Quick Settings tile (`TileService`).
 2. Effects (shipped): home shows only the favourites chosen as quiet apps, without badges or previews, plus the playing media and a quiet app's running timer or directions (progress rows stay out); every other row is hidden rather than dimmed. Opening the drawer meets a gate ("Quiet mode is on") with *Show all apps* and *Back to home*, the friction Before-style launchers add (`ref:before-launcher/01`).
 3. Optional: link to an Android **Mode** via `NotificationManager.addAutomaticZenRule` (needs `ACCESS_NOTIFICATION_POLICY`), so DND and Mono's quiet mode switch together.
-4. Header shows a small "Quiet" chip; tap → end now / for 1 h.
+4. The bar's first page says it is on and until when; tap → end now or extend.
+
+### 7.10 Private space (Android 15)
+
+Five ways in, all to the same card at the foot of the drawer: the lock under the drawer's letters, the end of home's rail, the drawer's list options, searching "private", Settings → Privacy (with its Quick Settings tile). Locked, it asks Android's own lock. Hidden while locked, nothing shows but a search for its full name.
 
 ---
 
@@ -360,20 +354,21 @@ Until it is known whether setup was done (a few ms on a cold start) nothing is d
 | Home | Swipe up | Open drawer | Yes (drawer / search with keyboard) |
 | Home | Swipe down | Expand notification shade | Yes (shade / quick settings / search) |
 | Home | Double-tap empty | Nothing by default; optional "Lock screen" needs an opt-in accessibility service (`GLOBAL_ACTION_LOCK_SCREEN`), explained before enabling | Yes, off by default |
-| Home | Long-press empty | Edit mode | No |
-| Home | Long-press clock | Quiet mode / clock settings sheet | No |
+| Home | Long-press empty | Home's sheet | No |
+| Home | Tap / long-press clock | The day under it / the clock's sheet | No |
 | Home | Touch end edge | Letter rail over home: hold a letter to see its apps, lift on it to open the drawer there | No |
-| Home | Tap / long-press round button | Search (or the chosen app) / choose what it opens | Yes (search or an app) |
+| Bar | Tap / swipe along / long-press | Open the page / next page / its sheet | No |
+| Bar | Tap / long-press round button | Search (or the chosen app) / choose what it opens | Yes (search or an app) |
 | Row | Tap | Launch app | No |
 | Row | Long-press | Row sheet | No |
-| Row | Swipe right on row with notifications | Expand preview | No |
-| Live card | Tap / swipe ← → / long-press | See 7.6 | No |
+| Row | Swipe right on row with notifications | Open its messages | No |
+| Row | Swipe left | The app's own action | Yes, per app |
 | Drawer | Scroll down at top / back | Close drawer | No |
 | Drawer | Touch rail | Scrub letters | No |
-| Drawer | Tap / long-press round ⌕ | Search field grows out of it / list options (whose apps, categories, newest first) | No |
+| Drawer | Tap the button / the list options | The field / whose apps, categories, newest first, private space, settings | No |
 | Drawer | Long-press app | App sheet | No |
 | Search | Keyboard Go | Launch top result | No |
-| Any | System back | Collapse expanded row → close drawer → nothing on home | No |
+| Any | System back | Close what is open, the topmost first, following the swipe → nothing on home | No |
 
 ---
 
@@ -381,11 +376,11 @@ Until it is known whether setup was done (a few ms on a cold start) nothing is d
 
 | Area | Requirement |
 | --- | --- |
-| **TalkBack** | Each row is one focusable node: "Phalanx, 3 unread. Double-tap to open." Live card is a separate node with custom actions (Play/Pause, Next, Previous, Expand, Reply). Rail: adjustable node + list "Jump to letter" action. Edit mode: Move up/down/Remove custom actions. Header slots are individual nodes. |
-| **Font scale 200 %** | Rows grow in height (no fixed heights; `heightIn(min=)`); labels ellipsize after 1 line, never clip. Clock caps at 1.3× scale to keep list visible. Live cards switch to stacked layout (controls below text) above 1.5×. Verify with `@Preview(fontScale = 2f)`. |
+| **TalkBack** | Each row is one focusable node: "Phalanx, 3 unread. Double-tap to open." The bar is a node of its own with its page's controls and custom actions (next, previous). Rail: adjustable node + list "Jump to letter" action. Edit mode: Move up/down/Remove custom actions. Header slots are individual nodes. |
+| **Font scale 200 %** | Rows grow in height (no fixed heights; `heightIn(min=)`); labels ellipsize after 1 line, never clip. Clock caps at 1.3× scale to keep list visible. Verify with `@Preview(fontScale = 2f)`. |
 | **Reduced motion** | `NoMotionScheme`; wave rail becomes a flat highlight; no shape morphs; drawer still follows the finger (direct manipulation is not "motion"). Respect `Settings.Global.ANIMATOR_DURATION_SCALE == 0`. |
 | **Contrast on wallpaper** | Scrim algorithm (5.4) targets 4.5:1 for labels; "Increase contrast" setting raises α by 0.2 and switches icons to full-contrast `onSurface`. Honour system contrast level (`UiModeManager.getContrast()`, Android 14+). |
-| **One-handed reach** | Bottom-anchored list; search affordance and edit toolbar in bottom 40 %; rail usable with thumb (right side, mirrored in RTL); option to pin rail to left. |
+| **One-handed reach** | Bottom-anchored list; the bar at the bottom; rail usable with thumb (right side, mirrored in RTL); option to pin rail to left. |
 | **Touch targets** | ≥ 48 dp for every interactive element, including rail letters (the visual letter is smaller). |
 | **RTL** | Mirror rail, gutters and swipe-to-expand direction. |
 | **Colour-independence** | Badges carry numbers; quiet-mode dimming also adds a "Paused" label for TalkBack. |
@@ -394,24 +389,25 @@ Until it is known whether setup was done (a few ms on a cold start) nothing is d
 
 ## 10. Settings structure
 
-A hub of categories (`ui/settings/SettingsCategory.kt`), each a page of sections (`SettingsSections.kt`):
+A hub of five pages (`ui/settings/SettingsCategory.kt`), each a list of sections (`SettingsSections.kt`):
 
-| Category | Contents |
+| Page | Contents |
 | --- | --- |
-| Home & clock | Clock preview and face, glance lines, home look (text shadow), headphone apps, calendar |
-| Drawer & search | Drawer background, search sources (contacts) |
-| Appearance & icons | Theme (System/Light/Dark, AMOLED black, solid black wallpaper), icons (colour/themed/text only, shape, pack), accessibility (high contrast) |
-| Notifications | Badges, previews, quiet mode (linked Do Not Disturb mode, quiet apps) |
-| Gestures | Swipe down, double tap to lock (accessibility service) |
-| Privacy & about | "What Mono can see" (no internet permission; each access with its live state and a link to Android's page), hidden apps lock, usage access, backup, version and font licences |
+| Home | The clock live on the wallpaper, over: clock, under the clock (with upcoming events), music, notifications, gestures and the bar's button |
+| Appearance | Looks, colours, wallpaper, icons, layout, readability |
+| Drawer | List, what search also finds, history |
+| Focus | Quiet mode, routines, screen time and the apps with a limit |
+| Privacy | "Nothing leaves this phone", what Mono can read (live state, link to Android's page), private space, hidden apps, backup |
 
-Plain M3 list settings (`ref:lawnchair/03`): `ListItem` with leading icon, headline + supporting text; toggles as trailing `Switch`.
+- Segmented M3 cards; a title and one short line, no icon unless the row leads somewhere. Where a setting stands is said at the end of its row.
+- A row that depends on another setting unfolds with it.
+- The hub ends on the version, which opens the fonts' licences.
 
 ---
 
 ## 11. Roadmap
 
-Effort: **S** ≤ 1 day, **M** 2–4 days, **L** ≥ 1 week. Status (2026-10-30): every item below has shipped; where the code deliberately differs from earlier sections, those sections now describe the code.
+Effort: **S** ≤ 1 day, **M** 2–4 days, **L** ≥ 1 week. Status (2026-10-30): every item below has shipped. The bar (2026-12) then moved the player and live activities off the list; the sections above describe the code.
 
 ### v0.2 — "Calm list, done right"
 | Item | Effort |

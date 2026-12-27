@@ -30,6 +30,15 @@ class Routines @Inject constructor(@ApplicationContext context: Context) {
     /** Adds [routine] unless there are already [Routine.MAX]. */
     suspend fun add(routine: Routine) = edit { if (it.size < Routine.MAX) it + routine else it }
 
+    /** Puts [routine] back at [index], where it was, unless others took its place since. */
+    suspend fun restore(index: Int, routine: Routine) = edit { routines ->
+        if (routines.size >= Routine.MAX) {
+            routines
+        } else {
+            routines.toMutableList().apply { add(index.coerceAtMost(size), routine) }
+        }
+    }
+
     /** Replaces the routine at [index], as the settings list shows them. */
     suspend fun update(index: Int, routine: Routine) =
         edit { routines -> routines.mapIndexed { i, old -> if (i == index) routine else old } }

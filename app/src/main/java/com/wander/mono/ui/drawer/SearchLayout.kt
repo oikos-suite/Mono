@@ -5,6 +5,7 @@ import com.wander.mono.R
 
 /** The kinds of result search groups under their own label, in the order search ranks them. */
 internal enum class ResultKind(@StringRes val label: Int) {
+    Apps(R.string.search_section_apps),
     Shortcuts(R.string.search_section_shortcuts),
     HandOff(R.string.search_section_hand_off),
     Contacts(R.string.search_section_contacts),
@@ -18,21 +19,22 @@ internal enum class ResultKind(@StringRes val label: Int) {
 internal data class ResultGroup(val kind: ResultKind, val hits: List<SearchHit>)
 
 /**
- * How the ranked results are laid out, without reordering them: the [top] hit on its own (what the
- * keyboard's Go key opens), the other matching [apps] as one row of icons, then a [groups] per kind
- * in the order its first hit was ranked, each keeping its hits' order.
+ * How the ranked results are laid out: the [top] hit on its own (what the keyboard's Go key opens), then
+ * a [groups] per kind in the order its first hit was ranked, each keeping its hits' order; the other
+ * apps come first, and only the best of them, so what else was found stays in sight.
  */
-internal data class SearchLayout(val top: SearchHit?, val apps: List<SearchHit.App>, val groups: List<ResultGroup>) {
+internal data class SearchLayout(val top: SearchHit?, val groups: List<ResultGroup>) {
     companion object {
         fun of(results: List<SearchHit>): SearchLayout {
-            val rest = results.drop(1)
-            val groups = rest.filterNot { it is SearchHit.App }
+            val groups = results.drop(1)
                 .groupBy(::kindOf)
-                .map { (kind, hits) -> ResultGroup(kind, hits) }
-            return SearchLayout(results.firstOrNull(), rest.filterIsInstance<SearchHit.App>(), groups)
+                .map { (kind, hits) -> ResultGroup(kind, if (kind == ResultKind.Apps) hits.take(MAX_APPS) else hits) }
+                .sortedBy { it.kind != ResultKind.Apps }
+            return SearchLayout(results.firstOrNull(), groups)
         }
 
         private fun kindOf(hit: SearchHit): ResultKind = when (hit) {
+            is SearchHit.App -> ResultKind.Apps
             is SearchHit.Shortcut -> ResultKind.Shortcuts
             is SearchHit.Link, is SearchHit.ShareText, is SearchHit.Note -> ResultKind.HandOff
             is SearchHit.Person, is SearchHit.Dial -> ResultKind.Contacts
@@ -40,8 +42,11 @@ internal data class SearchLayout(val top: SearchHit?, val apps: List<SearchHit.A
             is SearchHit.Track -> ResultKind.Music
             is SearchHit.Setting -> ResultKind.Settings
             is SearchHit.Web -> ResultKind.Web
-            // Apps are never grouped; a sum (or any other quick answer) is normally the top hit.
+            // A sum, or any other quick answer, is normally the top hit.
             else -> ResultKind.Other
         }
+
+        /** Apps under the top one; one more letter finds any other. */
+        const val MAX_APPS = 5
     }
 }

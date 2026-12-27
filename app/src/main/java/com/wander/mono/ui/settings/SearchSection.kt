@@ -18,27 +18,19 @@ import com.wander.mono.data.settings.SearchSettings
 
 /**
  * What search looks in besides apps (a source switched off is not even asked): the everyday
- * sources at a glance, then the two that read personal data, each with its access, then whether
- * recent searches are kept (and, once some are, clearing them; switching it off forgets them too).
+ * sources at a glance, then the two that read personal data, each with its access.
  */
 @Composable
-fun SearchSection(settings: SettingsViewModel, history: SearchHistoryViewModel = viewModel()) {
-    val remembering = settings.collect(SearchSettings.RememberRecent) ?: return
-    val hasHistory by history.hasHistory.collectAsStateWithLifecycle(initialValue = false)
+fun SearchSection(settings: SettingsViewModel) {
     SettingsGroup(R.string.settings_search_sources) {
         ToggleChipsSetting(
             settings,
-            title = R.string.settings_search_finds,
-            icon = R.drawable.sym_search,
             chips = listOf(
-                ToggleChip(SearchSettings.QuickAnswers, R.string.search_source_quick_answers, R.drawable.sym_calculate),
-                ToggleChip(SearchSettings.Shortcuts, R.string.search_source_shortcuts, R.drawable.sym_arrow_outward),
-                ToggleChip(
-                    SearchSettings.SettingsPages,
-                    R.string.search_source_settings_pages,
-                    R.drawable.sym_settings,
-                ),
+                ToggleChip(SearchSettings.QuickAnswers, R.string.search_source_quick_answers),
+                ToggleChip(SearchSettings.Shortcuts, R.string.search_source_shortcuts),
+                ToggleChip(SearchSettings.SettingsPages, R.string.search_source_settings_pages),
             ),
+            note = R.string.settings_search_note,
         )
         ContactsSwitch(settings)
         SwitchSetting(
@@ -46,17 +38,27 @@ fun SearchSection(settings: SettingsViewModel, history: SearchHistoryViewModel =
             SearchSettings.Notifications,
             title = R.string.search_source_notifications,
             summary = R.string.search_source_notifications_summary,
-            icon = R.drawable.sym_notifications,
         )
+    }
+}
+
+/**
+ * Whether recent searches are kept and, once some are, clearing them, with a way to take it back;
+ * switching it off forgets them too.
+ */
+@Composable
+fun SearchHistorySection(settings: SettingsViewModel, history: SearchHistoryViewModel = viewModel()) {
+    val remembering = settings.collect(SearchSettings.RememberRecent) ?: return
+    val hasHistory by history.hasHistory.collectAsStateWithLifecycle(initialValue = null)
+    SettingsGroup(R.string.settings_search_history) {
         SwitchRow(
             checked = remembering,
             onCheckedChange = history::setRemembering,
             title = R.string.search_remember_recent,
             summary = R.string.search_remember_recent_summary,
-            icon = R.drawable.sym_schedule,
         )
-        if (hasHistory) {
-            ActionRow(title = R.string.search_clear_history, icon = R.drawable.sym_delete, onClick = history::clear)
+        hasHistory?.let { any ->
+            Fold(any) { ActionRow(title = R.string.search_clear_history, danger = true, onClick = history::clear) }
         }
     }
 }
@@ -89,6 +91,5 @@ private fun ContactsSwitch(settings: SettingsViewModel) {
         },
         title = R.string.settings_search_contacts,
         summary = R.string.settings_search_contacts_short,
-        icon = R.drawable.sym_person,
     )
 }

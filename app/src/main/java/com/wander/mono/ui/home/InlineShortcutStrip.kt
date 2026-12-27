@@ -1,10 +1,5 @@
 package com.wander.mono.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +13,7 @@ import com.wander.mono.R
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.data.settings.IconMode
 import com.wander.mono.ui.components.AppIcons
+import com.wander.mono.ui.components.Unfold
 import com.wander.mono.ui.sheet.ShortcutRow
 
 /**
@@ -26,15 +22,15 @@ import com.wander.mono.ui.sheet.ShortcutRow
  * scheme. A tap launches one, through the app lock; TalkBack hears the row as a pane.
  */
 @Composable
-internal fun InlineShortcutStrip(inline: InlineShortcuts, app: LaunchableApp, icons: AppIcons) {
-    val motion = MaterialTheme.motionScheme
-    val start = favoriteRowMetrics(LocalRowDensity.current).labelStart(icons.mode != IconMode.TextOnly)
+internal fun InlineShortcutStrip(
+    inline: InlineShortcuts,
+    app: LaunchableApp,
+    icons: AppIcons,
+    metrics: FavoriteRowMetrics,
+) {
+    val start = metrics.labelStart(icons.mode != IconMode.TextOnly)
     val pane = stringResource(R.string.inline_shortcuts_label, app.label)
-    AnimatedVisibility(
-        visible = inline.isOpen(app.key),
-        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-        exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
-    ) {
+    Unfold(inline.isOpen(app.key)) {
         ShortcutRow(
             app = app.key,
             shortcuts = inline.shortcutsOf(app.key),
@@ -42,13 +38,15 @@ internal fun InlineShortcutStrip(inline: InlineShortcuts, app: LaunchableApp, ic
             loadIcon = { shortcut, sizePx -> inline.model.icon(shortcut, sizePx) },
             onShortcut = inline.model::launch,
             modifier = Modifier
-                .padding(bottom = StripGap)
+                .padding(top = StripTop, bottom = StripGap)
                 .semantics { paneTitle = pane },
-            small = true,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentPadding = PaddingValues(start = start, end = FavoriteRowInset),
         )
     }
 }
 
+private val StripTop = 4.dp
+
 /** The room under the chips before the next row. */
-private val StripGap = 8.dp
+private val StripGap = 10.dp

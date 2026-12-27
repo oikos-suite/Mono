@@ -1,6 +1,8 @@
 package com.wander.mono.ui.drawer
 
+import androidx.compose.runtime.remember
 import com.wander.mono.core.apps.AppActions
+import com.wander.mono.core.apps.PrivateSpace
 import com.wander.mono.core.contacts.ContactReach
 import com.wander.mono.core.system.ClockActions
 import com.wander.mono.di.AppScope
@@ -19,6 +21,7 @@ class SearchOpener @Inject constructor(
     private val sources: SourceOpener,
     private val handOffs: SearchHandOffs,
     private val memory: SearchMemory,
+    private val privateSpace: PrivateSpace,
     private val messages: UserMessages,
     @AppScope private val scope: CoroutineScope,
 ) {
@@ -34,6 +37,11 @@ class SearchOpener @Inject constructor(
     private fun outcomeOf(hit: SearchHit): HitOutcome = when (hit) {
         is SearchHit.App -> opened(messages.report(actions.launch(hit.entry.app.key)))
         is SearchHit.Shortcut -> opened(messages.report(actions.launchShortcut(hit.shortcut)))
+        is SearchHit.PrivateSpace -> {
+            // Hidden, it has no card until its lock is confirmed.
+            if (hit.hidden) messages.report(privateSpace.setLocked(false))
+            HitOutcome.OpenPrivateSpace
+        }
         is SearchHit.Calculation -> sources.copy(hit)
         is SearchHit.Timer -> opened(messages.report(clock.setTimer(hit.seconds)))
         is SearchHit.Alarm -> opened(messages.report(clock.setAlarm(hit.time.hour, hit.time.minute)))

@@ -19,20 +19,33 @@ class HomeContextTest {
     private fun owner(app: LaunchableApp) = PackageUser(app.key.packageName, app.key.userSerial)
 
     @Test
-    fun `a focus strips the other badges and puts its row under the favourite`() {
+    fun `a focus leaves its favourite alone on home, saying until when`() {
         val rows = listOf(HomeRow.App(mail, AppBadge.Dot), HomeRow.App(chat, AppBadge.Count(2)))
         val focused = withFocus(rows, Focus(chat.key, until = 1_000))
-        assertEquals(
-            listOf(HomeRow.App(mail, AppBadge.None), HomeRow.App(chat, AppBadge.Count(2)), FocusRow(chat.key, 1_000)),
-            focused,
-        )
-        assertEquals(chat.key, focusedApp(focused))
+        assertEquals(listOf(HomeRow.App(chat, AppBadge.Count(2), focusedUntil = 1_000)), focused)
+        assertEquals(chat, focusedRow(focused)?.app)
+    }
+
+    @Test
+    fun `a favourite in a folder is taken out of it while home is focused on it`() {
+        val folder = HomeRow.Folder("f", "Talk", listOf(HomeRow.App(chat, AppBadge.None)), AppBadge.None)
+        val focused = withFocus(listOf(HomeRow.App(mail, AppBadge.None), folder), Focus(chat.key, until = 1_000))
+        assertEquals(listOf(HomeRow.App(chat, AppBadge.None, focusedUntil = 1_000)), focused)
     }
 
     @Test
     fun `a focus on an app not on home changes nothing`() {
         val rows = listOf(HomeRow.App(mail, AppBadge.Dot))
         assertEquals(rows, withFocus(rows, Focus(maps.key, until = 1_000)))
+        assertNull(focusedRow(rows))
+        assertNull(focusedRow(null))
+    }
+
+    @Test
+    fun `a reply sets back every row but the one it answers`() {
+        val rows = listOf(HomeRow.App(mail, AppBadge.None), HomeRow.App(chat, AppBadge.None), HomeRow.ListenerPrompt)
+        assertEquals(listOf(true, false, true), rows.map { dimmedByReply(it, chat.key) })
+        assertEquals(listOf(false, false, false), rows.map { dimmedByReply(it, null) })
     }
 
     @Test

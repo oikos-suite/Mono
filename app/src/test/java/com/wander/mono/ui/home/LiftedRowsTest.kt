@@ -13,7 +13,6 @@ class LiftedRowsTest {
     private val clock = app("com.clock")
     private val wanda = app("com.wander.android")
     private val podcasts = app("org.podcasts")
-    private val calendar = CalendarRow(emptyList(), at = 0)
 
     private fun app(pkg: String) = HomeRow.App(LaunchableApp(AppKey(pkg, "$pkg.Main", 0), pkg, true), AppBadge.None)
 
@@ -29,11 +28,11 @@ class LiftedRowsTest {
     }
 
     @Test
-    fun liftedAppsGoFirstWithTheirLiveRows() {
+    fun liftedAppsGoFirstWithTheirWidgets() {
         val wandaWidget = widget(1)
-        val rows = listOf(phalanx, clock, wanda, calendar, wandaWidget, podcasts)
+        val rows = listOf(phalanx, clock, wanda, wandaWidget, podcasts)
         val result = liftedFirst(rows, setOf(wanda.app.key))
-        assertEquals(keys(listOf(wanda, calendar, wandaWidget, phalanx, clock, podcasts)), keys(result))
+        assertEquals(keys(listOf(wanda, wandaWidget, phalanx, clock, podcasts)), keys(result))
     }
 
     @Test
@@ -46,9 +45,9 @@ class LiftedRowsTest {
     @Test
     fun rowsAboveTheFirstFavouriteStayFirstAndThePromptStaysLast() {
         val topWidget = widget(2)
-        val rows = listOf(topWidget, calendar, phalanx, wanda, HomeRow.ListenerPrompt)
+        val rows = listOf(topWidget, phalanx, wanda, HomeRow.ListenerPrompt)
         val result = liftedFirst(rows, setOf(wanda.app.key))
-        assertEquals(keys(listOf(topWidget, calendar, wanda, phalanx, HomeRow.ListenerPrompt)), keys(result))
+        assertEquals(keys(listOf(topWidget, wanda, phalanx, HomeRow.ListenerPrompt)), keys(result))
     }
 
     @Test

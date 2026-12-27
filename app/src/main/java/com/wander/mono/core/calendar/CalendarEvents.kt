@@ -2,7 +2,6 @@ package com.wander.mono.core.calendar
 
 import android.content.ContentUris
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.database.Cursor
@@ -76,7 +75,7 @@ class CalendarEvents @Inject constructor(
             val zone = ZoneId.systemDefault()
             val events = query(now, zone)
             boundary = nextBoundary(events, now, zone)
-            emit(CalendarAgenda(upcomingEvents(events, now), now, calendarApp(), canOpenMaps()))
+            emit(CalendarAgenda(upcomingEvents(events, now), now, canOpenMaps()))
         }
     }.flowOn(Dispatchers.IO)
 
@@ -111,16 +110,8 @@ class CalendarEvents @Inject constructor(
     private fun canOpenMaps(): Boolean =
         context.packageManager.resolveActivity(mapIntent(""), PackageManager.MATCH_DEFAULT_ONLY) != null
 
-    /** The default calendar app; with no default set the resolver is the system chooser, so null. */
-    private fun calendarApp(): String? {
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
-        val resolved = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        return resolved?.activityInfo?.packageName?.takeIf { it != SYSTEM_PACKAGE }
-    }
-
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
-        const val SYSTEM_PACKAGE = "android"
 
         val PROJECTION = arrayOf(
             Instances.EVENT_ID,

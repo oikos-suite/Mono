@@ -20,12 +20,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.mono.ui.drawer.LetterRail
+import com.wander.mono.ui.drawer.RailLock
 import com.wander.mono.ui.drawer.Section
 
 /**
  * [state]'s rail down home's end edge (the start edge [atStart]), from under the status bar to just
  * above [bottomClearance]. It grows out of the thumb as a finger lands ([LetterRail]'s reveal: the
- * letters nearest the finger first), on the scheme's effects spec, and leaves the same way.
+ * letters nearest the finger first), on the scheme's effects spec, and leaves the same way. With a
+ * private space a [lock] ends it, as in the drawer; letting go there goes to the space.
  */
 @Composable
 fun BoxScope.HomeRail(
@@ -33,6 +35,7 @@ fun BoxScope.HomeRail(
     sections: List<Section>,
     atStart: Boolean,
     bottomClearance: Dp,
+    lock: RailLock?,
     onLand: () -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
@@ -55,8 +58,9 @@ fun BoxScope.HomeRail(
             .padding(top = RAIL_TOP, bottom = bottomClearance)
             .fillMaxHeight(),
         atStart = atStart,
+        lock = lock,
         scrub = state.scrub,
-        onHold = { state.hold(it, sections.size, onLand) },
+        onHold = { state.hold(it, sections.size, onLand, onLock = { lock?.onToggle?.invoke() }) },
         reveal = { reveal.value },
     )
 }

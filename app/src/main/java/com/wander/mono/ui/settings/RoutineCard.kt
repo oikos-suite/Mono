@@ -2,15 +2,16 @@ package com.wander.mono.ui.settings
 
 import android.icu.text.DateFormat
 import android.icu.util.TimeZone
+import android.text.format.DateFormat as AndroidDateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,6 @@ import com.wander.mono.R
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.data.Routine
 import java.util.Date
-import android.text.format.DateFormat as AndroidDateFormat
 
 /**
  * One routine, as one strip of the routines group: its number, its window as two time buttons
@@ -50,46 +50,32 @@ internal fun RoutineCard(
 ) {
     // Which end of the window is being set, if any; kept through rotation.
     var editing by rememberSaveable { mutableStateOf<RoutineEnd?>(null) }
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.settings_routine_title, number),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onRemove) {
+    SettingBlock(
+        stringResource(R.string.settings_routine_title, number),
+        value = {
+            IconButton(onClick = onRemove, Modifier.offset(x = RemoveInset)) {
                 Icon(
                     painterResource(R.drawable.sym_delete),
                     contentDescription = stringResource(R.string.settings_routine_remove, number),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        },
+    ) {
+        Row(
+            Modifier.padding(bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             TimeButton(routine.start, R.string.settings_routine_from) { editing = RoutineEnd.Start }
             Text(stringResource(R.string.settings_routine_to), color = MaterialTheme.colorScheme.onSurfaceVariant)
             TimeButton(routine.end, R.string.settings_routine_until) { editing = RoutineEnd.End }
         }
         if (favorites.isEmpty()) {
-            Text(
-                stringResource(R.string.settings_routine_no_favorites),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 12.dp),
-            )
+            SettingNote(stringResource(R.string.settings_routine_no_favorites))
         } else {
-            FlowRow(
-                Modifier.padding(top = 12.dp, end = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                favorites.forEach { app ->
-                    val picked = app.key in routine.apps
-                    FilterChip(
-                        selected = picked,
-                        onClick = { onChange(routine.copy(apps = routine.apps.toggled(app.key, !picked))) },
-                        label = { Text(app.label) },
-                    )
-                }
+            AppChips(favorites, routine.apps) { app, picked ->
+                onChange(routine.copy(apps = if (picked) routine.apps + app else routine.apps - app))
             }
         }
     }
@@ -110,8 +96,12 @@ internal fun RoutineCard(
 private fun TimeButton(minute: Int, @StringRes description: Int, onClick: () -> Unit) {
     val time = timeOfDay(minute)
     val label = stringResource(description, time)
-    FilledTonalButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = label }) {
-        Text(time, style = MaterialTheme.typography.titleMedium)
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonShapes(MaterialTheme.shapes.large, RoundedCornerShape(24.dp)),
+        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
+    ) {
+        Text(time, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TABULAR_DIGITS))
     }
 }
 
@@ -127,8 +117,9 @@ private fun timeOfDay(minute: Int): String {
     }
 }
 
-private fun <T> Set<T>.toggled(item: T, on: Boolean): Set<T> = if (on) this + item else this - item
-
 private enum class RoutineEnd { Start, End }
 
 private const val MILLIS_PER_MINUTE = 60_000L
+
+/** The button's own inset, so its symbol stands on the block's margin. */
+private val RemoveInset = 12.dp

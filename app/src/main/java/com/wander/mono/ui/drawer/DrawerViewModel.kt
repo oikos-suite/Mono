@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -94,7 +95,7 @@ class DrawerViewModel @Inject constructor(
     }
 
     /** What search looks in besides the apps themselves. */
-    private val searchable = searchableFor(sources, memory, query)
+    private val searchable = searchableFor(sources, memory, privateSpace, query)
 
     private val hidden = combine(prefs.hidden, hiddenLock.revealed, ::HiddenApps)
 
@@ -129,6 +130,7 @@ class DrawerViewModel @Inject constructor(
                 handOffs = sources.handOffs(q, extra.more.quickAnswers),
                 notices = extra.more.notices,
                 preferred = RecentSearches.preferredFor(extra.more.recent, q),
+                privateSpace = privateSpaceHit(q, privateSpace.name, extra.more.privateSpace),
                 webTarget = sources::webTarget,
             ),
             resultsQuery = builtFor(q, extra.contacts, extra.tracks),
@@ -192,12 +194,16 @@ class DrawerViewModel @Inject constructor(
     /** A contact's Call, Message or Email action. */
     fun reach(hit: SearchHit.Person, how: ContactReach): HitOutcome = opener.reach(hit, how, query.value)
 
-    /** Searches remembered while the setting is on, offered as chips while the field is empty. */
+    /** Searches remembered while the setting is on, offered while the field is empty. */
     val recentSearches: StateFlow<List<RecentSearch>> = memory.recent
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun forgetRecent(search: RecentSearch) {
         viewModelScope.launch { memory.forget(search) }
+    }
+
+    fun forgetAllRecent() {
+        viewModelScope.launch { memory.forgetAll() }
     }
 
     /**

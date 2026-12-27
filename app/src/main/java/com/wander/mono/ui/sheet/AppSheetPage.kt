@@ -1,4 +1,5 @@
 package com.wander.mono.ui.sheet
 
-/** The choice pages some of the app sheet's actions open in place of the actions. */
-enum class AppSheetPage { Folder, SwipeLeft, DailyLimit }
+
+/** The app sheet's options, and the pages some of them open in the same sheet. */
+enum class AppSheetPage { Options, Rename, Folder, NewFolder, SwipeLeft, DailyLimit }

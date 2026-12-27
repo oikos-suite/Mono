@@ -41,8 +41,8 @@ fun ReorderableWidget(
         FavoriteGestureCallbacks(
             editing = true,
             onTap = {},
-            onSwipeRight = null,
-            onSwipeLeft = null,
+            onSwipe = {},
+            onSwipeEnd = {},
             onHeld = { haptics.longPress() },
             onHold = {},
             onHoldCancelled = {},
@@ -67,6 +67,7 @@ fun ReorderableWidget(
         EditWidgetRow(
             row = row,
             lifted = lifted,
+            place = EditPlace.of(row.key, siblings),
             onResize = { editing.onResizeWidget(appWidgetId, it) },
             onRemove = { editing.onRemoveWidget(appWidgetId) },
             handle = Modifier.pointerInput(row.key) { detectHandleDrag(callbacks) },

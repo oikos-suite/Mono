@@ -4,10 +4,10 @@ package com.wander.mono.ui.edit
 internal class FavoriteGestureCallbacks(
     val editing: Boolean,
     val onTap: () -> Unit,
-    /** A swipe right before the hold, outside edit mode (a favourite's shortcuts); null when the row has none. */
-    val onSwipeRight: (() -> Unit)?,
-    /** A swipe left before the hold, outside edit mode; null when the user chose no action for it. */
-    val onSwipeLeft: (() -> Unit)?,
+    /** Outside edit mode, the finger moved sideways before the hold, by so many px. */
+    val onSwipe: (Float) -> Unit,
+    /** That swipe's finger lifted, at a velocity in px/s. */
+    val onSwipeEnd: (Float) -> Unit,
     /** The hold timeout passed: the moment for the pick-up haptic. */
     val onHeld: () -> Unit,
     /** The hold timeout passed outside edit mode: the row's options, open while the finger is down. */

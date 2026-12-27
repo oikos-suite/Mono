@@ -5,7 +5,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit
 
-/** How far ahead the calendar row looks. */
+/** How far ahead the day card looks. */
 internal val AGENDA_WINDOW_MS = TimeUnit.HOURS.toMillis(24)
 
 /** How far ahead the glance header looks for the next event. */

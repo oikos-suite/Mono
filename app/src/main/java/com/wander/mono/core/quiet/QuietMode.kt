@@ -32,6 +32,12 @@ class QuietMode @Inject constructor(
         if (linksDoNotDisturb.first()) zenRule.setActive(on)
     }
 
+    /** On until [until] (epoch millis), or until it is switched off by hand when that is 0. */
+    suspend fun start(until: Long) {
+        set(true)
+        settings.set(QuietSettings.Until, until)
+    }
+
     suspend fun toggle(): Boolean {
         val on = !enabled.first()
         set(on)

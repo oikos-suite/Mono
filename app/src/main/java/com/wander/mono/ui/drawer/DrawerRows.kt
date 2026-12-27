@@ -19,13 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.mono.R
 import com.wander.mono.data.settings.IconMode
@@ -35,10 +32,11 @@ import com.wander.mono.ui.components.AppLabel
 import com.wander.mono.ui.components.PreviewLine
 import com.wander.mono.ui.components.besidePreview
 import com.wander.mono.ui.components.rememberRowAccent
+import com.wander.mono.ui.components.sheet.iconOrigin
 
 /**
  * An app in the drawer or in search results: icon and name, with what search matched in [name]
- * highlighted, and its latest notification on one line under that when it has one. Tap opens,
+ * highlighted, and under it a [note] or else its latest notification, on one line. Tap opens,
  * long-press shows options. A new app ends in a small tertiary dot; an archived one is greyed with a
  * cloud, and opening it has the system restore it first.
  */
@@ -49,12 +47,11 @@ fun DrawerAppRow(
     onLaunch: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
-    iconSize: Dp = 40.dp,
-    labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    note: String? = null,
     name: AnnotatedString = AnnotatedString(entry.app.label),
 ) {
     // A hint of the app's own colour in its press, when rows are tinted; none to fetch in text-only mode.
-    val accent = rememberRowAccent(entry.app.key.takeIf { icons.mode != IconMode.TextOnly }, icons, iconSize)
+    val accent = rememberRowAccent(entry.app.key.takeIf { icons.mode != IconMode.TextOnly }, icons, RowIcon)
     Row(
         modifier
             .fillMaxWidth()
@@ -66,17 +63,19 @@ fun DrawerAppRow(
                 onLongClick = onLongPress,
                 accent = accent,
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = RowInset, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val archived = entry.app.archived
         val dim = Modifier.alpha(if (archived) ARCHIVED_ALPHA else 1f)
-        AppIcon(entry.app.key, icons, dim, size = iconSize)
+        AppIcon(entry.app.key, icons, dim.iconOrigin(entry.app.key), size = RowIcon)
         Column(dim.weight(1f, fill = false)) {
-            AppLabel(entry.app, entry.badge.besidePreview(entry.preview != null), style = labelStyle, name = name)
+            val preview = entry.preview.takeIf { note == null }
+            AppLabel(entry.app, entry.badge.besidePreview(preview != null), style = rowTitleStyle(), name = name)
+            if (note != null) RowDetail(note)
             // Part of the row: a tap still opens the app, not the notification.
-            entry.preview?.let { PreviewLine(it) }
+            preview?.let { PreviewLine(it) }
         }
         if (archived) {
             Icon(
@@ -86,8 +85,20 @@ fun DrawerAppRow(
                 modifier = Modifier.size(18.dp),
             )
         }
-        if (entry.fresh) FreshDot()
+        if (entry.fresh && note == null) FreshDot()
     }
+}
+
+/** What a row says under its name, on one line. */
+@Composable
+internal fun RowDetail(text: String) {
+    Text(
+        text,
+        style = rowDetailStyle(),
+        color = rowDetailColor(),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** The dot after a new app's name: tertiary, so it never reads as the notification dot. */
@@ -104,7 +115,7 @@ private fun FreshDot() {
 
 /**
  * A shortcut search result: its own icon badged with its app's, its label, and the app it belongs to
- * underneath. [ring] is the colour the row sits on, cut around the badge.
+ * underneath.
  */
 @Composable
 fun ShortcutRow(
@@ -112,21 +123,21 @@ fun ShortcutRow(
     icons: AppIcons,
     onLaunch: () -> Unit,
     modifier: Modifier = Modifier,
-    iconSize: Dp = 40.dp,
-    labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
-    ring: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
+    // The colour the row sits on, cut around the badge.
+    val scheme = MaterialTheme.colorScheme
+    val ring = if (LocalTopHit.current) scheme.secondaryContainer else scheme.surface
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = MIN_ROW_HEIGHT)
             .rowPress(onClickLabel = stringResource(R.string.action_open), onClick = onLaunch)
             .unreadState(hit.badge)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = RowInset, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShortcutIcon(hit, icons, size = iconSize, ring = ring)
+        ShortcutIcon(hit, icons, size = RowIcon, ring = ring)
         Column {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -134,26 +145,17 @@ fun ShortcutRow(
             ) {
                 Text(
                     rememberHighlighted(hit.label, hit.matched),
-                    style = labelStyle,
+                    style = rowTitleStyle(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 ShortcutBadge(hit.badge)
             }
-            Text(
-                hit.owner?.label ?: hit.shortcut.packageName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            RowDetail(hit.owner?.label ?: hit.shortcut.packageName)
         }
     }
 }
 
 /** How much of an archived app's icon and name shows: greyed, but still legible. */
 private const val ARCHIVED_ALPHA = 0.5f
-
-/** A full touch target even in text-only mode, where no icon props the row up (spec 9). */
-internal val MIN_ROW_HEIGHT = 48.dp

@@ -19,18 +19,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.mono.R
 import com.wander.mono.core.widgets.WidgetSize
+import com.wander.mono.ui.components.SegmentGap
+import com.wander.mono.ui.home.FavoriteRowInset
 import com.wander.mono.ui.home.WidgetHomeRow
 import com.wander.mono.ui.widgets.WidgetSizeButtons
 import com.wander.mono.ui.widgets.label
 
 /**
  * A widget in edit mode, Niagara style: a compact card in its place on home instead of the live
- * widget, with drag handle, name and size, the size buttons and removal right on it.
+ * widget, with its name and size, removal, the grip and the size buttons right on it.
  */
 @Composable
 internal fun EditWidgetRow(
     row: WidgetHomeRow,
     lifted: Boolean,
+    place: EditPlace,
     onResize: (WidgetSize) -> Unit,
     onRemove: () -> Unit,
     handle: Modifier,
@@ -41,18 +44,21 @@ internal fun EditWidgetRow(
     Column(
         modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(bottom = SegmentGap)
             .liftScale(lift)
-            .editCard(lift)
-            .padding(end = 4.dp, bottom = 12.dp),
+            .editCard(lift, place)
+            .padding(end = 2.dp, bottom = 12.dp),
     ) {
-        Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            DragHandle(handle)
+        Row(
+            Modifier.heightIn(min = 56.dp).padding(start = FavoriteRowInset),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Icon(
                 painterResource(R.drawable.sym_widgets),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(end = 12.dp).size(24.dp),
+                // As wide as an app's icon, so the names line up.
+                modifier = Modifier.padding(start = 6.dp, end = 20.dp).size(24.dp),
             )
             Column(Modifier.weight(1f)) {
                 Text(
@@ -70,11 +76,12 @@ internal fun EditWidgetRow(
             }
             IconButton(onClick = onRemove) {
                 Icon(
-                    painterResource(R.drawable.sym_remove_circle),
+                    painterResource(R.drawable.sym_close),
                     contentDescription = stringResource(R.string.widget_remove),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            DragHandle(handle)
         }
         WidgetSizeButtons(size, onResize, Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp))
     }

@@ -22,7 +22,6 @@ class HomeEditing(
     val onArrange: (HomeArrangement) -> Unit,
     val onMove: (AppKey, Int) -> Unit,
     val onRemove: (AppKey) -> Unit,
-    val onRename: (AppKey) -> Unit,
     val onSetLiveRow: (LiveRowRef, Boolean) -> Unit,
     val onResizeWidget: (appWidgetId: Int, WidgetSize) -> Unit,
     val onRemoveWidget: (appWidgetId: Int) -> Unit,

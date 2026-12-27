@@ -25,17 +25,24 @@ class SearchLayoutTest {
     fun `nothing to lay out without results`() {
         val layout = SearchLayout.of(emptyList())
         assertNull(layout.top)
-        assertEquals(emptyList<SearchHit.App>(), layout.apps)
         assertEquals(emptyList<ResultGroup>(), layout.groups)
     }
 
     @Test
-    fun `top hit stands alone and the other apps form one row`() {
+    fun `top hit stands alone and the other apps come first under it`() {
         val results = listOf(app("Maps"), app("Mail"), shortcut("Map home"), app("Music"))
         val layout = SearchLayout.of(results)
         assertEquals(results[0], layout.top)
-        assertEquals(listOf(results[1], results[3]), layout.apps)
-        assertEquals(listOf(ResultGroup(ResultKind.Shortcuts, listOf(results[2]))), layout.groups)
+        val apps = ResultGroup(ResultKind.Apps, listOf(results[1], results[3]))
+        val shortcuts = ResultGroup(ResultKind.Shortcuts, listOf(results[2]))
+        assertEquals(listOf(apps, shortcuts), layout.groups)
+    }
+
+    @Test
+    fun `only the best of the other apps are listed`() {
+        val results = (1..9).map { app("Map $it") }
+        val listed = SearchLayout.of(results).groups.single().hits
+        assertEquals(results.subList(1, 6), listed)
     }
 
     @Test

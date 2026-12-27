@@ -6,9 +6,9 @@ import com.wander.mono.ui.home.HomeRow
 
 /**
  * Groups the assembled home [rows] into [folders]: each folder takes the place of its first shown
- * favourite and holds its shown favourites in the folder's own order. The live rows of those
- * favourites (preview, calendar, live activities, widgets) follow the folder, so a closed folder
- * never hides them. A folder with no favourite shown (quiet mode, all uninstalled) is left out.
+ * favourite and holds its shown favourites in the folder's own order. The widgets of those
+ * favourites follow the folder, so a closed folder never hides them. A folder with no favourite shown
+ * (quiet mode, all uninstalled) is left out.
  */
 internal fun withFolders(rows: List<HomeRow>, folders: List<HomeFolder>): List<HomeRow> {
     if (folders.isEmpty()) return rows
@@ -16,7 +16,7 @@ internal fun withFolders(rows: List<HomeRow>, folders: List<HomeFolder>): List<H
     val members = LinkedHashMap<HomeFolder, MutableList<HomeRow.App>>()
     val live = mutableMapOf<HomeFolder, MutableList<HomeRow>>()
     val slots = mutableListOf<Slot>()
-    // The folder of the favourite above, while its live rows follow it.
+    // The folder of the favourite above, while its widgets follow it.
     var owner: HomeFolder? = null
     for (row in rows) {
         val folder = (row as? HomeRow.App)?.let { folderOf[it.app.key] }

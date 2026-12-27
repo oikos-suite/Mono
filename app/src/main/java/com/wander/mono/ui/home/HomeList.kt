@@ -1,44 +1,37 @@
 package com.wander.mono.ui.home
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.wander.mono.R
 import com.wander.mono.core.apps.AppKey
 import com.wander.mono.core.apps.LaunchSource
 import com.wander.mono.core.apps.LaunchableApp
-import com.wander.mono.core.calendar.CalendarEvent
 import com.wander.mono.core.widgets.MonoWidgetHostView
-import com.wander.mono.data.SwipeAction
-import com.wander.mono.data.settings.IconMode
 import com.wander.mono.data.settings.LIST_POSITIONS
 import com.wander.mono.ui.components.AppIcons
-import com.wander.mono.ui.components.besidePreview
+import com.wander.mono.ui.drawer.listFadingEdges
 import com.wander.mono.ui.edit.HomeEditing
-import com.wander.mono.ui.edit.ReorderableFavorite
 import com.wander.mono.ui.edit.ReorderableWidget
-import com.wander.mono.ui.edit.SwipeLeft
 import com.wander.mono.ui.edit.isMovable
-import com.wander.mono.ui.home.folders.FolderOverlays
 import com.wander.mono.ui.home.folders.FolderRow
 import com.wander.mono.ui.home.folders.FolderViewModel
 import com.wander.mono.ui.home.folders.flattenFolders
 import com.wander.mono.ui.home.folders.folderMemberKeys
 import com.wander.mono.ui.home.folders.openFolders
-import com.wander.mono.ui.home.live.LiveActivityCard
 import com.wander.mono.ui.theme.schemeAnimateItem
 
 /**
@@ -47,9 +40,9 @@ import com.wander.mono.ui.theme.schemeAnimateItem
  * keeps it at the bottom so favourites sit in the thumb zone), moving on the motion scheme. The
  * [lifted] favourites go first while headphones are connected or a routine is on, outside edit
  * mode only. The [pulse] favourite, just added, pulses once. Open folders show their favourites
- * under them, indented; edit mode shows every favourite on its own, in the saved order, folders
- * and all. The quiet digest leads once quiet mode ends; a focus dims every row but the focused
- * favourite's.
+ * under them, a step in; edit mode shows every favourite on its own, in the saved order, folders
+ * and all. The quiet digest leads once quiet mode ends; a reply being typed on the bar dims every row
+ * but its favourite's.
  */
 @Composable
 internal fun HomeList(
@@ -61,13 +54,12 @@ internal fun HomeList(
     previews: NotificationPreviewViewModel,
     pulse: AppKey?,
     onPulsed: (AppKey) -> Unit,
-    contentPadding: PaddingValues,
     position: Int,
+    gutter: Dp,
     onLaunch: (LaunchableApp, LaunchSource?) -> Unit,
     onLongPress: (LaunchableApp) -> Unit,
     onAppInfo: (LaunchableApp) -> Unit,
     onGrantAccess: () -> Unit,
-    onOpenEvent: (CalendarEvent) -> Unit,
     onOpenDrawer: () -> Unit,
     createWidgetView: (Context, Int) -> MonoWidgetHostView,
     onWidgetLongPress: (WidgetHomeRow) -> Unit,
@@ -75,35 +67,31 @@ internal fun HomeList(
     folders: FolderViewModel = viewModel(),
     extras: FavoriteExtrasViewModel = viewModel(),
     contextual: HomeContextViewModel = viewModel(),
-    focus: FocusViewModel = viewModel(),
 ) {
-    val motion = MaterialTheme.motionScheme
     val open by folders.open.collectAsStateWithLifecycle()
     val placement by animateFloatAsState(
         position.toFloat() / LIST_POSITIONS.last,
-        motion.defaultSpatialSpec(),
+        MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "list-position",
     )
-    val swipes by extras.swipes.collectAsStateWithLifecycle()
-    val overLimit by extras.overLimit.collectAsStateWithLifecycle()
-    // A focus sets the other rows back; edit mode shows none.
-    val focused = focusedApp(rows).takeUnless { editing.active }
+    // A reply on the bar sets every row but its app's back.
+    val replying by previews.replying.collectAsStateWithLifecycle()
+    val answered = messagesFor(rows, replying)?.app?.key
     val inline = rememberInlineShortcuts(listState, editing.active)
-    // A preview lines up with its favourite's name, so it reads as that app's.
-    val previewStart = favoriteRowMetrics(LocalRowDensity.current).labelStart(icons.mode != IconMode.TextOnly)
+    val favorite = rememberFavoriteWiring(icons, editing, inline, previews, extras, onLaunch, onLongPress, onAppInfo)
+    MessagesFold(rows, editing.active, previews)
     // Usage has no event: today's time is read again each time home comes back.
     LifecycleStartEffect(extras) {
         extras.recheckUsage()
         onStopOrDispose {}
     }
-    FolderOverlays(folders)
     // Edit mode, and the moves it saves, work on the favourites themselves, never on folders.
     val flat = rows?.let(::flattenFolders)
     LazyColumn(
         state = listState,
-        modifier = modifier.then(inline.outsideTouch),
+        modifier = modifier.then(inline.outsideTouch).listFadingEdges(listState),
+        contentPadding = PaddingValues(horizontal = gutter),
         verticalArrangement = ListPlacement(placement),
-        contentPadding = contentPadding,
     ) {
         // The prompt row is not a favourite: the empty state shows until there is one.
         if (flat != null && !editing.active && flat.none { it is HomeRow.App }) {
@@ -117,41 +105,17 @@ internal fun HomeList(
         val shown = if (editing.showsSavedOrder) ordered else openFolders(liftedFirst(ordered, lifted), open)
         val inFolder = if (editing.showsSavedOrder) emptySet<String>() else folderMemberKeys(ordered, open)
         items(shown, key = { it.key }, contentType = { it::class }) { row ->
-            // The dragged row follows the finger, not a placement animation towards its new slot.
-            val placed = if (editing.reorder.dragging == row.key) {
-                Modifier.animateItem(
-                    fadeInSpec = motion.defaultEffectsSpec(),
-                    placementSpec = null,
-                    fadeOutSpec = motion.fastEffectsSpec(),
-                )
-            } else {
-                schemeAnimateItem()
-            }
-            val animated = placed.focusDim(dimmedByFocus(row, focused))
+            val animated = placedItem(dragged = editing.reorder.dragging == row.key)
+                .replyDim(dimmedByReply(row, answered))
             when (row) {
-                is HomeRow.App -> ReorderableFavorite(
-                    // Its preview row says what one notification is: no "1" beside the name.
-                    row = row.copy(badge = row.badge.besidePreview(previewOf(rows, row) != null)),
-                    icons = icons,
+                is HomeRow.App -> FavoriteItem(
+                    row = row,
+                    wiring = favorite,
                     siblings = movable,
                     rows = flat.orEmpty(),
-                    editing = editing,
-                    onLaunch = { source ->
-                        if (row.key in inFolder) folders.closeAround(row.app.key)
-                        onLaunch(row.app, source)
-                    },
-                    onLongPress = { onLongPress(row.app) },
-                    onAppInfo = { onAppInfo(row.app) },
-                    // Swiping right unfolds its shortcuts; with none, it expands its preview (spec 8).
-                    onShowPreview = previewOf(rows, row)?.let { preview -> { previews.setExpanded(preview, true) } },
-                    modifier = animated
-                        .addedPulse(pulse == row.app.key) { onPulsed(row.app.key) }
-                        .then(if (row.key in inFolder) Modifier.padding(start = FolderIndent) else Modifier),
-                    swipeLeft = swipes[row.app.key]?.let { action ->
-                        SwipeLeft(swipeLabel(action, row)) { extras.runSwipe(row.app.key, action) }
-                    },
-                    overLimit = row.app.key in overLimit,
-                    inline = inline,
+                    inFolder = row.key in inFolder,
+                    onLeaveFolder = { folders.closeAround(row.app.key) },
+                    modifier = animated.addedPulse(pulse == row.app.key) { onPulsed(row.app.key) },
                 )
                 is HomeRow.Folder -> FolderRow(
                     row = row,
@@ -162,11 +126,14 @@ internal fun HomeList(
                     modifier = animated,
                 )
                 HomeRow.ListenerPrompt -> ListenerPromptRow(onGrantAccess, animated)
-                is DigestRow -> DigestCard(row, icons, previews, contextual::digestSeen, animated)
-                is FocusRow -> FocusBar(row, focus::end, animated.padding(start = previewStart))
-                is NotificationRow -> NotificationPreviewRow(row, animated.padding(start = previewStart), previews)
-                is CalendarRow -> CalendarCard(row, onOpenEvent, animated)
-                is LiveActivityRow -> LiveActivityCard(row, icons, animated)
+                is DigestRow -> DigestCard(
+                    row,
+                    icons,
+                    onOpen = previews::open,
+                    onLaunch = { onLaunch(it, null) },
+                    onSeen = contextual::digestSeen,
+                    modifier = animated,
+                )
                 is WidgetHomeRow -> if (editing.active) {
                     ReorderableWidget(row, movable, flat.orEmpty(), editing, animated)
                 } else {
@@ -182,16 +149,29 @@ internal fun HomeList(
     }
 }
 
-/** What TalkBack calls [favorite]'s swipe left: App info, or opening the app's chosen shortcut. */
+/** A row moving to its place on the motion scheme; the [dragged] one follows the finger instead. */
 @Composable
-private fun swipeLabel(action: SwipeAction, favorite: HomeRow.App): String = when (action) {
-    SwipeAction.AppInfo -> stringResource(R.string.sheet_app_info)
-    is SwipeAction.Shortcut -> stringResource(R.string.swipe_shortcut_action, favorite.app.label)
+private fun LazyItemScope.placedItem(dragged: Boolean): Modifier {
+    if (!dragged) return schemeAnimateItem()
+    val motion = MaterialTheme.motionScheme
+    return Modifier.animateItem(
+        fadeInSpec = motion.defaultEffectsSpec(),
+        placementSpec = null,
+        fadeOutSpec = motion.fastEffectsSpec(),
+    )
 }
 
-/** How far a folder's favourites sit in from the folder, so they read as inside it. */
-private val FolderIndent = 28.dp
-
-/** The preview row under [favorite], if it has one. */
-private fun previewOf(rows: List<HomeRow>?, favorite: HomeRow.App): NotificationRow? =
-    rows?.firstOrNull { it is NotificationRow && it.app.key == favorite.app.key } as NotificationRow?
+/**
+ * What folds the open messages again besides their own row: Back (the bar takes it first while it holds a
+ * reply, spec 8), edit mode, and their app having nothing left to show.
+ */
+@Composable
+private fun MessagesFold(rows: List<HomeRow>?, editing: Boolean, previews: NotificationPreviewViewModel) {
+    val expanded by previews.expanded.collectAsStateWithLifecycle()
+    val replying by previews.replying.collectAsStateWithLifecycle()
+    BackHandler(enabled = expanded != null && replying == null, previews::collapse)
+    val gone = expanded != null && rows != null && messagesFor(rows, expanded) == null
+    LaunchedEffect(gone, editing) {
+        if (gone || editing) previews.collapse()
+    }
+}

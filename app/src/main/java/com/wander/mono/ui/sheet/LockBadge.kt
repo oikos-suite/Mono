@@ -30,12 +30,12 @@ internal fun LockBadge(locked: Boolean) {
         enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
         exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Icon(
                 painterResource(R.drawable.sym_lock),
                 contentDescription = stringResource(R.string.sheet_locked),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.padding(4.dp).size(14.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(9.dp).size(18.dp),
             )
         }
     }

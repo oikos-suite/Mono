@@ -21,6 +21,7 @@ internal fun conversationOf(sbn: StatusBarNotification, owner: PackageUser, reda
     return PreviewConversation(
         key = sbn.key,
         title = title,
+        at = sbn.postTime,
         messages = messages,
         redaction = if (title == null && messages.isEmpty()) Redaction.Hidden else redaction,
         contentIntent = notification.contentIntent,

@@ -1,6 +1,6 @@
 package com.wander.mono.data.settings
 
-/** Whether and how the now-playing player under the clock shows on home. */
+/** Whether and how the now-playing player on the bar shows on home. */
 object MediaSettings {
     /** The player shows under the clock while something plays. */
     val ShowPlayer = BooleanSetting("media_show_player", default = true)
