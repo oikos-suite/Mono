@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -112,7 +113,11 @@ private fun Modifier.toneGlow(surface: Color, tone: Color, strength: () -> Float
         drawRect(surface)
         val seen = if (surface == Color.Black) 0f else strength().coerceIn(0f, 1f)
         // Wider than it is tall, as light falling across the top.
-        if (seen > 0f) scale(1f, GLOW_FLATNESS, center) { drawRect(glow, alpha = GLOW_ALPHA * seen) }
+        if (seen > 0f) {
+            clipRect {
+                scale(1f, GLOW_FLATNESS, center) { drawCircle(glow, radius, center, alpha = GLOW_ALPHA * seen) }
+            }
+        }
     }
 }
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -44,17 +45,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
 import com.wander.mono.ui.components.ConnectedAction
 import com.wander.mono.ui.components.ConnectedButtons
+import com.wander.mono.ui.HOME_PANE_SHARE
 import com.wander.mono.ui.components.ReadableLayout
 import com.wander.mono.ui.components.untouchable
 
 /**
  * First-run setup: a card at the foot of home, which is there above it, filling up as things are chosen.
  * It comes up while setup is [open] and slides away when it ends, or for the drawer opened over it to pick
- * [an app it does not list][onOtherApp]; touches meant for home stop at it until then.
+ * [an app it does not list][onOtherApp]; touches meant for home stop at it until then. On a [wide] window
+ * it stands in home's pane, beside the drawer.
  */
 @Composable
 fun Onboarding(
     open: Boolean,
+    wide: Boolean,
     card: SetupCard,
     onOtherApp: () -> Unit,
     onboarding: OnboardingViewModel = viewModel(),
@@ -67,8 +71,15 @@ fun Onboarding(
     if (!open && !card.isSeen) return
     val window = LocalWindowInfo.current.containerSize.height
     val tallest = with(LocalDensity.current) { (window * TALLEST).toDp() }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        if (open) Spacer(Modifier.fillMaxSize().stopsTouches())
+    val sides = if (wide) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
+    if (open) Spacer(Modifier.fillMaxSize().stopsTouches())
+    Box(
+        Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(if (wide) HOME_PANE_SHARE else 1f)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(sides)),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
         Surface(
             Modifier
                 // On its way out it takes no touches: home, or the drawer rising over it, has them already.
@@ -98,7 +109,7 @@ private fun SetupSteps(open: Boolean, onOtherApp: () -> Unit, onboarding: Onboar
     BackHandler(enabled = open && ui.canGoBack, onBack = onboarding::back)
     Column(
         Modifier
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .padding(top = 32.dp, bottom = 20.dp),
     ) {
         StepBars(ui.step, Modifier.padding(horizontal = CardMargin))

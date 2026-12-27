@@ -3,6 +3,7 @@ package com.wander.mono.ui.drawer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -35,10 +36,13 @@ internal fun highlighted(text: String, ranges: List<IntRange>, emphasis: SpanSty
         mergedRanges(ranges, text.length).forEach { addStyle(emphasis, it.first, it.last + 1) }
     }
 
-/** [text] with what the query matched in the theme's primary colour and bold, the rest as it was. */
+/**
+ * [text] with what the query matched in the theme's primary colour and bold, the rest as it was. On the
+ * top result, whose row has a colour of its own, bold alone tells it.
+ */
 @Composable
 internal fun rememberHighlighted(text: String, ranges: List<IntRange>): AnnotatedString {
-    val color = MaterialTheme.colorScheme.primary
+    val color = if (LocalTopHit.current) Color.Unspecified else MaterialTheme.colorScheme.primary
     return remember(text, ranges, color) {
         if (ranges.isEmpty()) {
             AnnotatedString(text)

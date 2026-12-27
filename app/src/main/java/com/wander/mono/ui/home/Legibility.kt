@@ -8,8 +8,11 @@ import kotlin.math.pow
  * Starts from the spec's base: 0.35 for a light theme over a wallpaper that suits dark text,
  * 0.45 otherwise, 0.65 when the wallpaper is busy or unknown. Then raises it until [text] reaches
  * 4.5:1 against the [scrim] blended over each of the wallpaper's main colours. Colours are ARGB.
+ *
+ * Over a wallpaper that something else evens out (a blur), [share] of the base is enough; what the
+ * contrast asks for is never cut.
  */
-internal fun scrimAlpha(tone: WallpaperTone?, scrim: Int, text: Int): Float {
+internal fun scrimAlpha(tone: WallpaperTone?, scrim: Int, text: Int, share: Float = 1f): Float {
     if (tone == null || tone.colors.isEmpty()) return BUSY_ALPHA
     val lightTheme = relativeLuminance(scrim) > HALF
     val base = when {
@@ -17,7 +20,7 @@ internal fun scrimAlpha(tone: WallpaperTone?, scrim: Int, text: Int): Float {
         lightTheme && tone.supportsDarkText -> MATCHING_ALPHA
         else -> MISMATCHED_ALPHA
     }
-    var alpha = base
+    var alpha = base * share
     while (alpha < 1f && tone.colors.any { contrast(text, blend(scrim, it, alpha)) < TARGET_CONTRAST }) {
         alpha = (alpha + ALPHA_STEP).coerceAtMost(1f)
     }

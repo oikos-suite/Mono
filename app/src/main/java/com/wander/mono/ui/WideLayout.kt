@@ -58,7 +58,7 @@ fun WidePanes(home: @Composable BoxScope.() -> Unit, drawer: @Composable () -> U
     val edges = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         .only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
     Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f - PANEL_SHARE), content = home)
+        Box(Modifier.weight(HOME_PANE_SHARE), content = home)
         Box(
             Modifier
                 .weight(PANEL_SHARE)
@@ -110,6 +110,9 @@ fun rememberPanelSearchPull(onPull: () -> Unit): PanelSearchPull {
 
 /** The panel's part of the window's width. */
 private const val PANEL_SHARE = 0.59f
+
+/** What is left of it for home, at its start. */
+const val HOME_PANE_SHARE = 1f - PANEL_SHARE
 
 /** The least a column of apps takes: an icon and a name of average length. */
 private val ColumnWidth = 280.dp

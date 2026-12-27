@@ -230,7 +230,7 @@ fun LauncherApp(
                     barLayer(Modifier.align(Alignment.BottomCenter))
                 }
             }
-            Onboarding(settingUp, setup, onOtherApp = { launcher.pickApp(PickTarget.Favorite) })
+            Onboarding(settingUp, wide, setup, onOtherApp = { launcher.pickApp(PickTarget.Favorite) })
         }
         Spacer(Modifier.fillMaxSize().overlayDim(settings::cover, settingsDim))
         // Receding under a sheet as the layers under it do, in step.
