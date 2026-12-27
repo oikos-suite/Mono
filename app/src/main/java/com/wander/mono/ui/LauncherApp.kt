@@ -2,7 +2,9 @@ package com.wander.mono.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
@@ -43,6 +46,10 @@ import com.wander.mono.ui.home.ScrimEdges
 import com.wander.mono.ui.home.givesWayToHeldLetter
 import com.wander.mono.ui.home.rememberHeroConnection
 import com.wander.mono.ui.home.rememberHeroPull
+import com.wander.mono.ui.onboarding.Onboarding
+import com.wander.mono.ui.onboarding.OnboardingViewModel
+import com.wander.mono.ui.onboarding.SetupCard
+import com.wander.mono.ui.onboarding.standingAbove
 import com.wander.mono.ui.quiet.QuietViewModel
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.theme.LocalReducedMotion
@@ -68,6 +75,7 @@ fun LauncherApp(
     widgets: WidgetsViewModel = viewModel(),
     gestures: GestureViewModel = viewModel(),
     button: BarButtonViewModel = viewModel(),
+    onboarding: OnboardingViewModel = viewModel(),
 ) {
     val drawerOpen by launcher.drawerOpen.collectAsStateWithLifecycle()
     val swipeUp by gestures.swipeUp.collectAsStateWithLifecycle()
@@ -81,6 +89,8 @@ fun LauncherApp(
     val drawerState by drawer.state.collectAsStateWithLifecycle()
     val editingOn by launcher.editing.collectAsStateWithLifecycle()
     val quietOn by quiet.enabled.collectAsStateWithLifecycle()
+    // The drawer can be opened over setup, to pick an app for home: its card leaves room for it.
+    val settingUp = onboarding.done.collectAsStateWithLifecycle().value == false && !drawerOpen
     val wide = rememberWideWindow()
     val unlockHidden = rememberCredentialPrompt(
         R.string.hidden_unlock_title,
@@ -117,6 +127,8 @@ fun LauncherApp(
     )
     val settings = rememberOverlayPresence(settingsOpen)
     val sheets = remember { SheetHost() }
+    val setup = remember { SetupCard() }
+    val bars = WindowInsets.systemBars
     SideEffect { sheets.animates = overlaysAnimate }
 
     val reducedMotion = LocalReducedMotion.current
@@ -156,7 +168,8 @@ fun LauncherApp(
             scrimEdges = scrimEdges,
             bar = bar,
             modifier = modifier,
-            contentModifier = contentModifier,
+            contentModifier = contentModifier.standingAbove(setup, bars),
+            settingUp = settingUp,
         )
     }
     // The blur is motion of its own: with motion reduced, what is under settings only dims.
@@ -171,6 +184,7 @@ fun LauncherApp(
             Box(
                 Modifier
                     .fillMaxSize()
+                    .then(if (settingUp) Modifier.clearAndSetSemantics {} else Modifier)
                     // Under the whole of settings, which is opaque, nothing here shows: no blur pass for it.
                     .drawWithContent { if (settings.cover < 1f) drawContent() }
                     .recede(settings::cover, OverlayLevel.Screen)
@@ -184,6 +198,7 @@ fun LauncherApp(
                         bar = barLayer,
                         pull = panelPull,
                         covered = settingsOpen,
+                        settingUp = settingUp,
                     )
                 } else {
                     homeLayer(
@@ -217,10 +232,13 @@ fun LauncherApp(
                         DisposableEffect(Unit) { onDispose(drawer::relockHidden) }
                         drawerContent({ drawerMotion.shown }, homeRail.landing)
                     }
-                    val place = BarPlace({ drawerMotion.shown }, inDrawer = drawerOpen, drawerMotion, settingsOpen)
+                    val place = BarPlace(
+                        { drawerMotion.shown }, inDrawer = drawerOpen, drawerMotion, settingsOpen, away = settingUp,
+                    )
                     barLayer(BarSide.Whole, place, Modifier.align(Alignment.BottomCenter))
                 }
             }
+            Onboarding(settingUp, setup, onOtherApp = { launcher.pickApp(PickTarget.Favorite) })
         }
         Spacer(Modifier.fillMaxSize().overlayDim(settings::cover, settingsDim))
         // Receding under a sheet as the layers under it do, in step.

@@ -82,7 +82,8 @@ fun LauncherBarLayer(
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         // Beside the panel's search, home's own bar is there only for something of its own.
-        visible = side != BarSide.Home || shown.isNotEmpty() || app != null || field != BarField.Search,
+        visible = !place.away &&
+            (side != BarSide.Home || shown.isNotEmpty() || app != null || field != BarField.Search),
         modifier = modifier,
         enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = AWAY_SCALE),
         exit = fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = AWAY_SCALE),

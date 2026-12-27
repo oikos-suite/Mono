@@ -1,7 +1,9 @@
 package com.wander.mono.ui.onboarding
 
-/** First-run setup, in order. Every step can be skipped; Mono works with none of them done. */
-enum class OnboardingStep { Welcome, DefaultHome, Favorites, NotificationAccess, Calendar, Done }
+import java.util.Calendar
+
+/** First-run setup, in order. Mono works with none of them done. */
+enum class OnboardingStep { Welcome, DefaultHome, Favorites, NotificationAccess, Calendar }
 
 /**
  * What the system already says is set up, read again each time Mono comes back to the front.
@@ -21,17 +23,17 @@ private fun OnboardingStep.satisfiedBy(facts: SetupFacts): Boolean = when (this)
     OnboardingStep.DefaultHome -> facts.isDefaultHome
     OnboardingStep.NotificationAccess -> facts.hasNotificationAccess
     OnboardingStep.Calendar -> facts.showsCalendar
-    OnboardingStep.Welcome, OnboardingStep.Favorites, OnboardingStep.Done -> false
+    OnboardingStep.Welcome, OnboardingStep.Favorites -> false
 }
 
 /**
- * The step to show when [requested] is where the user is: it, or the first later one still to do.
- * So coming back from the system dialog having said yes moves straight on. Never past [OnboardingStep.Done].
+ * The step to show when [requested] is where the user is: it, or the first later one still to do, so
+ * coming back from the system dialog having said yes moves straight on. Null when none is left: setup ends.
  */
-fun stepToShow(requested: OnboardingStep, facts: SetupFacts): OnboardingStep =
-    OnboardingStep.entries.drop(requested.ordinal).first { !it.satisfiedBy(facts) }
+fun stepToShow(requested: OnboardingStep, facts: SetupFacts): OnboardingStep? =
+    OnboardingStep.entries.drop(requested.ordinal).firstOrNull { !it.satisfiedBy(facts) }
 
-/** Where Continue or Skip leads from [shown]; null from [OnboardingStep.Done], which ends setup. */
+/** Where the main button or Later leads from [shown]; null from the last, which ends setup. */
 fun stepAfter(shown: OnboardingStep, facts: SetupFacts): OnboardingStep? =
     OnboardingStep.entries.getOrNull(shown.ordinal + 1)?.let { stepToShow(it, facts) }
 

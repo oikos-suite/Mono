@@ -6,7 +6,4 @@
 
     <!-- Settings › Drawer & search -->
     <string name="settings_search_sources">Search also finds</string>
-
-    <!-- Onboarding › favourites: the filter field over a long list -->
-    <string name="onboarding_favorites_filter">Find an app</string>
 </resources>

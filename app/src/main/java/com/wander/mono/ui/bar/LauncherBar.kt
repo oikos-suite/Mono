@@ -35,6 +35,8 @@ class BarPlace(
     val covered: Boolean = false,
     /** The live part has the bar to itself whatever goes on: beside the wide layout's own search panel. */
     val liveOnly: Boolean = false,
+    /** First-run setup's card stands where the bar goes: it comes up once that is done. */
+    val away: Boolean = false,
 )
 
 /** The user's choices for the player: whether it opens in full by itself, and whether a swipe skips. */

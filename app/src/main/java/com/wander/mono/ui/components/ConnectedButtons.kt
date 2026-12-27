@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,7 +29,8 @@ import androidx.compose.ui.unit.dp
 /**
  * [actions] side by side as one M3 Expressive connected group, [height] tall and as wide as it is
  * given: round at its two ends and tight between buttons. The one under the finger rounds out and
- * widens while its neighbours give way. The rest of the buttons sit on [joint] corners.
+ * widens while its neighbours give way. The rest of the buttons sit on [joint] corners; their words are in
+ * [style].
  */
 @Composable
 internal fun ConnectedButtons(
@@ -36,6 +38,7 @@ internal fun ConnectedButtons(
     modifier: Modifier = Modifier,
     height: Dp = ConnectedHeight,
     joint: Float = JOINT,
+    style: TextStyle = MaterialTheme.typography.labelLarge,
 ) {
     Row(
         modifier.fillMaxWidth(),
@@ -47,13 +50,14 @@ internal fun ConnectedButtons(
                 start = if (index == 0) ROUND_SIDE else action.corner ?: joint,
                 end = if (index == actions.lastIndex) ROUND_SIDE else action.corner ?: joint,
                 height = height,
+                style = style,
             )
         }
     }
 }
 
 @Composable
-private fun RowScope.ConnectedButton(action: ConnectedAction, start: Float, end: Float, height: Dp) {
+private fun RowScope.ConnectedButton(action: ConnectedAction, start: Float, end: Float, height: Dp, style: TextStyle) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
@@ -79,7 +83,7 @@ private fun RowScope.ConnectedButton(action: ConnectedAction, start: Float, end:
             } else {
                 Text(
                     action.label,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = style,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

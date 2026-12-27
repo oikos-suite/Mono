@@ -29,7 +29,7 @@ fun rememberWideWindow(): Boolean {
 
 /**
  * Home and the drawer side by side, each over its own [bar]: what is going on under home, the search
- * under the drawer. A drag up on either goes to [pull].
+ * under the drawer. A drag up on either goes to [pull]. Neither bar is there while [settingUp].
  */
 @Composable
 fun WidePanes(
@@ -38,16 +38,17 @@ fun WidePanes(
     bar: @Composable (BarSide, BarPlace, Modifier) -> Unit,
     pull: FollowDrag,
     covered: Boolean,
+    settingUp: Boolean,
 ) {
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             home()
-            val place = BarPlace({ 0f }, inDrawer = false, pull, covered, liveOnly = true)
+            val place = BarPlace({ 0f }, inDrawer = false, pull, covered, liveOnly = true, away = settingUp)
             bar(BarSide.Home, place, Modifier.align(Alignment.BottomCenter))
         }
         Box(Modifier.weight(1f)) {
             drawer()
-            val place = BarPlace({ 1f }, inDrawer = true, pull, covered)
+            val place = BarPlace({ 1f }, inDrawer = true, pull, covered, away = settingUp)
             bar(BarSide.Panel, place, Modifier.align(Alignment.BottomCenter))
         }
     }

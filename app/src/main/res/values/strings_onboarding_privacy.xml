@@ -1,34 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Onboarding -->
-    <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_continue">Continue</string>
-    <string name="onboarding_welcome_title">A calm home for your phone</string>
-    <string name="onboarding_welcome_body">One short list of the apps you use, everything else a swipe up away. Nothing you do here leaves your phone.</string>
-    <string name="onboarding_home_title">Make Mono your home screen</string>
-    <string name="onboarding_home_body">Android will ask you to confirm. If you say no, you can change it later in Settings, Apps, Default apps.</string>
+    <!-- First-run setup -->
+    <string name="onboarding_progress">Step %1$d of %2$d</string>
+    <string name="onboarding_later">Later</string>
+    <string name="onboarding_welcome_title">A phone that leaves you alone</string>
+    <string name="onboarding_welcome_body">A short list, one bar under your thumb, and nothing asking for your attention.</string>
+    <string name="onboarding_welcome_action">Get started</string>
+    <string name="onboarding_home_title">Make Mono your home</string>
+    <string name="onboarding_home_body">Android asks you to confirm. You can change your mind in its settings.</string>
     <string name="onboarding_home_action">Set as home app</string>
-    <string name="onboarding_access_title">Music and notification counts</string>
-    <string name="onboarding_access_body">With notification access, Mono shows what is playing and how many notifications each app has, next to the app. Mono only reads them; nothing is sent anywhere.</string>
-    <string name="onboarding_access_action">Allow notification access</string>
+    <string name="onboarding_favorites_title">The apps you use every day</string>
+    <string name="onboarding_favorites_body">They appear above, in the order you touch them.</string>
+    <string name="onboarding_favorites_other">Another app</string>
+    <string name="onboarding_favorites_calm">Fewer is calmer. Everything else is a swipe up away.</string>
+    <string name="onboarding_favorites_action">Continue</string>
+    <string name="onboarding_access_title">See what is going on without opening it</string>
+    <string name="onboarding_access_body">With notification access, a message shows under its app, and music on the bar. Mono reads them, it sends nothing.</string>
+    <string name="onboarding_access_action">Allow</string>
     <string name="onboarding_access_retry">Try again</string>
     <string name="onboarding_restricted_title">Is the switch greyed out?</string>
-    <string name="onboarding_restricted_body">Android blocks this for apps installed outside an app store. It is an Android safety step, not something Mono asks for.</string>
-    <string name="onboarding_restricted_step1">1. Open Mono\'s App info</string>
-    <string name="onboarding_restricted_step2">2. Tap ⋮ in the top corner, then Allow restricted settings, and confirm</string>
-    <string name="onboarding_restricted_step3">3. Come back here and tap Try again</string>
+    <string name="onboarding_restricted_heading">Allow restricted settings</string>
+    <string name="onboarding_restricted_body">Android blocks this access for apps installed outside an app store. Three steps and it is done.</string>
+    <string name="onboarding_restricted_step1">Open Mono\'s App info</string>
+    <string name="onboarding_restricted_step2">Tap ⋮ in the top corner, then Allow restricted settings</string>
+    <string name="onboarding_restricted_step3">Come back here and try again</string>
     <string name="onboarding_restricted_action">Open App info</string>
-    <string name="onboarding_done_title">You are set</string>
-    <string name="onboarding_done_body">Swipe up for all apps. Long-press an app to add it to home.</string>
-    <string name="onboarding_done_action">Start</string>
-
-    <!-- Onboarding: favourites and calendar -->
-    <string name="onboarding_favorites_title">Pick your favourites</string>
-    <string name="onboarding_favorites_body">They go on home, in the order you tick them. Change them any time.</string>
-    <string name="onboarding_favorites_calm">Fewer is calmer. Everything else is a swipe up away.</string>
-    <string name="onboarding_favorites_action">Add to home</string>
-    <string name="onboarding_calendar_title">Your next events</string>
-    <string name="onboarding_calendar_body">Shows your next events under the clock. Mono only reads your calendar; nothing leaves your phone.</string>
+    <string name="onboarding_calendar_title">Your next event</string>
+    <string name="onboarding_calendar_body">One line under the clock. Your calendar stays on this phone.</string>
     <string name="onboarding_calendar_action">Show my events</string>
     <string name="onboarding_calendar_denied">Calendar access was not given. You can turn events on later in Settings.</string>
 

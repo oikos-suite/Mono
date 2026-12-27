@@ -1,212 +1,176 @@
 package com.wander.mono.ui.onboarding
 
-import android.content.ActivityNotFoundException
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
-import com.wander.mono.core.calendar.CalendarAccess
-import com.wander.mono.ui.components.readableColumn
+import com.wander.mono.ui.components.ConnectedAction
+import com.wander.mono.ui.components.ConnectedButtons
+import com.wander.mono.ui.components.ReadableLayout
 
 /**
- * First-run setup over home, until finished or skipped. Until it is known whether setup was done
- * nothing is drawn: covering home then would flash a surface on every cold start, for a read that
- * takes a few milliseconds. Setup appears at once when the read finds it not done, and fades out
- * when finished.
+ * First-run setup: a card at the foot of home, which is there above it, filling up as things are chosen.
+ * It comes up while setup is [open] and slides away when it ends, or for the drawer opened over it to pick
+ * [an app it does not list][onOtherApp]; touches meant for home stop at it until then.
  */
 @Composable
-fun Onboarding(onboarding: OnboardingViewModel = viewModel()) {
-    val done by onboarding.done.collectAsStateWithLifecycle()
+fun Onboarding(
+    open: Boolean,
+    card: SetupCard,
+    onOtherApp: () -> Unit,
+    onboarding: OnboardingViewModel = viewModel(),
+) {
     val motion = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = done,
-        transitionSpec = {
-            val fade = if (initialState == null) {
-                EnterTransition.None togetherWith ExitTransition.None
-            } else {
-                fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.defaultEffectsSpec())
-            }
-            // No size animation: setup fills the screen and leaves nothing behind it.
-            fade.using(null)
-        },
-        label = "onboarding",
-    ) {
-        if (it == false) OnboardingPanes(onboarding)
+    val spec = if (open) motion.defaultSpatialSpec<Float>() else motion.fastSpatialSpec()
+    LaunchedEffect(open) {
+        animate(card.shown, if (open) 1f else 0f, animationSpec = spec) { value, _ -> card.shown = value }
+    }
+    if (!open && !card.isSeen) return
+    val window = LocalWindowInfo.current.containerSize.height
+    val tallest = with(LocalDensity.current) { (window * TALLEST).toDp() }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        if (open) Spacer(Modifier.fillMaxSize().stopsTouches())
+        Surface(
+            Modifier
+                .widthIn(max = ReadableLayout.MaxColumnWidth)
+                .fillMaxWidth()
+                .heightIn(max = tallest)
+                .onSizeChanged { card.height = it.height }
+                .graphicsLayer { translationY = (1f - card.shown).coerceAtLeast(0f) * size.height },
+            shape = RoundedCornerShape(topStart = CardCorner, topEnd = CardCorner),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            SetupSteps(open, onOtherApp, onboarding)
+        }
     }
 }
 
-/**
- * The setup steps, one per pane, each with one main action and Skip; text sits low, near the
- * thumb, like the home list.
- */
+/** The step setup is at, its place among the others over it and its answers under it. */
 @Composable
-private fun OnboardingPanes(
-    onboarding: OnboardingViewModel,
-    picker: FavoritePickerViewModel = viewModel(),
-) {
+private fun SetupSteps(open: Boolean, onOtherApp: () -> Unit, onboarding: OnboardingViewModel) {
     val ui by onboarding.ui.collectAsStateWithLifecycle()
-    val motion = MaterialTheme.motionScheme
-    val homeRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        onboarding.recheck()
-    }
-    val calendarRequest = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-        onboarding::onCalendarAccess,
-    )
-
+    val ask = rememberStepRequest(onboarding)
     LifecycleStartEffect(onboarding) {
         onboarding.recheck()
         onStopOrDispose {}
     }
-    BackHandler(enabled = ui.canGoBack, onBack = onboarding::back)
-
-    fun requestHome() {
-        try {
-            homeRequest.launch(onboarding.homeRequestIntent())
-        } catch (_: ActivityNotFoundException) {
-            onboarding.onHomeRequestMissing()
+    BackHandler(enabled = open && ui.canGoBack, onBack = onboarding::back)
+    Column(
+        Modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .padding(top = 32.dp, bottom = 20.dp),
+    ) {
+        StepBars(ui.step, Modifier.padding(horizontal = CardMargin))
+        SlidingStep(ui.step, Modifier.weight(1f, fill = false)) { step ->
+            StepBody(step, ui.offersAccessHelp, onOtherApp, onboarding::openAppInfo)
         }
-    }
-
-    fun addFavorites() {
-        picker.save()
-        onboarding.next()
-    }
-
-    // Granted already in App info: nothing to ask, the setting just goes on.
-    fun showCalendar() {
-        if (onboarding.hasCalendarAccess()) {
-            onboarding.onCalendarAccess(true)
-        } else {
-            calendarRequest.launch(CalendarAccess.PERMISSION)
-        }
-    }
-
-    val primary: () -> Unit = when (ui.step) {
-        OnboardingStep.DefaultHome -> ::requestHome
-        OnboardingStep.Favorites -> ::addFavorites
-        OnboardingStep.NotificationAccess -> onboarding::openAccessSettings
-        OnboardingStep.Calendar -> ::showCalendar
-        OnboardingStep.Welcome, OnboardingStep.Done -> onboarding::next
-    }
-
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .readableColumn()
-                .padding(24.dp),
-        ) {
-            AnimatedContent(
-                targetState = ui.step,
-                modifier = Modifier.weight(1f),
-                transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) },
-                label = "onboarding step",
-            ) { step ->
-                if (step == OnboardingStep.Favorites) {
-                    FavoritePicker(picker)
-                } else {
-                    StepBody(step, ui.showRestrictedHelp, onboarding::openAppInfo)
+        StepError(ui.error)
+        ConnectedButtons(
+            buildList {
+                if (ui.step.canWait) {
+                    val later = stringResource(R.string.onboarding_later)
+                    add(ConnectedAction(later, weight = 0.5f, onClick = onboarding::next))
                 }
-            }
-            // The error grows in and out instead of pushing the buttons down in one frame.
-            AnimatedContent(
-                targetState = ui.error,
-                transitionSpec = {
-                    (fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()))
-                        .using(SizeTransform { _, _ -> motion.defaultSpatialSpec() })
-                },
-                label = "onboarding error",
-            ) { error ->
-                if (error != null) {
-                    Text(
-                        stringResource(error),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 16.dp),
-                    )
-                }
-            }
-            // Wraps onto two lines at large font sizes rather than pushing the main action off screen.
-            FlowRow(
-                Modifier.fillMaxWidth().padding(top = 24.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (ui.step != OnboardingStep.Done) {
-                    TextButton(onClick = onboarding::next) { ButtonLabel(R.string.onboarding_skip) }
-                } else {
-                    Spacer(Modifier)
-                }
-                Button(onClick = primary) { ButtonLabel(primaryLabel(ui.step, ui.showRestrictedHelp)) }
-            }
-        }
+                val label = stringResource(primaryLabel(ui.step, retry = ui.accessRefused))
+                add(ConnectedAction(label, main = true) { ask(ui.step) })
+            },
+            Modifier.padding(start = CardMargin, end = CardMargin, top = 24.dp),
+            height = 64.dp,
+            joint = 0.22f,
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 
+/** One step taking the place of another: in from the side it comes from, the card growing to fit it. */
 @Composable
-private fun ButtonLabel(@StringRes label: Int) {
-    Text(stringResource(label), maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun SlidingStep(step: OnboardingStep, modifier: Modifier, content: @Composable (OnboardingStep) -> Unit) {
+    val motion = MaterialTheme.motionScheme
+    val aside = with(LocalDensity.current) { 46.dp.roundToPx() }
+    AnimatedContent(
+        targetState = step,
+        modifier = modifier,
+        transitionSpec = {
+            val towards = if (targetState > initialState) SlideDirection.Start else SlideDirection.End
+            val enter = slideIntoContainer(towards, motion.defaultSpatialSpec()) { it.coerceIn(-aside, aside) }
+            (enter + fadeIn(motion.defaultEffectsSpec()))
+                .togetherWith(fadeOut(motion.fastEffectsSpec()))
+                .using(SizeTransform(clip = false) { _, _ -> motion.defaultSpatialSpec() })
+        },
+        label = "setup step",
+    ) { content(it) }
 }
 
+/** What went wrong, growing in and out rather than pushing the buttons down in one frame. */
 @Composable
-private fun StepBody(step: OnboardingStep, showRestrictedHelp: Boolean, onOpenAppInfo: () -> Unit) {
-    // Short steps sit at the bottom; a long one (large font, the restricted-settings card) scrolls.
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            StepBadge(step, Modifier.padding(bottom = 8.dp))
+private fun StepError(@StringRes error: Int?) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedContent(
+        targetState = error,
+        transitionSpec = {
+            (fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()))
+                .using(SizeTransform { _, _ -> motion.defaultSpatialSpec() })
+        },
+        label = "setup error",
+    ) { shown ->
+        if (shown != null) {
             Text(
-                stringResource(step.title),
-                style = MaterialTheme.typography.displaySmall,
-                modifier = Modifier.semantics { heading() },
+                stringResource(shown),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(start = CardMargin, end = CardMargin, top = 16.dp),
             )
-            Text(
-                stringResource(step.body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (step == OnboardingStep.NotificationAccess && showRestrictedHelp) {
-                RestrictedSettingsCard(onOpenAppInfo)
-            }
         }
     }
 }
+
+/** Keeps every touch from what is under it. */
+private fun Modifier.stopsTouches(): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent().changes.forEach { it.consume() }
+    }
+}
+
+internal val CardMargin = 24.dp
+private val CardCorner = 40.dp
+
+/** The most of the window the card takes, for home to stay in sight; a longer step scrolls. */
+private const val TALLEST = 0.75f
