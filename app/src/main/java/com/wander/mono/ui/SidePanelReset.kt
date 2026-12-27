@@ -12,9 +12,8 @@ import com.wander.mono.ui.drawer.DrawerViewModel
 fun SidePanelReset(wide: Boolean, drawerOpen: Boolean, launcher: LauncherViewModel, drawer: DrawerViewModel) {
     LaunchedEffect(wide, drawerOpen) {
         if (wide && !drawerOpen) {
-            drawer.setQuery("")
+            drawer.startAfresh()
             drawer.relockHidden()
-            drawer.clearListFilters()
             launcher.drawerClosed()
         }
     }

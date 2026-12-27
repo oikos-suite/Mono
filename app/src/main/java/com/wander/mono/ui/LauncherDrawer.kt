@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The drawer's content wired to the launcher, the same whether it rises over home or stands beside
- * it as the wide layout's side panel; what is tapped goes through [opener]. Its search field is the
+ * it as the wide layout's side [panel]; what is tapped goes through [opener]. Its search field is the
  * bar's ([search]). [revealed] is how far the drawer is up. [unlockHidden] is hoisted by the caller,
  * so the screen lock's answer still has somewhere to arrive if the drawer has left.
  * [landing] is the letter a scrub on home's edge let go on, for the drawer to open at.
@@ -38,6 +38,7 @@ fun LauncherDrawer(
     unlockHidden: () -> Unit,
     modifier: Modifier = Modifier,
     landing: RailLanding? = null,
+    panel: SidePanel? = null,
 ) {
     val query by drawer.query.collectAsStateWithLifecycle()
     val state by drawer.state.collectAsStateWithLifecycle()
@@ -73,6 +74,7 @@ fun LauncherDrawer(
             },
             toPrivate = remember(goingPrivate) { PrivateJump(goingPrivate, launcher::reachedPrivateSpace) },
             landing = landing,
+            panel = panel,
         )
     }
 }

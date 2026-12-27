@@ -29,7 +29,7 @@ Single module `:app`, package root `com.wander.mono`.
 
 | Package | Owns |
 | --- | --- |
-| `core/apps` | `LauncherApps` catalog, profile callbacks, shortcuts, icon cache, launch / app info / uninstall. |
+| `core/apps` | `LauncherApps` catalog, profile callbacks, shortcuts, icon cache, launch / app info / uninstall; what this phone uses for everyday needs (`EverydayApps`, first run only). |
 | `core/notifications` | `MonoNotificationListener`, per-app notification counts and previews, live activities (ongoing timers, navigation, progress), the quiet digest (what arrived during quiet mode, in memory only), notification-access state; opening, replying and buttons (through the app lock). |
 | `core/media` | Active media sessions (through the listener's grant), the playing item and opening its app (`PlayerApp`, through the app lock). |
 | `core/calendar` | Opt-in upcoming events (`READ_CALENDAR`) from `CalendarContract.Instances`, observed, re-read only at event boundaries. |
@@ -52,7 +52,7 @@ Single module `:app`, package root `com.wander.mono`.
 | `ui/drawer` | Alphabetical list with its letters in the margin, letter rail, work and private space cards, list options, ranked search in one list (calculator, apps, private space, shortcuts, contacts, settings, web hand-off). The search field is the bar's. |
 | `ui/edit` | Edit mode: drag reorder of favourites and widgets, live-row toggles, row swipes. Its tools are the bar's. |
 | `ui/widgets` | Widget picker, options and size, as sheets. |
-| `ui/onboarding` | First-run steps (home, favourites, notification access, calendar) and the one-time swipe hint. |
+| `ui/onboarding` | First run: a card at the foot of a live home (`SetupCard`), its steps (home, everyday apps, notification access, calendar), and the one-time swipe hint. |
 | `ui/quiet` | Quiet mode's drawer gate, how long it lasts (`QuietLengthPage`) and its view model. |
 | `ui/components` | Shared composables: app icons, segmented lists, badges, wavy seek bar, press motion. |
 | `ui/components/sheet` | The one kit every sheet is made of: host and layer, pages (`SheetPager`), rows, tiles, options, buttons, fields, the icon that flies in from its row. |

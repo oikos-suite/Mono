@@ -37,12 +37,11 @@ import kotlinx.coroutines.launch
 
 /**
  * The bar wired to the launcher: its search is the drawer's, a reply goes to the [rows]' notification
- * being answered, edit mode ([editing]) brings its tools. [place] is where it stands; [side] what of
- * all this is its own in the wide layout. Back ends a reply before anything else on home.
+ * being answered, edit mode ([editing]) brings its tools. [place] is where it stands. Back ends a reply
+ * before anything else on home.
  */
 @Composable
 fun LauncherBarLayer(
-    side: BarSide,
     state: BarState,
     place: BarPlace,
     rows: List<HomeRow>?,
@@ -64,16 +63,16 @@ fun LauncherBarLayer(
     val music by bar.music.collectAsStateWithLifecycle()
     val app by button.app.collectAsStateWithLifecycle()
     val replying by previews.replying.collectAsStateWithLifecycle()
-    val reply = messagesFor(rows, replying).takeUnless { place.inDrawer || side == BarSide.Panel }
+    val reply = messagesFor(rows, replying).takeUnless { place.inDrawer }
     val field = when {
         reply != null -> BarField.Reply(reply)
-        editing && !place.inDrawer && side != BarSide.Panel -> BarField.Edit
+        editing && !place.inDrawer -> BarField.Edit
         else -> BarField.Search
     }
     // What is going on comes in a moment after the rest: the bar waits for it rather than reshaping.
-    val shown = if (side == BarSide.Panel) emptyList() else pages ?: return
+    val shown = pages ?: return
     LaunchedEffect(place.inDrawer, place.covered) {
-        if (side != BarSide.Panel && (place.inDrawer || place.covered)) {
+        if (place.inDrawer || place.covered) {
             state.close()
             previews.stopReplying()
         }
@@ -81,9 +80,7 @@ fun LauncherBarLayer(
     BackHandler(enabled = reply != null) { previews.stopReplying() }
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
-        // Beside the panel's search, home's own bar is there only for something of its own.
-        visible = !place.away &&
-            (side != BarSide.Home || shown.isNotEmpty() || app != null || field != BarField.Search),
+        visible = !place.away,
         modifier = modifier,
         enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = AWAY_SCALE),
         exit = fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = AWAY_SCALE),
@@ -106,7 +103,7 @@ fun LauncherBarLayer(
                 },
             ),
             button = BarButton(
-                app = app.takeUnless { side == BarSide.Panel },
+                app = app,
                 icons = icons,
                 onLaunch = opener::launch,
                 onChoose = { launcher.showSheet(LauncherSheet.BarButton) },
@@ -149,5 +146,5 @@ private fun DrawerListOptions(launcher: LauncherViewModel, drawer: DrawerViewMod
     )
 }
 
-/** How small home's bar gets as it leaves the wide layout, and starts as it comes back. */
+/** How small the bar starts as it takes its place back from setup's card. */
 private const val AWAY_SCALE = 0.9f

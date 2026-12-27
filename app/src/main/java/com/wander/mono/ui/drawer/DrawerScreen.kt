@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.core.apps.WorkProfile
 import com.wander.mono.core.contacts.ContactReach
+import com.wander.mono.ui.SidePanel
 import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.components.readableColumn
@@ -43,6 +43,7 @@ import com.wander.mono.ui.theme.LocalHighContrast
  * the content rises, its blur following how far the drawer is [revealed].
  * While it is picking an app for home, [pick] says what for.
  * A scrub of home's rail let go on a letter ([landing]) opens it at that letter.
+ * On a wide window it stands beside home as a [panel]: a card of its own, no bar or wallpaper under it.
  */
 @Composable
 fun DrawerScreen(
@@ -65,6 +66,7 @@ fun DrawerScreen(
     @StringRes pick: Int? = null,
     toPrivate: PrivateJump = PrivateJump.None,
     landing: RailLanding? = null,
+    panel: SidePanel? = null,
 ) {
     // With the keyboard: the bar rides up on it, and results rest on the bar.
     val bottom = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
@@ -88,15 +90,22 @@ fun DrawerScreen(
     CompositionLocalProvider(
         LocalContentColor provides MaterialTheme.colorScheme.onSurface,
         LocalShortcutIcons provides loadShortcutIcon,
-        LocalWallpaperTextShadow provides drawerTextShadow(state.look.background),
+        LocalWallpaperTextShadow provides if (panel == null) drawerTextShadow(state.look.background) else null,
         LocalHighContrast provides state.look.highContrast,
     ) {
         Column(
             modifier
                 .fillMaxSize()
-                .steadyBackdrop(drawerBackdrop(state.look, revealed), LocalDrawerLift.current)
-                .windowInsetsPadding(topAndSides)
-                .readableColumn(),
+                .then(
+                    if (panel != null) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .steadyBackdrop(drawerBackdrop(state.look, revealed), LocalDrawerLift.current)
+                            .windowInsetsPadding(topAndSides)
+                            .readableColumn()
+                    },
+                ),
         ) {
             if (pick != null) PickHint(pick)
             Crossfade(
@@ -106,7 +115,7 @@ fun DrawerScreen(
                 label = "drawer-view",
             ) { now ->
                 // Ends on the bar rather than running under it: nothing scrolls behind what is typed.
-                val clear = bottom.asPaddingValues().calculateBottomPadding() + BarRoom
+                val onBar = Modifier.windowInsetsPadding(bottom).padding(bottom = if (panel == null) BarRoom else 0.dp)
                 when (now) {
                     DrawerView.Apps -> DrawerAppList(
                         state,
@@ -122,8 +131,9 @@ fun DrawerScreen(
                         landed = landed,
                         onLanded = { landed = RailLanding.NONE },
                         revealed = revealed,
+                        panel = panel,
                     )
-                    DrawerView.Recents -> RecentSearchList(recents, Modifier.padding(bottom = clear))
+                    DrawerView.Recents -> RecentSearchList(recents, onBar)
                     DrawerView.Results -> SearchResultList(
                         results = if (pick != null) pickable(shown.results) else shown.results,
                         settled = shown.settled,
@@ -131,7 +141,7 @@ fun DrawerScreen(
                         onLaunchHit = onLaunchHit,
                         onLongPress = onLongPress,
                         contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp),
-                        modifier = Modifier.padding(bottom = clear),
+                        modifier = onBar,
                         onUnlockHidden = onUnlockHidden.takeIf { state.hiddenLocked },
                         onReach = onReach,
                     )

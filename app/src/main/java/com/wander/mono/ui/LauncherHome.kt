@@ -1,8 +1,5 @@
 package com.wander.mono.ui
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,7 +92,7 @@ fun LauncherHome(
 
 /**
  * Home's scrim and edit dim ([HomeScrimLayer]) over the whole window, under home and every layer
- * that scales it; on a [wide] window only under home's pane, the drawer's beside it drawing its own.
+ * that scales it; on a wide window under the drawer's panel too, which stands on it as a card.
  */
 @Composable
 fun LauncherHomeScrim(
@@ -104,13 +101,9 @@ fun LauncherHomeScrim(
     editing: Boolean,
     edges: ScrimEdges,
     listState: LazyListState,
-    wide: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val look by homeLookModel.look.collectAsStateWithLifecycle()
     val shell by shellModel.shell.collectAsStateWithLifecycle()
-    Row(modifier.fillMaxSize()) {
-        HomeScrimLayer(look, shell, editing, edges, listState, Modifier.weight(1f))
-        if (wide) Spacer(Modifier.weight(1f))
-    }
+    HomeScrimLayer(look, shell, editing, edges, listState, modifier)
 }
