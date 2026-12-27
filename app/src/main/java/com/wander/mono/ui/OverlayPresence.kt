@@ -65,7 +65,11 @@ class OverlayPresence internal constructor(open: Boolean, private val scope: Cor
     fun follow(open: Boolean, animated: Boolean, from: Rect? = null) {
         if (open == target) return
         target = open
-        if (open) origin = from
+        if (open && origin != from) {
+            // Opened from somewhere else while still on its way back: it starts over from there.
+            presence = 0f
+            origin = from
+        }
         animation?.cancel()
         // Each opening starts whole, whatever the last back swipe left.
         if (open) {

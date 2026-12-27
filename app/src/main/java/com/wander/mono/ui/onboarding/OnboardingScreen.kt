@@ -45,6 +45,7 @@ import com.wander.mono.R
 import com.wander.mono.ui.components.ConnectedAction
 import com.wander.mono.ui.components.ConnectedButtons
 import com.wander.mono.ui.components.ReadableLayout
+import com.wander.mono.ui.components.untouchable
 
 /**
  * First-run setup: a card at the foot of home, which is there above it, filling up as things are chosen.
@@ -70,6 +71,8 @@ fun Onboarding(
         if (open) Spacer(Modifier.fillMaxSize().stopsTouches())
         Surface(
             Modifier
+                // On its way out it takes no touches: home, or the drawer rising over it, has them already.
+                .then(if (open) Modifier else Modifier.untouchable())
                 .widthIn(max = ReadableLayout.MaxColumnWidth)
                 .fillMaxWidth()
                 .heightIn(max = tallest)
