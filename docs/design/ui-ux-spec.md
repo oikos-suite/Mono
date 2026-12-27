@@ -244,7 +244,8 @@ All specs from `MaterialTheme.motionScheme` (Expressive scheme via `MaterialExpr
 | Press feedback | `fastSpatialSpec()` shape/scale | |
 | Edit mode enter | `defaultEffectsSpec()` scrim + `defaultSpatialSpec()` handles slide in | |
 | Sheets | `defaultSpatialSpec()`, home stepping back behind them; the app's icon flies from its row into the sheet's head and back | Drawn in home's window; a closing sheet takes no touches |
-| Settings page | Over the hub, on `defaultSpatialSpec()`; back seeks the way out | |
+| Settings, and each of its pages | A window onto it grows from what was touched (the finger, the hub's row) to the whole screen on `defaultSpatialSpec()`, its content following in; back into it on `fastSpatialSpec()`. A back swipe makes it a card, 90 % and 44 dp round, leaning off the swiped edge | Touches go to what is under it as soon as it leaves; the hub dims and steps back to 95 % |
+| Setup's card | Up from the foot on `defaultSpatialSpec()`; steps slide in 46 dp from the side they come from, the card growing to fit | Home's rows stand on its edge |
 | A setting that depends on another | Unfolds in its card, whose corners follow | |
 
 Haptics (`View.performHapticFeedback`, respects system setting):
@@ -263,18 +264,18 @@ Haptics (`View.performHapticFeedback`, respects system setting):
 
 ### 7.1 First run / onboarding
 
-Shipped (`ui/onboarding`). Each step is a full-screen pane with one primary action and a "Skip" text button. Never blocks: Mono works with zero permissions. Steps the system already reports done are passed over, also on the way back from a system screen.
+Shipped (`ui/onboarding`). Setup is a card at the foot of a live home: what is chosen shows above it at once. The card grows and shrinks with each step on the spatial spring, and home's rows stand on its top edge (`standingAbove`), so they come down to their place as it leaves and the bar takes its own. Five short bars say how far it is. Never blocks: Mono works with zero permissions, and a step that asks Android for something has *Later* beside its main button. Steps the system already reports done are passed over, also on the way back from a system screen. Until the end, touches on home stop at the card's layer.
 
-1. **Welcome** — "A calm home for your phone." Primary: *Continue*.
-2. **Set as home** — `RoleManager.createRequestRoleIntent(ROLE_HOME)`. If already holder, auto-skip. If declined, show how to change later (Settings → Apps → Default apps).
-3. **Pick favourites** — checklist of launchable apps (`LauncherApps`, no private space). With usage access, ordered by today's foreground time and the top 5 used for at least a minute pre-ticked; otherwise A–Z with nothing ticked. Past 9 ticks: "Fewer is calmer". Order = tick order; *Add to home* writes them, Skip writes nothing.
-4. **Notifications (optional)** — Explains now-playing, unread previews, badges. Primary: *Allow notification access*.
-   - 4a. **Restricted settings check (Android 13+ / GrapheneOS):** if access is still off after asking, a 3-step card: ① *Open App info* ② tap ⋮ → *Allow restricted settings* and confirm ③ come back and *Try again*. Copy explains this is an Android safety step, not a Mono requirement.
-   - 4b. Open `ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS` with Mono's component.
-5. **Calendar (optional)** — `READ_CALENDAR` request with rationale "Nothing leaves your phone"; granted turns the Calendar setting on, Skip leaves it off.
-6. **Done** — lands on home with a one-time "Swipe up for all apps" chip, shown until the drawer is first opened.
+1. **Welcome** — "A phone that leaves you alone." Primary: *Get started*.
+2. **Set as home** — `RoleManager.createRequestRoleIntent(ROLE_HOME)`. If already holder, passed over.
+3. **Everyday apps** — up to ten chips: today's most used with usage access, then what the phone uses for calls, messages, photos, the web… (`EverydayApps`); no private space. A touch puts the app on home there and then, in the order touched; another takes it off. *Another app* opens the drawer to pick from, the card stepping aside meanwhile. Past 9: "Fewer is calmer".
+4. **Notifications (optional)** — `ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS` with Mono's component. Primary: *Allow*, then *Try again*.
+   - 4a. **Restricted settings (Android 13+ / GrapheneOS):** a row, *Is the switch greyed out?*, opens a sheet with the three steps: *Open App info*, tap ⋮ → *Allow restricted settings*, come back and try again.
+5. **Calendar (optional)** — `READ_CALENDAR` request; granted turns the Calendar setting on and ends setup, Later leaves it off.
 
-Until it is known whether setup was done (a few ms on a cold start) nothing is drawn over home, so normal starts never flash a surface; setup then appears without a fade.
+Home then has a one-time "Swipe up for all apps" chip, shown until the drawer is first opened.
+
+Until it is known whether setup was done (a few ms on a cold start) nothing is drawn over home, so normal starts never flash a card.
 
 ### 7.2 Adding a favourite
 
@@ -450,6 +451,6 @@ Effort: **S** ≤ 1 day, **M** 2–4 days, **L** ≥ 1 week. Status (2026-10-30)
 | Live updates: ongoing timers, navigation and progress as rows under their app | L |
 | Routines: a daily window that brings chosen apps first | M |
 | App lock: launches and notifications of a locked app wait for the screen lock | M |
-| Wide layout: home and the drawer side by side, two-pane settings | M |
+| Wide layout: home with the bar under it, the drawer beside it as a card with its apps in columns, two-pane settings | M |
 | Reachable layout: clock low, everything in thumb reach | S |
 | Simple mode ("Large and simple"): bigger rows and text, only the clock and date | S |

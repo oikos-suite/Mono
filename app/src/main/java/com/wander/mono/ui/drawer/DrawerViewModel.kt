@@ -186,8 +186,11 @@ class DrawerViewModel @Inject constructor(
         if (opened) listChoices.opened(app, catalog.apps.value.orEmpty())
     }
 
-    /** The drawer closed: the next opening starts on every app again. */
-    fun clearListFilters() = listChoices.clear()
+    /** Every app again, nothing typed and no filter: the drawer closed, or goes to a place of its own. */
+    fun startAfresh() {
+        setQuery("")
+        listChoices.clear()
+    }
 
     fun launch(hit: SearchHit): HitOutcome = opener.open(hit, query.value)
 

@@ -28,6 +28,7 @@ import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.core.apps.PrivateSpaceState
 import com.wander.mono.core.apps.WorkProfile
 import com.wander.mono.data.settings.DrawerSort
+import com.wander.mono.ui.SidePanel
 import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.theme.schemeAnimateItem
@@ -48,6 +49,7 @@ import kotlinx.coroutines.launch
  * rail, only that letter's apps stay; the rest step back. Opened from a scrub on home that [landed] on a
  * letter, the list starts there as if that letter were still held, and the rest fade in around it once
  * the drawer is [revealed]; [onLanded] hears that it has, so the list shown again after a search starts as usual.
+ * As a [panel] beside home it has no bar to clear, and room for its apps in columns.
  */
 @Composable
 internal fun DrawerAppList(
@@ -64,6 +66,7 @@ internal fun DrawerAppList(
     landed: Int = RailLanding.NONE,
     onLanded: () -> Unit = {},
     revealed: () -> Float = { 1f },
+    panel: SidePanel? = null,
 ) {
     val scope = rememberCoroutineScope()
     val choices = state.controls.choices
@@ -103,7 +106,7 @@ internal fun DrawerAppList(
     val sideEnd = if (!atStart && showRail) RAIL_WIDTH else ListMargin
     // Not the keyboard: the list and rail would re-measure, and the letters reflow, every frame it slides.
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val clear = navigationBottom + BarRoom
+    val clear = if (panel == null) navigationBottom + BarRoom else ListMargin
     // Turned on, the chips sit over the list's foot: its last rows scroll clear of them too.
     val chips = if (choices.showCategories && state.controls.categories.isNotEmpty()) CHIPS_ROOM else 0.dp
     Box(modifier.fillMaxSize()) {
@@ -118,9 +121,15 @@ internal fun DrawerAppList(
             contentPadding = PaddingValues(sideStart, 12.dp, sideEnd, clear + chips + 8.dp),
             overscrollEffect = bounce,
         ) {
-            appGroupItems(state.groups, icons, listState, entrance, onLaunchApp, onLongPress) { index ->
-                hold.shows(index, lead, letters)
-            }
+            appGroupItems(
+                state.groups,
+                icons,
+                listState,
+                entrance,
+                onLaunchApp,
+                onLongPress,
+                columns = panel?.columns ?: 1,
+            ) { index -> hold.shows(index, lead, letters) }
             // After the groups, so the rail's indexes still match the list's.
             items(state.work, key = { "work:${it.profile.serial}" }) { section ->
                 val shown = hold.heldGroup(lead, letters) < 0

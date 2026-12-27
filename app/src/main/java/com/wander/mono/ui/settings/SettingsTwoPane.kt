@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -42,9 +41,9 @@ fun SettingsTwoPane(
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(keyboard) { keyboard?.hide() }
     val motion = MaterialTheme.motionScheme
-    Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    Row(Modifier.fillMaxSize()) {
         SettingsPage(R.string.settings_title, onBack, Modifier.width(HubWidth).fillMaxHeight()) {
-            settingsHub(onOpen = { page = it }, selected = page)
+            settingsHub(onOpen = { category, _ -> page = category }, selected = page)
         }
         AnimatedContent(
             targetState = page,

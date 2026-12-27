@@ -21,6 +21,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -32,9 +36,13 @@ import com.wander.mono.ui.components.groupedListItem
 
 /**
  * The hub's content: its places as segmented cards, then Mono's version, which opens the licences of the
- * fonts it ships. [selected] is the page open beside it on a wide window, its strip filled.
+ * fonts it ships. [onOpen] gets the place and the bounds in the window of its row, for its page to grow out
+ * of. [selected] is the page open beside it on a wide window, its strip filled.
  */
-internal fun LazyListScope.settingsHub(onOpen: (SettingsCategory) -> Unit, selected: SettingsCategory? = null) {
+internal fun LazyListScope.settingsHub(
+    onOpen: (SettingsCategory, Rect?) -> Unit,
+    selected: SettingsCategory? = null,
+) {
     SettingsCategory.groups.forEachIndexed { index, group ->
         item(key = "group:$index") {
             HubCard(group, onOpen, selected)
@@ -46,7 +54,7 @@ internal fun LazyListScope.settingsHub(onOpen: (SettingsCategory) -> Unit, selec
 @Composable
 private fun HubCard(
     group: List<SettingsCategory>,
-    onOpen: (SettingsCategory) -> Unit,
+    onOpen: (SettingsCategory, Rect?) -> Unit,
     selected: SettingsCategory?,
 ) {
     Column(
@@ -64,15 +72,24 @@ private fun HubCard(
                 label = "hub strip",
             )
             val isSelected = category == selected
+            val place = remember { RowPlace() }
             SettingsCategoryRow(
                 category,
-                onClick = { onOpen(category) },
+                onClick = { onOpen(category, place.bounds()) },
                 modifier = Modifier
+                    .onPlaced { place.coordinates = it }
                     .groupedListItem(index, group.size, strip)
                     .then(if (selected == null) Modifier else Modifier.semantics { this.selected = isSelected }),
             )
         }
     }
+}
+
+/** Where a row of the hub is, asked only when it is touched. */
+private class RowPlace {
+    var coordinates: LayoutCoordinates? = null
+
+    fun bounds(): Rect? = coordinates?.takeIf { it.isAttached }?.boundsInRoot()
 }
 
 @Composable

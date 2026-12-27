@@ -33,8 +33,8 @@ class BarPlace(
     val pull: FollowDrag,
     /** Something lies over home (settings, a sheet), so back is not the bar's. */
     val covered: Boolean = false,
-    /** The live part has the bar to itself whatever goes on: beside the wide layout's own search panel. */
-    val liveOnly: Boolean = false,
+    /** First-run setup's card stands where the bar goes: it comes up once that is done. */
+    val away: Boolean = false,
 )
 
 /** The user's choices for the player: whether it opens in full by itself, and whether a swipe skips. */
@@ -69,7 +69,7 @@ fun LauncherBar(
         state = state,
         live = page != null,
         whole = field !is BarField.Search || search.state.isOpen,
-        alone = place.liveOnly && button.app == null || pages.size == 1 && !pages.first().expands && !place.inDrawer,
+        alone = pages.size == 1 && !pages.first().expands && !place.inDrawer,
         drawer = place.drawer,
     )
     PredictiveBackHandler(enabled = state.isOpen && !place.covered) { events ->

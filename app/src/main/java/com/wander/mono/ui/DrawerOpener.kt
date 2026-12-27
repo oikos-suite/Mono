@@ -41,8 +41,7 @@ class DrawerOpener(
     /** Straight to the private space's card, on the whole list whatever it showed. */
     fun openPrivateSpace() {
         search.end()
-        drawer.setQuery("")
-        drawer.clearListFilters()
+        drawer.startAfresh()
         launcher.openPrivateSpace()
     }
 

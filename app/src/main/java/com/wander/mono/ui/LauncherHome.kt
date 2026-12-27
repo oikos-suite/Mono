@@ -1,8 +1,5 @@
 package com.wander.mono.ui
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +14,7 @@ import com.wander.mono.ui.edit.HomeEditing
 import com.wander.mono.ui.home.GlanceTouch
 import com.wander.mono.ui.home.HeroPull
 import com.wander.mono.ui.home.HomeLookViewModel
+import com.wander.mono.ui.home.HomeRow
 import com.wander.mono.ui.home.HomeScreen
 import com.wander.mono.ui.home.HomeScrimLayer
 import com.wander.mono.ui.home.HomeShellViewModel
@@ -29,7 +27,8 @@ import com.wander.mono.ui.widgets.WidgetsViewModel
  * Home wired to the launcher, the same over the whole window or as the wide layout's left pane.
  * [covered] is true while the drawer or settings hides it, so a just-added favourite pulses only
  * once home is in view again. A press anywhere on it closes the [bar], open over its foot, and still
- * does what it was for.
+ * does what it was for. While first-run setup is on ([settingUp]) it shows what was chosen so far and
+ * nothing else: setup itself asks for the rest.
  */
 @Composable
 fun LauncherHome(
@@ -50,6 +49,7 @@ fun LauncherHome(
     bar: BarState,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    settingUp: Boolean = false,
 ) {
     val rows by home.rows.collectAsStateWithLifecycle()
     val lifted by home.lifted.collectAsStateWithLifecycle()
@@ -61,7 +61,7 @@ fun LauncherHome(
     val doubleTapLock by gestures.doubleTapLock.collectAsStateWithLifecycle()
     val heroProgress = remember(hero) { { hero.progress } }
     HomeScreen(
-        rows = rows,
+        rows = if (settingUp) rows?.filterNot { it is HomeRow.ListenerPrompt }?.ifEmpty { null } else rows,
         lifted = lifted,
         glance = glance,
         glanceTouch = GlanceTouch(dayOpen, launcher::toggleDay) { launcher.showSheet(LauncherSheet.Clock) },
@@ -92,7 +92,7 @@ fun LauncherHome(
 
 /**
  * Home's scrim and edit dim ([HomeScrimLayer]) over the whole window, under home and every layer
- * that scales it; on a [wide] window only under home's pane, the drawer's beside it drawing its own.
+ * that scales it; on a wide window under the drawer's panel too, which stands on it as a card.
  */
 @Composable
 fun LauncherHomeScrim(
@@ -101,13 +101,9 @@ fun LauncherHomeScrim(
     editing: Boolean,
     edges: ScrimEdges,
     listState: LazyListState,
-    wide: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val look by homeLookModel.look.collectAsStateWithLifecycle()
     val shell by shellModel.shell.collectAsStateWithLifecycle()
-    Row(modifier.fillMaxSize()) {
-        HomeScrimLayer(look, shell, editing, edges, listState, Modifier.weight(1f))
-        if (wide) Spacer(Modifier.weight(1f))
-    }
+    HomeScrimLayer(look, shell, editing, edges, listState, modifier)
 }

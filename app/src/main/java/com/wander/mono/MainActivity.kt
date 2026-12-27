@@ -8,7 +8,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +23,6 @@ import com.wander.mono.ui.LauncherApp
 import com.wander.mono.ui.LauncherViewModel
 import com.wander.mono.ui.drawer.DrawerViewModel
 import com.wander.mono.ui.home.LocalTopResumed
-import com.wander.mono.ui.onboarding.Onboarding
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.theme.MonoTheme
 import com.wander.mono.ui.theme.isDark
@@ -95,10 +93,7 @@ class MainActivity : ComponentActivity() {
                 iconTheming = theme.iconTheming,
             ) {
                 CompositionLocalProvider(LocalTopResumed provides topResumed.value) {
-                    Box {
-                        LauncherApp()
-                        Onboarding()
-                    }
+                    LauncherApp()
                 }
             }
         }

@@ -2,7 +2,6 @@ package com.wander.mono.ui.onboarding
 
 import com.wander.mono.ui.onboarding.OnboardingStep.Calendar
 import com.wander.mono.ui.onboarding.OnboardingStep.DefaultHome
-import com.wander.mono.ui.onboarding.OnboardingStep.Done
 import com.wander.mono.ui.onboarding.OnboardingStep.Favorites
 import com.wander.mono.ui.onboarding.OnboardingStep.NotificationAccess
 import com.wander.mono.ui.onboarding.OnboardingStep.Welcome
@@ -17,20 +16,19 @@ class OnboardingStepTest {
     private val allSet = SetupFacts(isDefaultHome = true, hasNotificationAccess = true, showsCalendar = true)
 
     @Test
-    fun `with nothing set up every step is shown in order and done ends it`() {
+    fun `with nothing set up every step is shown in order, then setup ends`() {
         assertEquals(DefaultHome, stepAfter(Welcome, nothingSet))
         assertEquals(Favorites, stepAfter(DefaultHome, nothingSet))
         assertEquals(NotificationAccess, stepAfter(Favorites, nothingSet))
         assertEquals(Calendar, stepAfter(NotificationAccess, nothingSet))
-        assertEquals(Done, stepAfter(Calendar, nothingSet))
-        assertNull(stepAfter(Done, nothingSet))
+        assertNull(stepAfter(Calendar, nothingSet))
     }
 
     @Test
     fun `steps the system already reports done are passed over`() {
         assertEquals(Favorites, stepAfter(Welcome, homeSet))
         assertEquals(Calendar, stepAfter(Favorites, accessSet))
-        assertEquals(Done, stepAfter(Favorites, allSet))
+        assertNull(stepAfter(Favorites, allSet))
     }
 
     @Test
@@ -44,7 +42,7 @@ class OnboardingStepTest {
         assertEquals(DefaultHome, stepToShow(DefaultHome, nothingSet))
         assertEquals(Favorites, stepToShow(DefaultHome, homeSet))
         assertEquals(Calendar, stepToShow(NotificationAccess, accessSet))
-        assertEquals(Done, stepToShow(Calendar, allSet))
+        assertNull(stepToShow(Calendar, allSet))
         assertEquals(Welcome, stepToShow(Welcome, allSet))
     }
 
@@ -54,7 +52,7 @@ class OnboardingStepTest {
         assertEquals(DefaultHome, stepBefore(Favorites, nothingSet))
         assertEquals(Welcome, stepBefore(Favorites, homeSet))
         assertEquals(NotificationAccess, stepBefore(Calendar, homeSet))
-        assertEquals(Favorites, stepBefore(Done, allSet))
+        assertEquals(Favorites, stepBefore(Calendar, allSet))
         assertNull(stepBefore(Welcome, nothingSet))
     }
 }

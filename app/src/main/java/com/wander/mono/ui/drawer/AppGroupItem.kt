@@ -2,6 +2,8 @@ package com.wander.mono.ui.drawer
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -39,7 +41,8 @@ internal fun LazyListScope.appGroupItems(
     entrance: ListEntrance,
     onLaunchApp: (LaunchableApp) -> Unit,
     onLongPress: (LaunchableApp) -> Unit,
-    shows: (Int) -> Boolean = { true },
+    columns: Int,
+    shows: (Int) -> Boolean,
 ) {
     // Where each group's first row falls in a count of rows from the top of the list.
     val starts = groups.runningFold(0) { at, group -> at + group.entries.size }
@@ -56,6 +59,7 @@ internal fun LazyListScope.appGroupItems(
             onLongPress,
             rowEntrance = { row -> entranceMotion(entrance, starts[index] + row - firstShown) },
             modifier = schemeAnimateItem().heldFade(shows(index)),
+            columns = columns,
         )
     }
 }
@@ -65,7 +69,7 @@ internal fun LazyListScope.appGroupItems(
  * [rowEntrance], its letter in the margin on the line of the first one ([GroupMark]). Sorted by install,
  * there is no letter to give a margin to: each app says how long ago it came instead, as new ones do.
  * Home draws the letter a finger holds on its rail with it too, so the drawer it lands in shows the very
- * same group in the same place.
+ * same group in the same place. With room for more than one of its [columns], it is read across, then down.
  */
 @Composable
 internal fun AppGroupItem(
@@ -75,20 +79,41 @@ internal fun AppGroupItem(
     onLongPress: (LaunchableApp) -> Unit,
     rowEntrance: @Composable (Int) -> Modifier,
     modifier: Modifier = Modifier,
+    columns: Int = 1,
 ) {
     val margin = if (group.head is GroupHead.Age) 0.dp else LetterMargin
     Box(modifier) {
         if (group.head !is GroupHead.Age) GroupMark(group.head, rowEntrance(0))
-        Column(Modifier.padding(start = margin)) {
-            group.entries.forEachIndexed { row, entry ->
-                DrawerAppRow(
-                    entry = entry,
-                    icons = icons,
-                    onLaunch = { onLaunchApp(entry.app) },
-                    onLongPress = { onLongPress(entry.app) },
-                    modifier = rowEntrance(row),
-                    note = if (group.head is GroupHead.Letter) null else installedNote(entry.app.installedAt),
-                )
+        Columns(group.entries, columns, Modifier.padding(start = margin)) { at, entry ->
+            DrawerAppRow(
+                entry = entry,
+                icons = icons,
+                onLaunch = { onLaunchApp(entry.app) },
+                onLongPress = { onLongPress(entry.app) },
+                modifier = rowEntrance(at),
+                note = if (group.head is GroupHead.Letter) null else installedNote(entry.app.installedAt),
+            )
+        }
+    }
+}
+
+/** The [entries] in as many [columns], read across, then down; each [row] is given its place among them. */
+@Composable
+private fun Columns(
+    entries: List<DrawerEntry>,
+    columns: Int,
+    modifier: Modifier,
+    row: @Composable (Int, DrawerEntry) -> Unit,
+) {
+    Column(modifier) {
+        if (columns == 1) {
+            entries.forEachIndexed { at, entry -> row(at, entry) }
+        } else {
+            entries.withIndex().chunked(columns).forEach { line ->
+                Row {
+                    line.forEach { (at, entry) -> Box(Modifier.weight(1f)) { row(at, entry) } }
+                    if (line.size < columns) Spacer(Modifier.weight((columns - line.size).toFloat()))
+                }
             }
         }
     }

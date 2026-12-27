@@ -21,16 +21,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** What the onboarding pane shows. */
+/** What setup's card shows. */
 data class OnboardingUi(
-    val step: OnboardingStep,
-    val canGoBack: Boolean,
-    /** Access was asked for and is still off: likely Android's restricted-settings block. */
-    val showRestrictedHelp: Boolean,
-    @StringRes val error: Int?,
+    val step: OnboardingStep = OnboardingStep.Welcome,
+    val canGoBack: Boolean = false,
+    /** Access was asked for and is still off. */
+    val accessRefused: Boolean = false,
+    /** Android can grey the access switch out here (13 and up): there is help for it. */
+    val offersAccessHelp: Boolean = false,
+    /** Nothing is left to set up; [step] is the last one shown. */
+    val finished: Boolean = false,
+    @StringRes val error: Int? = null,
 )
 
 /**
@@ -48,7 +53,7 @@ class OnboardingViewModel @Inject constructor(
     private val settings: SettingsStore,
     private val actions: AppActions,
 ) : ViewModel() {
-    /** Null until read from disk, so home never flashes the setup pane, nor the reverse. */
+    /** Null until read from disk, so home never flashes setup's card, nor the reverse. */
     val done: StateFlow<Boolean?> = prefs.done.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val isDefaultHome = MutableStateFlow(homeRole.isHeld())
@@ -72,15 +77,25 @@ class OnboardingViewModel @Inject constructor(
         askedForAccess,
         error,
     ) { requested, facts, asked, error ->
-        val step = stepToShow(requested, facts)
+        val left = stepToShow(requested, facts)
+        val step = left ?: requested
         OnboardingUi(
             step = step,
             canGoBack = stepBefore(step, facts) != null,
-            showRestrictedHelp = asked && !facts.hasNotificationAccess &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+            accessRefused = asked && !facts.hasNotificationAccess,
+            offersAccessHelp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+            finished = left == null,
             error = error,
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, OnboardingUi(OnboardingStep.Welcome, false, false, null))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, OnboardingUi())
+
+    init {
+        // The last thing to allow was allowed: there is no button left to press.
+        viewModelScope.launch {
+            ui.first { it.finished }
+            finish()
+        }
+    }
 
     /** The default-home choice sends no event; this runs on every start and after the system dialog. */
     fun recheck() {
