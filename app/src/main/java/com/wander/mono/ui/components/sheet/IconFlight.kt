@@ -83,10 +83,6 @@ internal class IconOriginNode(var key: Any) :
     private var origins: IconOrigins? = null
     private var placed: LayoutCoordinates? = null
 
-    override fun onAttach() {
-        origins = currentValueOf(LocalSheetHost).origins.also { it.add(this) }
-    }
-
     override fun onDetach() {
         origins?.remove(this)
         origins = null
@@ -95,6 +91,7 @@ internal class IconOriginNode(var key: Any) :
 
     override fun onPlaced(coordinates: LayoutCoordinates) {
         placed = coordinates
+        if (origins == null) origins = currentValueOf(LocalSheetHost).origins.also { it.add(this) }
     }
 
     fun bounds(): Rect? = placed?.takeIf { it.isAttached }?.rectInRoot()

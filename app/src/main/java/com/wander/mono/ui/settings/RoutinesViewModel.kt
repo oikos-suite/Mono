@@ -2,11 +2,14 @@ package com.wander.mono.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.mono.R
 import com.wander.mono.core.apps.AppCatalog
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.data.LauncherPrefs
 import com.wander.mono.data.Routine
 import com.wander.mono.data.Routines
+import com.wander.mono.ui.MessageAction
+import com.wander.mono.ui.UserMessages
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +25,7 @@ class RoutinesViewModel @Inject constructor(
     private val store: Routines,
     prefs: LauncherPrefs,
     catalog: AppCatalog,
+    private val messages: UserMessages,
 ) : ViewModel() {
     /** Null until read, so the section never shows an empty list by mistake. */
     val routines: StateFlow<List<Routine>?> =
@@ -41,7 +45,15 @@ class RoutinesViewModel @Inject constructor(
 
     fun update(index: Int, routine: Routine) = launch { store.update(index, routine) }
 
-    fun remove(index: Int) = launch { store.remove(index) }
+    /** Offers Undo, which puts it back where it was. */
+    fun remove(index: Int, routine: Routine) = launch {
+        store.remove(index)
+        messages.show(
+            R.string.settings_routine_removed,
+            MessageAction(R.string.action_undo) { launch { store.restore(index, routine) } },
+            args = listOf((index + 1).toString()),
+        )
+    }
 
     private fun launch(change: suspend () -> Unit) {
         viewModelScope.launch { change() }

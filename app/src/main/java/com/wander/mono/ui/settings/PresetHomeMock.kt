@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -35,22 +34,23 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Home in miniature as [look] would draw it in [scheme]: the clock in its face and style, then
- * three app rows with their icons in its shape and mode (labels drawn as bars, so no app is made
- * up), at its density. With the text shadow there is no scrim, as on home.
+ * Home in miniature as [look] would draw it in [scheme]: the clock in its face and style at the top,
+ * three app rows at the foot with their icons in its shape and mode (labels drawn as bars, so no app is
+ * made up), at its density. With the text shadow there is no scrim, as on home.
  */
 @Composable
 internal fun PresetHomeMock(look: PresetLook, scheme: ColorScheme, modifier: Modifier = Modifier) {
     val shadow = if (look.textShadow) Shadow(scheme.surface, blurRadius = SHADOW_BLUR) else null
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(rowGap(look.density))) {
+    Column(modifier, verticalArrangement = Arrangement.SpaceBetween) {
         Text(
             rememberMockTime(stacked = look.clock.style == ClockStyle.Stacked),
             style = clockStyle(look.clock.font, look.clock.weight, clockSize(look.clock.style))
                 .copy(color = scheme.onSurface, shadow = shadow),
         )
-        Spacer(Modifier.height(8.dp))
-        LabelWidths.forEachIndexed { index, width ->
-            MockRow(look, scheme, accent = accentOf(scheme, index), labelWidth = width)
+        Column(verticalArrangement = Arrangement.spacedBy(rowGap(look.density))) {
+            LabelWidths.forEachIndexed { index, width ->
+                MockRow(look, scheme, accent = accentOf(scheme, index), labelWidth = width)
+            }
         }
     }
 }

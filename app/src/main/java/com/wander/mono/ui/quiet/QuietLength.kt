@@ -46,9 +46,9 @@ internal fun quietChoices(now: ZonedDateTime): List<QuietChoice> {
 
 private fun ZonedDateTime.toMillis(): Long = toInstant().toEpochMilli()
 
-/** Asks how long quiet mode lasts; choosing starts it. */
+/** Asks how long quiet mode lasts; choosing starts it. [onBack] when it is a page under another. */
 @Composable
-internal fun QuietLengthPage(onStart: (until: Long) -> Unit, onBack: () -> Unit) {
+internal fun QuietLengthPage(onStart: (until: Long) -> Unit, onBack: (() -> Unit)? = null) {
     val choices = remember { quietChoices(ZonedDateTime.now()) }
     SheetColumn {
         SheetTitle(stringResource(R.string.settings_quiet), stringResource(R.string.quiet_length_about), onBack)

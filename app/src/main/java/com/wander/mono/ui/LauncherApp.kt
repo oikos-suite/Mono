@@ -44,9 +44,6 @@ import com.wander.mono.ui.home.givesWayToHeldLetter
 import com.wander.mono.ui.home.rememberHeroConnection
 import com.wander.mono.ui.home.rememberHeroPull
 import com.wander.mono.ui.quiet.QuietViewModel
-import com.wander.mono.ui.settings.SettingsCategory
-import com.wander.mono.ui.settings.SettingsScreen
-import com.wander.mono.ui.settings.SettingsTwoPane
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.theme.LocalReducedMotion
 import com.wander.mono.ui.widgets.WidgetsViewModel
@@ -231,11 +228,7 @@ fun LauncherApp(
             SettingsLayer(settings, settingsOpen, animateExit = overlaysAnimate, onBack = launcher::closeSettings) {
                 // Hidden apps unlocked in settings (its list, a backup) stay open only until it closes.
                 DisposableEffect(Unit) { onDispose(drawer::relockHidden) }
-                if (wide) {
-                    SettingsTwoPane(launcher::closeSettings, settingsPage ?: SettingsCategory.Home)
-                } else {
-                    SettingsScreen(launcher::closeSettings, start = settingsPage)
-                }
+                LauncherSettings(launcher, opener, homeIcons, wide, settingsPage)
             }
         }
         LauncherSnackbar(launcher, overSettings = settingsOpen, Modifier.align(Alignment.BottomCenter))

@@ -13,4 +13,7 @@ enum class LauncherSheet {
 
     /** What the bar's round button opens, from a long press on it. */
     BarButton,
+
+    /** How long quiet mode lasts, from its switch in settings. */
+    Quiet,
 }

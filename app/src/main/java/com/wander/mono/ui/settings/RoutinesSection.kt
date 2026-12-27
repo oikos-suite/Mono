@@ -6,6 +6,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
 import com.wander.mono.data.Routine
+import kotlinx.coroutines.flow.update
 
 /**
  * Routines: up to [Routine.MAX] daily windows, each putting the favourites picked for it first on
@@ -22,7 +23,7 @@ fun RoutinesSection(routines: RoutinesViewModel = viewModel()) {
                 number = index + 1,
                 favorites = favorites,
                 onChange = { routines.update(index, it) },
-                onRemove = { routines.remove(index) },
+                onRemove = { routines.remove(index, routine) },
             )
         }
         if (list.size < Routine.MAX) {

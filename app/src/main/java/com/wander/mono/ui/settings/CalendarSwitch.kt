@@ -14,11 +14,11 @@ import com.wander.mono.R
 import com.wander.mono.core.calendar.CalendarAccess
 
 /**
- * Upcoming events on home. Switching it on asks for calendar access, the summary saying why;
+ * Upcoming events under the clock. Switching it on asks for calendar access, the summary saying why;
  * after a refusal the row says so, and a further tap opens App info, where the grant still is.
  */
 @Composable
-fun CalendarSection(calendar: CalendarSettingsViewModel = viewModel()) {
+internal fun CalendarSwitch(calendar: CalendarSettingsViewModel = viewModel()) {
     val initial = remember { calendar.currentlyShown() }
     val shown = calendar.shown.collectAsStateWithLifecycle(initial).value ?: return
     val granted by calendar.granted.collectAsStateWithLifecycle()
@@ -29,20 +29,17 @@ fun CalendarSection(calendar: CalendarSettingsViewModel = viewModel()) {
         refused = !allowed
         calendar.onPermissionResult(allowed)
     }
-    SettingsGroup(R.string.settings_calendar) {
-        SwitchRow(
-            checked = shown,
-            onCheckedChange = { on ->
-                when {
-                    !on -> calendar.setShown(false)
-                    granted -> calendar.setShown(true)
-                    denied -> calendar.openAppInfo()
-                    else -> request.launch(CalendarAccess.PERMISSION)
-                }
-            },
-            title = R.string.settings_calendar_show,
-            summary = if (denied) R.string.settings_calendar_denied_short else R.string.settings_calendar_short,
-            icon = R.drawable.sym_event,
-        )
-    }
+    SwitchRow(
+        checked = shown,
+        onCheckedChange = { on ->
+            when {
+                !on -> calendar.setShown(false)
+                granted -> calendar.setShown(true)
+                denied -> calendar.openAppInfo()
+                else -> request.launch(CalendarAccess.PERMISSION)
+            }
+        },
+        title = R.string.settings_calendar_show,
+        summary = if (denied) R.string.settings_calendar_denied_short else R.string.settings_calendar_short,
+    )
 }

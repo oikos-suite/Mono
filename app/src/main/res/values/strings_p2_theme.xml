@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Theme: where the colours come from. -->
-    <string name="theme_palette">Colours</string>
+    <string name="theme_palette">Palette</string>
     <string name="theme_palette_wallpaper">Wallpaper</string>
     <string name="theme_palette_graphite">Graphite</string>
     <string name="theme_palette_sand">Sand</string>
@@ -23,7 +23,7 @@
     <string name="theme_preset_set_wallpaper">Set wallpaper</string>
 
     <!-- Bundled wallpapers. -->
-    <string name="wallpapers">Wallpapers</string>
+    <string name="wallpapers">Wallpaper</string>
     <string name="wallpaper_ink">Ink</string>
     <string name="wallpaper_ember">Ember</string>
     <string name="wallpaper_moss">Moss</string>

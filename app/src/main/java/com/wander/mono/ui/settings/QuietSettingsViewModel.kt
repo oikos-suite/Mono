@@ -59,8 +59,8 @@ class QuietSettingsViewModel @Inject constructor(
         mutableDndGranted.value = zenRule.isGranted()
     }
 
-    fun setEnabled(on: Boolean) {
-        viewModelScope.launch { quiet.set(on) }
+    fun end() {
+        viewModelScope.launch { quiet.set(false) }
     }
 
     fun setQuiet(key: AppKey, on: Boolean) {

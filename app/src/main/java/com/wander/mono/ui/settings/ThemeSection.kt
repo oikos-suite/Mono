@@ -12,29 +12,29 @@ import com.wander.mono.ui.theme.isDark
  */
 @Composable
 fun ThemeSection(settings: SettingsViewModel) {
-    val amoled = settings.collect(ThemeSettings.AmoledBlack)
-    val dark = settings.collect(ThemeSettings.Mode)?.isDark()
+    val amoled = settings.collect(ThemeSettings.AmoledBlack) ?: return
+    val dark = settings.collect(ThemeSettings.Mode)?.isDark() ?: return
     SettingsGroup(R.string.settings_theme) {
-        ChoiceSetting(settings, ThemeSettings.Mode, R.string.settings_theme_mode, R.drawable.sym_dark_mode) { mode ->
+        ChoiceSetting(settings, ThemeSettings.Mode, R.string.settings_theme_mode) { mode ->
             when (mode) {
                 ThemeMode.System -> R.string.settings_theme_system
                 ThemeMode.Light -> R.string.settings_theme_light
                 ThemeMode.Dark -> R.string.settings_theme_dark
             }
         }
-        if (dark != null) PaletteRow(settings, dark)
+        PaletteSetting(settings, dark)
         SwitchSetting(
             settings,
             ThemeSettings.AmoledBlack,
             title = R.string.settings_amoled_black,
-            icon = R.drawable.sym_invert_colors,
+            summary = R.string.settings_amoled_black_short,
         )
-        if (amoled == true) {
+        Fold(amoled) {
             SwitchSetting(
                 settings,
                 ThemeSettings.BlackWallpaper,
                 title = R.string.settings_black_wallpaper,
-                icon = R.drawable.sym_contrast,
+                summary = R.string.settings_black_wallpaper_short,
             )
         }
     }

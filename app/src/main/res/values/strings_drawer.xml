@@ -24,7 +24,7 @@
     <string name="search_section_other">More results</string>
 
     <!-- Drawer settings -->
-    <string name="drawer_settings_title">Drawer</string>
+    <string name="drawer_settings_title">List</string>
     <string name="drawer_background">Background</string>
     <string name="drawer_background_scrim">Tint</string>
     <string name="drawer_background_solid">Solid</string>

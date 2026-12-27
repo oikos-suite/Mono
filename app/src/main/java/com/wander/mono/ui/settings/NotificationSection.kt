@@ -7,8 +7,8 @@ import com.wander.mono.data.settings.LiveActivitySettings
 import com.wander.mono.data.settings.PreviewSettings
 
 /**
- * How an app with notifications shows it on home: a count (or a dot), its latest one underneath,
- * and which ongoing ones become live activities on the bar.
+ * How an app with notifications shows it on home: how many, its latest one underneath, and which ongoing
+ * ones become live activities on the bar.
  */
 @Composable
 fun NotificationSection(settings: SettingsViewModel) {
@@ -17,27 +17,22 @@ fun NotificationSection(settings: SettingsViewModel) {
             settings,
             BadgeSettings.ShowCounts,
             title = R.string.settings_badge_counts,
-            icon = R.drawable.sym_counter_1,
+            summary = R.string.settings_badge_counts_short,
         )
         SwitchSetting(
             settings,
             PreviewSettings.ShowPreviews,
             title = R.string.settings_previews_show,
-            icon = R.drawable.sym_chat,
+            summary = R.string.settings_previews_short,
         )
         ToggleChipsSetting(
             settings,
-            title = R.string.settings_live_rows,
-            icon = R.drawable.sym_hourglass_bottom,
             chips = listOf(
-                ToggleChip(LiveActivitySettings.LiveUpdates, R.string.settings_live_updates, R.drawable.sym_download),
-                ToggleChip(LiveActivitySettings.Timers, R.string.settings_live_timers, R.drawable.sym_timer),
-                ToggleChip(
-                    LiveActivitySettings.Navigation,
-                    R.string.settings_live_navigation,
-                    R.drawable.sym_navigation,
-                ),
+                ToggleChip(LiveActivitySettings.LiveUpdates, R.string.settings_live_updates),
+                ToggleChip(LiveActivitySettings.Timers, R.string.settings_live_timers),
+                ToggleChip(LiveActivitySettings.Navigation, R.string.settings_live_navigation),
             ),
+            title = R.string.settings_live_rows,
         )
     }
 }

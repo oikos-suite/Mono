@@ -39,8 +39,12 @@ class HiddenAppsViewModel @Inject constructor(
 
     val revealed: StateFlow<Boolean?> = lock.revealed.stateIn(viewModelScope, STARTED, null)
 
-    fun unhide(key: AppKey) {
-        viewModelScope.launch { prefs.setHidden(key, false) }
+    /** Says where [name] went: its row leaves the list at once. */
+    fun unhide(key: AppKey, name: String) {
+        viewModelScope.launch {
+            prefs.setHidden(key, false)
+            messages.show(R.string.settings_hidden_back, args = listOf(name))
+        }
     }
 
     fun setLocks(on: Boolean) {

@@ -13,7 +13,7 @@
     <string name="live_next_turn">Next turn</string>
 
     <!-- Settings -->
-    <string name="settings_live_rows">Live rows</string>
+    <string name="settings_live_rows">Live in the bar</string>
     <string name="settings_live_updates">Progress</string>
     <string name="settings_live_timers">Timers</string>
     <string name="settings_live_navigation">Navigation</string>

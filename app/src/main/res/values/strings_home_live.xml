@@ -20,7 +20,7 @@
     <string name="row_only_until">Only this until %1$s</string>
 
     <!-- Row density -->
-    <string name="settings_row_density">Row density</string>
+    <string name="settings_row_density">Density</string>
     <string name="density_compact">Compact</string>
     <string name="density_default">Default</string>
     <string name="density_comfortable">Comfortable</string>

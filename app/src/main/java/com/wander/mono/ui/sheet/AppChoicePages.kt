@@ -76,9 +76,9 @@ internal fun SwipeLeftPage(
     }
 }
 
-/** How long a day in [app] before home sets it back. */
+/** How long a day in [app] before home sets it back; [onBack] when it is a page under another. */
 @Composable
-internal fun DailyLimitPage(app: LaunchableApp, current: Int?, onSet: (Int?) -> Unit, onBack: () -> Unit) {
+internal fun DailyLimitPage(app: LaunchableApp, current: Int?, onSet: (Int?) -> Unit, onBack: (() -> Unit)? = null) {
     SheetColumn {
         SheetTitle(
             stringResource(R.string.sheet_page_daily_limit),

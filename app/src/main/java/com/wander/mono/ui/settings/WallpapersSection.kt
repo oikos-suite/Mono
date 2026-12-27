@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -49,10 +52,11 @@ import com.wander.mono.ui.components.sheet.SheetTitle
 @Composable
 fun WallpapersSection(looks: LooksViewModel = viewModel()) {
     var picked by rememberSaveable { mutableStateOf<BundledWallpaper?>(null) }
-    SettingsGroup(R.string.wallpapers) {
+    Column {
+        SettingsLabel(R.string.wallpapers, Modifier.padding(horizontal = 16.dp))
         LazyRow(
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(BundledWallpaper.entries) { wallpaper -> WallpaperTile(wallpaper) { picked = wallpaper } }
         }
@@ -69,25 +73,26 @@ fun WallpapersSection(looks: LooksViewModel = viewModel()) {
 @Composable
 private fun WallpaperTile(wallpaper: BundledWallpaper, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+    Box(
+        Modifier
             .expressivePress(interaction, PressMorph.squarer(TileCorner))
             .instantPress(interaction)
+            .size(TileWidth, TileHeight)
+            .clip(RoundedCornerShape(TileCorner))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(interaction, ripple(), role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.BottomStart,
     ) {
-        Box(
-            Modifier
-                .size(TileWidth, TileHeight)
-                .clip(MaterialTheme.shapes.large)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        ) {
-            WallpaperThumbnail(wallpaper.image, TileWidth, Modifier.fillMaxSize())
-        }
+        WallpaperThumbnail(wallpaper.image, TileWidth, Modifier.fillMaxSize())
+        // Its name reads on any picture over a shade of its own.
         Text(
             stringResource(wallpaper.label),
             style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(vertical = 8.dp),
+            color = Color.White,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = NAME_SHADE))))
+                .padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 12.dp),
         )
     }
 }
@@ -130,10 +135,12 @@ private fun WallpaperTarget.label(): Int = when (this) {
     WallpaperTarget.Both -> R.string.wallpaper_target_both
 }
 
-/** A phone's shape, small enough that three and a bit fit across. */
 private val TileWidth = 96.dp
-private val TileHeight = 200.dp
-private val TileCorner = 26.dp
+private val TileHeight = 160.dp
+private val TileCorner = 24.dp
+
+/** How dark the shade under a wallpaper's name gets: white text keeps its contrast on a pale one. */
+private const val NAME_SHADE = 0.6f
 
 private val PreviewWidth = 118.dp
 private val PreviewHeight = 210.dp

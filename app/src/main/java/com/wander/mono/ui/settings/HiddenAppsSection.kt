@@ -1,18 +1,15 @@
 package com.wander.mono.ui.settings
 
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
+import com.wander.mono.ui.components.AppIcon
 import com.wander.mono.ui.components.rememberCredentialPrompt
 
 /**
@@ -20,7 +17,7 @@ import com.wander.mono.ui.components.rememberCredentialPrompt
  * and the list with Unhide, shown once unlocked. Unlocking lasts until the section leaves the screen.
  */
 @Composable
-fun HiddenAppsSection(hidden: HiddenAppsViewModel = viewModel()) {
+fun HiddenAppsSection(links: SettingsLinks, hidden: HiddenAppsViewModel = viewModel()) {
     val apps by hidden.apps.collectAsStateWithLifecycle()
     val locks by hidden.locks.collectAsStateWithLifecycle()
     val revealed by hidden.revealed.collectAsStateWithLifecycle()
@@ -48,7 +45,6 @@ fun HiddenAppsSection(hidden: HiddenAppsViewModel = viewModel()) {
                 },
                 title = R.string.settings_hidden_lock,
                 summary = R.string.settings_hidden_lock_short,
-                icon = R.drawable.sym_lock,
             )
         }
         val list = apps
@@ -60,20 +56,16 @@ fun HiddenAppsSection(hidden: HiddenAppsViewModel = viewModel()) {
                 prompt()
             }
             list == null -> Unit
-            list.isEmpty() -> ListItem(colors = settingRowColors()) {
-                Text(stringResource(R.string.settings_hidden_empty))
+            list.isEmpty() -> SettingBlock(title = null) {
+                SettingNote(stringResource(R.string.settings_hidden_empty))
             }
             else -> list.forEach { app ->
-                ListItem(
-                    colors = settingRowColors(),
-                    trailingContent = {
-                        TextButton(onClick = { hidden.unhide(app.key) }) {
-                            Text(stringResource(R.string.sheet_unhide))
-                        }
-                    },
-                ) {
-                    Text(app.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                LinkRow(
+                    app.label,
+                    value = stringResource(R.string.sheet_unhide),
+                    leading = { AppIcon(app.key, links.icons) },
+                    onClick = { hidden.unhide(app.key, app.label) },
+                )
             }
         }
     }

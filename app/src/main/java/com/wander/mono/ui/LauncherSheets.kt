@@ -5,8 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.ui.components.AppIcons
+import com.wander.mono.ui.components.sheet.MonoSheet
 import com.wander.mono.ui.home.folders.FolderSheet
 import com.wander.mono.ui.home.folders.FolderViewModel
+import com.wander.mono.ui.quiet.QuietLengthPage
 import com.wander.mono.ui.quiet.QuietViewModel
 import com.wander.mono.ui.settings.SettingsCategory
 import com.wander.mono.ui.sheet.AppSheet
@@ -53,8 +55,15 @@ fun LauncherSheets(
         LauncherSheet.BarButton -> BarButtonSheet(
             icons,
             onDismiss = close,
-            onPickOther = { launcher.pickApp(PickTarget.HomeButton) },
+            onPickOther = {
+                // From settings, it makes way for the drawer the app is picked in.
+                launcher.closeSettings()
+                launcher.pickApp(PickTarget.HomeButton)
+            },
         )
+        LauncherSheet.Quiet -> MonoSheet(onDismissRequest = close) { dismiss ->
+            QuietLengthPage(onStart = { until -> dismiss { quiet.start(until) } })
+        }
         null -> Unit
     }
     WidgetSheets(widgets)

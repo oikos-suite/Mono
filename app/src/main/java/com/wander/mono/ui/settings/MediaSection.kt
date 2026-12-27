@@ -12,32 +12,31 @@ fun MediaSection(settings: SettingsViewModel) = SettingsGroup(R.string.settings_
 /** The rows of [MediaSection], which the player's own sheet shows too. */
 @Composable
 internal fun MediaRows(settings: SettingsViewModel) {
-    val shown = settings.collect(MediaSettings.ShowPlayer)
+    val shown = settings.collect(MediaSettings.ShowPlayer) ?: return
     SwitchSetting(
         settings,
         MediaSettings.ShowPlayer,
         title = R.string.settings_media_show,
-        icon = R.drawable.sym_music_note,
+        summary = R.string.settings_media_show_short,
     )
-    if (shown == true) {
+    Fold(shown) {
         SwitchSetting(
             settings,
             MediaSettings.ExpandedByDefault,
             title = R.string.settings_media_expanded,
-            icon = R.drawable.sym_height,
+            summary = R.string.settings_media_expanded_short,
         )
+    }
+    Fold(shown) {
         SwitchSetting(
             settings,
             MediaSettings.SwipeToSkip,
             title = R.string.settings_media_swipe,
-            icon = R.drawable.sym_swipe,
+            summary = R.string.settings_media_swipe_short,
         )
-        ChoiceSetting(
-            settings,
-            MediaSettings.PausedHideAfter,
-            R.string.settings_media_paused,
-            R.drawable.sym_pause_filled,
-        ) { after ->
+    }
+    Fold(shown) {
+        ChoiceSetting(settings, MediaSettings.PausedHideAfter, R.string.settings_media_paused) { after ->
             when (after) {
                 PausedHide.FiveMinutes -> R.string.settings_media_paused_5
                 PausedHide.TenMinutes -> R.string.settings_media_paused_10

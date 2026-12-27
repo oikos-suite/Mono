@@ -4,7 +4,6 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,10 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
-import com.wander.mono.ui.components.SegmentedColumn
 import com.wander.mono.ui.components.backLean
 import com.wander.mono.ui.components.backMorph
 import com.wander.mono.ui.components.depthBlur
@@ -43,6 +40,7 @@ import kotlin.coroutines.cancellation.CancellationException
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    links: SettingsLinks,
     modifier: Modifier = Modifier,
     start: SettingsCategory? = null,
     settings: SettingsViewModel = viewModel(),
@@ -85,28 +83,22 @@ fun SettingsScreen(
                 .depthBlur({ back.depth }, scrim, blur = false)
                 .then(if (open) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
-            item(key = "hub") {
-                SegmentedColumn(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    SettingsCategory.entries.forEach { category ->
-                        SettingsCategoryRow(category, onClick = {
-                            shown = category
-                            page = category
-                        })
-                    }
-                }
-            }
+            settingsHub(onOpen = { category ->
+                shown = category
+                page = category
+            })
         }
         val showing = shown
         if (pageComposed && showing != null) {
             // Each category is its own page: a new one never inherits the last one's scroll.
             key(showing) {
-                SettingsPage(
-                    showing.title,
+                CategoryPage(
+                    showing,
                     onBack = { if (showing == start) onBack() else page = null },
-                    modifier = Modifier.backMorph({ back.morph }, { back.lean }, fade = { back.opacity }),
-                ) {
-                    categoryPage(showing, settings)
-                }
+                    settings,
+                    links,
+                    Modifier.backMorph({ back.morph }, { back.lean }, fade = { back.opacity }),
+                )
             }
         }
     }

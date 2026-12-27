@@ -21,26 +21,25 @@ fun AccessibilitySection(settings: SettingsViewModel, simple: SimpleModeViewMode
         val initial = remember(simple) { simple.current() }
         val simpleOn = simple.on.collectAsStateWithLifecycle(initial).value
         if (simpleOn != null) {
-            SwitchRow(simpleOn, simple::setOn, title = R.string.settings_simple_mode, icon = R.drawable.sym_visibility)
+            SwitchRow(simpleOn, simple::setOn, R.string.settings_simple_mode, R.string.settings_simple_short)
         }
         SliderSetting(
             settings,
             HomeLookSettings.LabelScale,
             title = R.string.settings_label_scale,
             step = LABEL_SCALE_STEP,
-            icon = R.drawable.sym_format_size,
         ) { stringResource(R.string.settings_label_scale_value, it) }
         SwitchSetting(
             settings,
             AccessibilitySettings.HighContrastText,
             title = R.string.settings_high_contrast_text,
-            icon = R.drawable.sym_contrast,
+            summary = R.string.settings_high_contrast_short,
         )
         SwitchSetting(
             settings,
             HomeLookSettings.TextShadow,
             title = R.string.settings_text_shadow,
-            icon = R.drawable.sym_ev_shadow,
+            summary = R.string.settings_text_shadow_short,
         )
     }
 }

@@ -3,10 +3,9 @@
     <!-- Settings hub: the focus page and the about page's summary -->
     <string name="settings_category_focus">Focus</string>
     <string name="settings_category_focus_sub">Quiet, routines, screen time</string>
-    <string name="settings_category_about_sub">Version, licences</string>
 
     <!-- Settings › Drawer & search -->
-    <string name="settings_search_sources">Search</string>
+    <string name="settings_search_sources">Search also finds</string>
 
     <!-- Onboarding › favourites: the filter field over a long list -->
     <string name="onboarding_favorites_filter">Find an app</string>

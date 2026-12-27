@@ -64,10 +64,10 @@ fun BackupSection(backup: BackupViewModel = viewModel()) {
         }
     }
     SettingsGroup(R.string.settings_backup) {
-        ActionRow(R.string.settings_backup_export, R.string.settings_backup_export_summary, R.drawable.sym_download) {
+        ActionRow(R.string.settings_backup_export, R.string.settings_backup_export_summary, R.drawable.sym_upload) {
             guarded(BackupStep.Export)
         }
-        ActionRow(R.string.settings_backup_import, R.string.settings_backup_import_summary, R.drawable.sym_upload) {
+        ActionRow(R.string.settings_backup_import, R.string.settings_backup_import_summary, R.drawable.sym_download) {
             guarded(BackupStep.Import)
         }
     }

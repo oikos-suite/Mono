@@ -35,7 +35,7 @@ internal fun UsageLine(usage: SheetUsage) {
 }
 
 @Composable
-private fun usageText(time: UsageTime): String = when (time) {
+internal fun usageText(time: UsageTime): String = when (time) {
     UsageTime.UnderAMinute -> stringResource(R.string.sheet_usage_under_minute)
     is UsageTime.Minutes -> stringResource(R.string.sheet_usage_minutes, time.minutes)
     is UsageTime.Hours -> stringResource(R.string.sheet_usage_hours, time.hours, time.minutes)

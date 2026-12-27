@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The hub's foot: "Mono 0.8.3 · Licences". -->
+    <string name="settings_version_licences">Mono %1$s · Licences</string>
+
+    <!-- Home: one short line under each row's title. -->
+    <string name="settings_glance_note">One line at a time: the nearest in time.</string>
+    <string name="settings_media_show_short">The track lives in the bar</string>
+    <string name="settings_media_expanded_short">The controls, one gesture less</string>
+    <string name="settings_media_swipe_short">On the artwork, with the player open</string>
+    <string name="settings_badge_counts_short">At the end of each app\'s row</string>
+    <string name="settings_previews_short">One line under the app</string>
+
+    <!-- Appearance -->
+    <string name="settings_amoled_black_short">Black background when the theme is dark</string>
+    <string name="settings_black_wallpaper_short">Nothing behind home</string>
+    <string name="settings_tint_rows_short">Each row takes its app\'s colour</string>
+    <string name="settings_icon_pack_short">The apps\' own, or an installed pack</string>
+    <string name="settings_icon_pack_about">An icon the pack does not have stays the app\'s own.</string>
+    <string name="settings_reachable_short">The time, within reach of your thumb</string>
+    <string name="settings_simple_short">Fewer rows, everything bigger</string>
+    <string name="settings_high_contrast_short">Solid text, a stronger background</string>
+    <string name="settings_text_shadow_short">Keeps the wallpaper undimmed</string>
+
+    <!-- Drawer -->
+    <string name="drawer_new_apps_short">For a few days</string>
+    <string name="drawer_rail_left_short">For your left thumb</string>
+    <string name="drawer_rail_right_short">For your right thumb</string>
+    <string name="settings_search_note">Sums, conversions, timers and alarms count as answers.</string>
+    <string name="settings_search_history">History</string>
+    <string name="search_history_cleared">Searches cleared</string>
+
+    <!-- Focus -->
+    <string name="settings_quiet_short">The rest waits, silently</string>
+    <string name="settings_quiet_on">On</string>
+    <string name="settings_quiet_until">On until %1$s</string>
+    <string name="settings_quiet_dnd_short">Silences the phone too</string>
+    <string name="settings_routine_removed">Routine %1$s removed</string>
+
+    <!-- Privacy: Android's private space. -->
+    <string name="settings_private_open_short">Open, its apps are at the foot of the drawer</string>
+    <string name="settings_private_go">Go to the private space</string>
+    <string name="settings_private_go_short">At the foot of the drawer, or the lock under its letters</string>
+    <string name="settings_private_tile">Private space tile</string>
+    <string name="settings_private_tile_short">In Android\'s quick settings</string>
+    <string name="settings_private_tile_add">Add</string>
+    <string name="private_tile_added">Tile added</string>
+    <string name="private_tile_already">The tile is already in your quick settings</string>
+    <string name="private_tile_failed">Android couldn\'t add the tile</string>
+    <string name="settings_hidden_back">%1$s is back in the drawer</string>
+</resources>

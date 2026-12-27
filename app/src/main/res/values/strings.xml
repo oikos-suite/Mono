@@ -74,21 +74,21 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_theme">Theme</string>
-    <string name="settings_theme_mode">Light or dark</string>
+    <string name="settings_theme">Colours</string>
+    <string name="settings_theme_mode">Theme</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_amoled_black">Pure black</string>
     <string name="settings_home_look">Layout</string>
     <string name="settings_text_shadow">Text shadow</string>
-    <string name="settings_accessibility">Accessibility</string>
+    <string name="settings_accessibility">Readability</string>
     <string name="settings_high_contrast_text">High contrast</string>
     <string name="settings_icons">Icons</string>
-    <string name="settings_icon_mode">App icons</string>
-    <string name="settings_icon_colour">Full colour</string>
+    <string name="settings_icon_mode">Style</string>
+    <string name="settings_icon_colour">Colour</string>
     <string name="settings_icon_themed">Themed</string>
-    <string name="settings_icon_text_only">Text only</string>
+    <string name="settings_icon_text_only">Text</string>
 
     <!-- Badges -->
     <string name="settings_badge_counts">Unread count</string>
@@ -103,10 +103,10 @@
     <string name="quiet_gate_show_all">Show all</string>
     <string name="quiet_gate_back">Back to calm</string>
     <string name="settings_quiet">Quiet mode</string>
-    <string name="settings_quiet_mode">Use quiet mode</string>
-    <string name="settings_quiet_apps">Quiet apps</string>
+    <string name="settings_quiet_mode">Quiet mode</string>
+    <string name="settings_quiet_apps">Apps in quiet mode</string>
     <string name="settings_quiet_apps_empty">Add favourites to home first</string>
-    <string name="settings_quiet_dnd">Also turn on Do Not Disturb</string>
+    <string name="settings_quiet_dnd">Do Not Disturb</string>
     <string name="settings_quiet_dnd_grant">Do Not Disturb with quiet mode</string>
 
     <!-- Hidden apps -->
@@ -118,7 +118,7 @@
     <string name="drawer_private_locked">Locked</string>
     <string name="hidden_unlock_title">Show hidden apps</string>
     <string name="settings_hidden">Hidden apps</string>
-    <string name="settings_hidden_lock">Lock hidden apps</string>
+    <string name="settings_hidden_lock">Protect with the screen lock</string>
     <string name="settings_hidden_show">Show hidden apps</string>
     <string name="settings_hidden_empty">No hidden apps</string>
 
@@ -129,7 +129,7 @@
 
     <string name="settings_backup">Backup</string>
     <string name="settings_backup_export">Save to a file</string>
-    <string name="settings_backup_export_summary">Favourites, names, hidden apps and settings. Not widgets.</string>
+    <string name="settings_backup_export_summary">Favourites, names, hidden apps, settings. Not widgets.</string>
     <string name="settings_backup_import">Restore from a file</string>
     <string name="settings_backup_import_summary">Replaces your favourites and settings</string>
     <string name="backup_unlock_title">Unlock to include hidden apps</string>
@@ -165,8 +165,7 @@
     <string name="calendar_now">Now</string>
     <string name="calendar_untitled">(No title)</string>
     <string name="action_open_event">Open event</string>
-    <string name="settings_calendar">Calendar</string>
-    <string name="settings_calendar_show">Show upcoming events</string>
+    <string name="settings_calendar_show">Upcoming events</string>
 
     <!-- Search results beyond apps -->
     <string name="search_calculator_result">= %1$s</string>
@@ -183,7 +182,7 @@
     <string name="search_alarm">Set an alarm for %1$s</string>
     <string name="search_alarm_kind">Alarm in your clock app</string>
     <string name="action_set">Set</string>
-    <string name="settings_search_contacts">Search contacts</string>
+    <string name="settings_search_contacts">Contacts</string>
 
     <!-- Edit mode -->
     <string name="home_sheet_edit">Edit home</string>

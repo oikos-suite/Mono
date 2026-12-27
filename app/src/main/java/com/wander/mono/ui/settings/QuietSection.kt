@@ -1,30 +1,26 @@
 package com.wander.mono.ui.settings
 
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
+import com.wander.mono.data.settings.QuietSettings
+import com.wander.mono.ui.home.glanceTime
 
 /**
- * Quiet mode: the switch and (with Do Not Disturb access, which the row asks for with its reason)
- * Android's Do Not Disturb switched together with it, then the favourites that stay on home.
+ * Quiet mode: the switch, which asks for how long before turning on and says until when once it is, then
+ * (with Do Not Disturb access, which the row asks for with its reason) Android's Do Not Disturb switched
+ * together with it, and the favourites that stay on home.
  */
 @Composable
-fun QuietSection(quiet: QuietSettingsViewModel = viewModel()) {
+fun QuietSection(settings: SettingsViewModel, links: SettingsLinks, quiet: QuietSettingsViewModel = viewModel()) {
     val enabled by quiet.enabled.collectAsStateWithLifecycle()
-    val choices by quiet.choices.collectAsStateWithLifecycle()
-    val links by quiet.linksDoNotDisturb.collectAsStateWithLifecycle()
+    val linked by quiet.linksDoNotDisturb.collectAsStateWithLifecycle()
     val granted by quiet.doNotDisturbGranted.collectAsStateWithLifecycle()
+    val until = settings.collect(QuietSettings.Until) ?: return
     LifecycleStartEffect(quiet) {
         quiet.recheckAccess()
         onStopOrDispose {}
@@ -33,46 +29,48 @@ fun QuietSection(quiet: QuietSettingsViewModel = viewModel()) {
         enabled?.let { on ->
             SwitchRow(
                 checked = on,
-                onCheckedChange = quiet::setEnabled,
-                title = R.string.settings_quiet_mode,
-                icon = R.drawable.sym_quiet,
+                onCheckedChange = { if (it) links.onQuiet() else quiet.end() },
+                title = stringResource(R.string.settings_quiet_mode),
+                summary = when {
+                    !on -> stringResource(R.string.settings_quiet_short)
+                    until > 0 -> stringResource(R.string.settings_quiet_until, glanceTime(until))
+                    else -> stringResource(R.string.settings_quiet_on)
+                },
             )
         }
         if (quiet.doNotDisturbSupported) {
-            val link = links
+            val link = linked
             when {
                 !granted -> ActionRow(
                     title = R.string.settings_quiet_dnd_grant,
                     summary = R.string.settings_quiet_dnd_grant_short,
-                    icon = R.drawable.sym_do_not_disturb_on,
                     onClick = quiet::openDoNotDisturbAccess,
                 )
                 link != null -> SwitchRow(
                     checked = link,
                     onCheckedChange = quiet::setLinksDoNotDisturb,
                     title = R.string.settings_quiet_dnd,
-                    icon = R.drawable.sym_do_not_disturb_on,
+                    summary = R.string.settings_quiet_dnd_short,
                 )
             }
         }
+        QuietAppsSetting(quiet)
     }
-    // A group of its own, so its title is a real header, not a bare line drawn as a strip.
-    SettingsGroup(R.string.settings_quiet_apps) {
-        choices?.let { list ->
-            if (list.isEmpty()) {
-                ListItem(colors = settingRowColors()) { Text(stringResource(R.string.settings_quiet_apps_empty)) }
-            }
-            list.forEach { choice ->
-                ListItem(
-                    colors = settingRowColors(),
-                    leadingContent = { Checkbox(checked = choice.quiet, onCheckedChange = null) },
-                    modifier = Modifier.toggleable(choice.quiet, role = Role.Checkbox) {
-                        quiet.setQuiet(choice.app.key, it)
-                    },
-                ) {
-                    Text(choice.app.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+}
+
+/** The favourites that stay in quiet mode, picked as chips, how many at the title's end. */
+@Composable
+private fun QuietAppsSetting(quiet: QuietSettingsViewModel) {
+    val choices = quiet.choices.collectAsStateWithLifecycle().value ?: return
+    val kept = choices.filter { it.quiet }.mapTo(mutableSetOf()) { it.app.key }
+    SettingBlock(
+        stringResource(R.string.settings_quiet_apps),
+        value = { SettingValue(kept.size.toString()) },
+    ) {
+        if (choices.isEmpty()) {
+            SettingNote(stringResource(R.string.settings_quiet_apps_empty))
+        } else {
+            AppChips(choices.map { it.app }, kept, quiet::setQuiet)
         }
     }
 }
