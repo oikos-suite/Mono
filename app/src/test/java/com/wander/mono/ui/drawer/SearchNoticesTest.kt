@@ -42,7 +42,7 @@ class SearchNoticesTest {
 
     private fun conversation(key: String, title: String?, vararg messages: PreviewMessage) =
         PreviewConversation(
-            key, title, messages.toList(), Redaction.Full, contentIntent = null, autoCancel = true,
+            key, title, at = 0, messages.toList(), Redaction.Full, contentIntent = null, autoCancel = true,
             owner = PackageUser("app", 0),
         )
 

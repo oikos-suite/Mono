@@ -5,7 +5,7 @@ import com.wander.mono.R
 import com.wander.mono.data.settings.MediaSettings
 import com.wander.mono.data.settings.PausedHide
 
-/** The player under the clock: whether it shows, then how it opens, its swipe and how long it stays paused. */
+/** The player on the bar: whether it shows, then how it opens, its swipe and how long it stays paused. */
 @Composable
 fun MediaSection(settings: SettingsViewModel) {
     val shown = settings.collect(MediaSettings.ShowPlayer)

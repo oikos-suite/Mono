@@ -1,6 +1,5 @@
 package com.wander.mono.ui.components
 
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,15 +17,14 @@ import com.wander.mono.ui.theme.secondaryTextColor
 
 /**
  * An app's latest notification as one quiet line under its name, Niagara style: "Title · text",
- * cut short with an ellipsis. Hidden content only says there is something new. It sets small body
- * type over the surrounding [LocalTextStyle], so a caller can add a shadow (home on the wallpaper).
+ * cut short with an ellipsis. Hidden content only says there is something new.
  */
 @Composable
 fun PreviewLine(preview: NotificationPreview, modifier: Modifier = Modifier) {
     Text(
         previewText(preview),
         modifier = modifier,
-        style = LocalTextStyle.current.merge(MaterialTheme.typography.bodySmall),
+        style = MaterialTheme.typography.bodyMedium,
         color = secondaryTextColor(),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

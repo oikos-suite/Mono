@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** The ongoing notifications shown as live rows, published by [MonoNotificationListener] on every change. */
+/** The ongoing notifications shown on the bar, published by [MonoNotificationListener] on every change. */
 @Singleton
 class LiveActivities @Inject constructor() {
     private val mutableActivities = MutableStateFlow<List<LiveActivity>>(emptyList())

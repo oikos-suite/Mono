@@ -39,7 +39,10 @@ class LiveActivitiesShownTest {
         val all = listOf(timer, workTimer, route)
         val everyKind = LiveActivityKind.entries.toSet()
         assertEquals(listOf(timer, workTimer), liveActivitiesShown(all, emptySet(), setOf(LiveActivityKind.Timer)))
-        val off = setOf(LiveRowRef(workClock.key, LiveRowKind.Timer), LiveRowRef(maps.key, LiveRowKind.Calendar))
+        val off = setOf(
+            LiveRowRef(workClock.key, LiveRowKind.Timer),
+            LiveRowRef(maps.key, LiveRowKind.NotificationPreview),
+        )
         assertEquals(listOf(timer, route), liveActivitiesShown(all, off, everyKind))
     }
 }

@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import com.wander.mono.core.apps.AppKey
 import com.wander.mono.data.Focus
-import com.wander.mono.ui.components.AppBadge
+import com.wander.mono.ui.home.folders.flattenFolders
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,42 +31,32 @@ internal fun activeFocus(stored: Flow<Focus?>, end: suspend () -> Unit): Flow<Fo
     }.distinctUntilChanged()
 
 /**
- * Home focused on one favourite: every other favourite and folder loses its badge. Without [focus], or
- * with the favourite not on home, the rows are left as they are.
+ * Home focused on one favourite: it alone, out of its folder, saying until when. Without [focus], or with
+ * the favourite not on home, the rows are left as they are.
  */
 internal fun withFocus(rows: List<HomeRow>, focus: Focus?): List<HomeRow> {
-    val focused = focusedOnHome(rows, focus?.app) ?: return rows
-    return rows.map { row ->
-        if (row is HomeRow.App && row.app.key != focused) row.copy(badge = AppBadge.None) else row
-    }
+    if (focus == null) return rows
+    val focused = flattenFolders(rows).firstOrNull { it is HomeRow.App && it.app.key == focus.app } as HomeRow.App?
+    return if (focused == null) rows else listOf(focused.copy(focusedUntil = focus.until))
 }
 
-/** The [focused] favourite, when home shows it: only then does a focus set the rest back. */
-internal fun focusedOnHome(rows: List<HomeRow>?, focused: AppKey?): AppKey? = focused?.takeIf { key ->
-    rows.orEmpty().any { row ->
-        row is HomeRow.App && row.app.key == key || row is HomeRow.Folder && row.apps.any { it.app.key == key }
-    }
-}
+/** The favourite home is focused on now; null when it is not. */
+internal fun focusedRow(rows: List<HomeRow>?): HomeRow.App? =
+    rows.orEmpty().firstOrNull { it is HomeRow.App && it.focusedUntil != null } as HomeRow.App?
 
-/** Whether a focus on [focused] sets [row] back: anything not of the focused favourite. */
-internal fun dimmedByFocus(row: HomeRow, focused: AppKey?): Boolean = when {
-    focused == null -> false
-    row is HomeRow.App -> row.app.key != focused
-    row is HomeRow.Folder -> row.apps.none { it.app.key == focused }
-    row is NotificationRow -> row.app.key != focused
-    row is DigestRow -> row.previews.none { it.app.key == focused }
-    else -> true
-}
+/** Whether a reply being typed to [app] sets [row] back: anything but the favourite it answers. */
+internal fun dimmedByReply(row: HomeRow, app: AppKey?): Boolean =
+    app != null && !(row is HomeRow.App && row.app.key == app)
 
-/** Rows a focus sets back fade to [FOCUS_DIM_ALPHA], still there to tap, on the effects spec. */
+/** Rows a reply sets back fade to [DIM_ALPHA], still there to tap, on the effects spec. */
 @Composable
-internal fun Modifier.focusDim(dimmed: Boolean): Modifier {
+internal fun Modifier.replyDim(dimmed: Boolean): Modifier {
     val alpha by animateFloatAsState(
-        if (dimmed) FOCUS_DIM_ALPHA else 1f,
+        if (dimmed) DIM_ALPHA else 1f,
         MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "focus-dim",
+        label = "reply-dim",
     )
     return graphicsLayer { this.alpha = alpha }
 }
 
-private const val FOCUS_DIM_ALPHA = 0.38f
+private const val DIM_ALPHA = 0.25f

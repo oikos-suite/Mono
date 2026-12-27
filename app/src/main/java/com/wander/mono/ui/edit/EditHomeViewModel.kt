@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.mono.core.apps.AppCatalog
 import com.wander.mono.core.apps.AppKey
-import com.wander.mono.core.calendar.CalendarAgenda
-import com.wander.mono.core.calendar.CalendarEvents
 import com.wander.mono.core.notifications.LiveActivities
 import com.wander.mono.core.notifications.LiveActivity
 import com.wander.mono.core.notifications.NotificationPreview
@@ -39,7 +37,6 @@ class EditHomeViewModel @Inject constructor(
     catalog: AppCatalog,
     previews: NotificationPreviews,
     settings: SettingsStore,
-    calendar: CalendarEvents,
     liveActivities: LiveActivities,
     private val prefs: LauncherPrefs,
     private val liveRows: LiveRowPrefs,
@@ -51,14 +48,13 @@ class EditHomeViewModel @Inject constructor(
     val toggles: StateFlow<Map<AppKey, List<LiveRowToggle>>> = combine(
         prefs.favorites,
         catalog.apps.filterNotNull(),
-        liveSources(previews, settings, calendar, liveActivities),
+        liveSources(previews, settings, liveActivities),
         liveRows.hidden,
     ) { favorites, apps, sources, hidden ->
         val installed = apps.associateBy { it.key }
         val shown = favorites.mapNotNull(installed::get)
         val available = mergeAvailability(
             previewAvailability(sources.previews, shown),
-            calendarAvailability(sources.agenda, shown),
             liveActivityAvailability(sources.live, shown),
         )
         liveRowToggles(shown, available, hidden)
@@ -95,18 +91,15 @@ class EditHomeViewModel @Inject constructor(
 /** What live rows exist right now, before the user's switches. */
 private class LiveSources(
     val previews: Map<PackageUser, NotificationPreview>,
-    val agenda: CalendarAgenda?,
     val live: List<LiveActivity>,
 )
 
 private fun liveSources(
     previews: NotificationPreviews,
     settings: SettingsStore,
-    calendar: CalendarEvents,
     live: LiveActivities,
 ): Flow<LiveSources> = combine(
     combine(previews.previews, settings[PreviewSettings.ShowPreviews]) { all, on -> if (on) all else emptyMap() },
-    calendar.agenda,
     combine(live.activities, settings.liveActivityKinds()) { all, on -> all.filter { it.kind in on } },
     ::LiveSources,
 )

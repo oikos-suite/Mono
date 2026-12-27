@@ -10,7 +10,7 @@ import com.wander.mono.core.notifications.PackageUser
  * first, and how many notifications came in all ([count]). Its [previews] are those apps' latest
  * notifications, shown when it is tapped open; empty while previews are off.
  */
-data class DigestRow(val apps: List<LaunchableApp>, val count: Int, val previews: List<NotificationRow>) : HomeRow {
+data class DigestRow(val apps: List<LaunchableApp>, val count: Int, val previews: List<AppPreview>) : HomeRow {
     override val key: String get() = "digest"
 }
 
@@ -36,17 +36,11 @@ internal fun digestRow(
         DigestRow(
             apps = shown.map { it.second },
             count = shown.sumOf { it.third },
-            previews = shown.mapNotNull { (owner, app, _) -> previews[owner]?.let { NotificationRow(app, it) } },
+            previews = shown.mapNotNull { (owner, app, _) -> previews[owner]?.let { AppPreview(app, it) } },
         )
     }
 }
 
-/**
- * Home with the [digest] first, above every other row. A preview already shown under its favourite
- * is left out of the digest's, so the same notification never shows (and expands) twice.
- */
-internal fun withDigest(rows: List<HomeRow>, digest: DigestRow?): List<HomeRow> {
-    if (digest == null) return rows
-    val inline = rows.mapNotNullTo(HashSet()) { (it as? NotificationRow)?.key }
-    return listOf(digest.copy(previews = digest.previews.filter { it.key !in inline })) + rows
-}
+/** Home with the [digest] first, above every other row. */
+internal fun withDigest(rows: List<HomeRow>, digest: DigestRow?): List<HomeRow> =
+    if (digest == null) rows else listOf(digest) + rows

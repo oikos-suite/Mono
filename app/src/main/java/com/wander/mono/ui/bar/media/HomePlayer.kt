@@ -4,7 +4,7 @@ import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.core.media.MediaState
 import com.wander.mono.core.media.PlayingMedia
 
-/** The player under the clock: what plays and the app playing it ([app] null when home cannot launch it). */
+/** The player on the bar: what plays and the app playing it ([app] null when home cannot launch it). */
 data class HomePlayer(val media: PlayingMedia, val app: LaunchableApp?)
 
 /**

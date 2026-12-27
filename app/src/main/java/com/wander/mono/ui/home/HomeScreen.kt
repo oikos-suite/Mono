@@ -1,6 +1,7 @@
 package com.wander.mono.ui.home
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
@@ -20,6 +21,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -33,7 +35,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.core.apps.AppKey
 import com.wander.mono.core.apps.LaunchSource
 import com.wander.mono.core.apps.LaunchableApp
-import com.wander.mono.core.calendar.CalendarEvent
 import com.wander.mono.core.widgets.MonoWidgetHostView
 import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
@@ -50,7 +51,7 @@ import com.wander.mono.ui.theme.LocalHighContrast
  * far the hero pull has grown the clock. Drags anywhere (past the end of the list when it scrolls) go
  * to [gestureScroll]: up pulls the drawer, down opens the notification shade. Long-pressing an empty
  * spot opens the home options and double-tapping one runs [onDoubleTap]; rows consume their own
- * presses, so they never reach them. Long-pressing the clock opens its own sheet ([onClockOptions]).
+ * presses, so they never reach them, as does the clock ([glanceTouch]).
  * The favourite [pulse] keys, just added, pulses once, then [onPulsed] clears it.
  * The [lifted] favourites go first while headphones are connected, outside edit mode only.
  *
@@ -62,6 +63,7 @@ fun HomeScreen(
     rows: List<HomeRow>?,
     lifted: Set<AppKey>,
     glance: Glance,
+    glanceTouch: GlanceTouch,
     look: HomeLook,
     listState: LazyListState,
     icons: AppIcons,
@@ -72,12 +74,10 @@ fun HomeScreen(
     onLongPress: (LaunchableApp) -> Unit,
     onAppInfo: (LaunchableApp) -> Unit,
     onGrantAccess: () -> Unit,
-    onOpenEvent: (CalendarEvent) -> Unit,
     onOpenDrawer: () -> Unit,
     gestureScroll: NestedScrollConnection,
     onDoubleTap: (() -> Unit)?,
     onHomeOptions: () -> Unit,
-    onClockOptions: () -> Unit,
     createWidgetView: (Context, Int) -> MonoWidgetHostView,
     onWidgetLongPress: (WidgetHomeRow) -> Unit,
     scrimEdges: ScrimEdges,
@@ -92,6 +92,10 @@ fun HomeScreen(
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val replyOpen = previews.replying.collectAsStateWithLifecycle().value != null
+    // The day needs the room: messages left open under a favourite fold as it unfolds.
+    LaunchedEffect(glanceTouch.dayOpen) {
+        if (glanceTouch.dayOpen) previews.collapse()
+    }
     // The halo steps aside with the scrim while the window is unfocused.
     val shadow = wallpaperTextShadow(look.textShadow, halo = windowFocusStrength().value)
 
@@ -119,6 +123,7 @@ fun HomeScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             val gutter = ReadableLayout.gutter(maxWidth)
+            BackHandler(glanceTouch.dayOpen, glanceTouch.onToggleDay)
             // A phone on its side: the header shrinks so the list keeps room to scroll.
             val compactHeader = ReadableLayout.isCompactHeight(maxHeight)
             Column(
@@ -130,18 +135,18 @@ fun HomeScreen(
                     .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                     .then(replyImePadding(replyOpen))
                     .padding(bottom = BarRoom)
-                    .readableColumn()
-                    .padding(horizontal = gutter),
+                    .readableColumn(),
             ) {
                 val header = @Composable {
                     HomeGlanceSlot(
                         glance,
+                        glanceTouch,
                         shell,
                         compactHeader,
+                        gutter,
                         hero,
                         scrimEdges::onHeader,
                         onHomeOptions,
-                        onClockOptions,
                     )
                 }
                 if (!shell.reachable) header()
@@ -160,11 +165,12 @@ fun HomeScreen(
                         pulse = pulse,
                         onPulsed = onPulsed,
                         position = look.listPosition,
+                        // The rows' own inset lines their icons up with the clock.
+                        gutter = gutter - FavoriteRowInset,
                         onLaunch = onLaunch,
                         onLongPress = onLongPress,
                         onAppInfo = onAppInfo,
                         onGrantAccess = onGrantAccess,
-                        onOpenEvent = onOpenEvent,
                         onOpenDrawer = onOpenDrawer,
                         createWidgetView = createWidgetView,
                         onWidgetLongPress = onWidgetLongPress,

@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -25,8 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,8 +45,8 @@ typealias SheetShortcutIcon = suspend (AppShortcut, Int) -> AppIconImage?
 /**
  * The app's shortcuts, as a row of tonal chips that scrolls sideways: each its own icon (its app's
  * when it has none, nothing in text-only mode) and label. A tap launches it. The sheet shows them
- * under "Open"; home unfolds them [small] under a favourite, which takes [contentPadding] to line
- * them up with its name.
+ * under its main actions; home unfolds them under a favourite, with [contentPadding] to line them up
+ * with its name. [color] is a step above what they sit on.
  */
 @Composable
 internal fun ShortcutRow(
@@ -57,17 +56,16 @@ internal fun ShortcutRow(
     loadIcon: SheetShortcutIcon,
     onShortcut: (AppShortcut) -> Unit,
     modifier: Modifier = Modifier,
-    small: Boolean = false,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
 ) {
-    val size = if (small) SmallChip else RegularChip
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = contentPadding,
         modifier = modifier.fillMaxWidth(),
     ) {
         items(shortcuts) { shortcut ->
-            ShortcutChip(shortcut, app, icons, loadIcon, size) { onShortcut(shortcut) }
+            ShortcutChip(shortcut, app, icons, loadIcon, color) { onShortcut(shortcut) }
         }
     }
 }
@@ -78,34 +76,34 @@ private fun ShortcutChip(
     app: AppKey,
     icons: AppIcons,
     loadIcon: SheetShortcutIcon,
-    size: ChipSize,
+    color: Color,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    // Below 48 dp tall, the Surface still keeps a 48 dp touch target around the small chip.
+    // Below 48 dp tall, the Surface still keeps a 48 dp touch target around the chip.
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(size.corner),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = RoundedCornerShape(CHIP_CORNER),
+        color = color,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         interactionSource = interaction,
         modifier = Modifier
-            .height(size.height)
-            .expressivePress(interaction, PressMorph.squarer(size.corner))
+            .height(CHIP_HEIGHT)
+            .expressivePress(interaction, PressMorph.Corners(CHIP_CORNER, pressed = CHIP_HEIGHT / 2))
             .instantPress(interaction),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         ) {
-            ShortcutGlyph(shortcut, app, icons, loadIcon, size.glyph)
+            ShortcutGlyph(shortcut, app, icons, loadIcon, CHIP_GLYPH)
             Text(
                 shortcut.label,
-                style = size.label(MaterialTheme.typography),
+                style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = LabelMaxWidth),
+                modifier = Modifier.widthIn(max = LABEL_MAX_WIDTH),
             )
         }
     }
@@ -131,9 +129,7 @@ private fun ShortcutGlyph(
     }
 }
 
-/** A chip's measures: the sheet's regular one, or home's small one under a favourite. */
-private class ChipSize(val height: Dp, val corner: Dp, val glyph: Dp, val label: (Typography) -> TextStyle)
-
-private val RegularChip = ChipSize(height = 48.dp, corner = 16.dp, glyph = 24.dp, label = { it.labelLarge })
-private val SmallChip = ChipSize(height = 36.dp, corner = 12.dp, glyph = 20.dp, label = { it.labelMedium })
-private val LabelMaxWidth = 160.dp
+private val CHIP_HEIGHT = 44.dp
+private val CHIP_CORNER = 14.dp
+private val CHIP_GLYPH = 22.dp
+private val LABEL_MAX_WIDTH = 160.dp

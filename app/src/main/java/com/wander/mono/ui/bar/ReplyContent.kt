@@ -29,14 +29,14 @@ import com.wander.mono.R
 import com.wander.mono.core.notifications.Redaction
 import com.wander.mono.ui.components.AppIcon
 import com.wander.mono.ui.components.AppIcons
-import com.wander.mono.ui.home.NotificationRow
+import com.wander.mono.ui.home.AppPreview
 
 /**
  * The bar as a reply to [row]: its app's icon, the text, and Send. It takes the keyboard as it opens.
  * [onSend] returns true once sent, which clears the text; a reply that could not go stays typed.
  */
 @Composable
-internal fun ReplyContent(row: NotificationRow, icons: AppIcons, onSend: (String) -> Boolean) {
+internal fun ReplyContent(row: AppPreview, icons: AppIcons, onSend: (String) -> Boolean) {
     var text by rememberSaveable(row.key) { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(row.key) {

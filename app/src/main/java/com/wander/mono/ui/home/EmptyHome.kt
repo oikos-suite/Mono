@@ -3,8 +3,10 @@ package com.wander.mono.ui.home
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,14 +20,22 @@ import com.wander.mono.ui.theme.secondaryTextColor
 @Composable
 fun EmptyHome(onChooseFavorites: () -> Unit, modifier: Modifier = Modifier) {
     val typography = MaterialTheme.typography
-    val secondary = secondaryTextColor()
-    Column(modifier.padding(vertical = 8.dp)) {
-        Text(stringResource(R.string.home_empty_title), style = typography.headlineMedium.onWallpaper())
+    val height = ButtonDefaults.MediumContainerHeight
+    // As far in as the clock, so home's two corners still line up.
+    Column(modifier.padding(horizontal = FavoriteRowInset, vertical = 8.dp)) {
+        Text(stringResource(R.string.home_empty_title), style = typography.headlineLarge.onWallpaper())
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.home_empty_body), style = typography.bodyLarge.onWallpaper(), color = secondary)
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onChooseFavorites) { Text(stringResource(R.string.home_empty_choose)) }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.home_empty_hint), style = typography.labelLarge.onWallpaper(), color = secondary)
+        Text(
+            stringResource(R.string.home_empty_body),
+            style = typography.bodyLarge.onWallpaper(),
+            color = secondaryTextColor(),
+        )
+        Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = onChooseFavorites,
+            shapes = ButtonDefaults.shapesFor(height),
+            modifier = Modifier.heightIn(height),
+            contentPadding = ButtonDefaults.contentPaddingFor(height),
+        ) { Text(stringResource(R.string.home_empty_choose), style = ButtonDefaults.textStyleFor(height)) }
     }
 }

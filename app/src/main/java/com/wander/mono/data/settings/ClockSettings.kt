@@ -42,10 +42,10 @@ object ClockSettings {
     val Font = EnumSetting("clock_font", ClockFont.Flex, ClockFont.entries)
 
     /** The `wght` axis value, in hundreds so the slider has clean stops. */
-    val Weight = IntSetting("clock_weight", default = 800, range = 100..1000)
+    val Weight = IntSetting("clock_weight", default = 500, range = 100..1000)
 
     /** The clock's size in sp, for the Default and Stacked styles. */
-    val Size = IntSetting("clock_size", default = 88, range = CLOCK_SIZES)
+    val Size = IntSetting("clock_size", default = 104, range = CLOCK_SIZES)
 
     val Style = EnumSetting("clock_style", ClockStyle.Default, ClockStyle.entries)
 
@@ -55,13 +55,13 @@ object ClockSettings {
 
     val ShowDate = BooleanSetting("clock_show_date", default = true)
 
-    /** The next alarm, only when it rings within a day. */
+    /** The next alarm, once it rings within twelve hours. */
     val ShowAlarm = BooleanSetting("clock_show_alarm", default = true)
 
-    /** The next calendar event, when calendar access is on and home has no calendar row. */
+    /** The next calendar event, when calendar access is on. */
     val ShowEvent = BooleanSetting("clock_show_event", default = true)
 
-    /** A battery chip, only when low or charging. */
+    /** The battery, only when low, charging or saving. */
     val ShowBattery = BooleanSetting("clock_show_battery", default = true)
 }
 
@@ -74,7 +74,7 @@ const val CLOCK_SIZE_STEP = 8
 /** Distance between the weight slider's stops. */
 const val CLOCK_WEIGHT_STEP = 100
 
-/** Which lines the glance header shows under the time. */
+/** What the line under the clock may say; it says one thing at a time. */
 data class GlanceLines(
     val date: Boolean = true,
     val alarm: Boolean = true,

@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wander.mono.ui.components.FollowDrag
 import com.wander.mono.ui.components.readableColumn
-import com.wander.mono.ui.home.NotificationRow
+import com.wander.mono.ui.home.AppPreview
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Where the bar is: how far the drawer behind it is up, and what a drag on it pulls. */
@@ -57,7 +57,7 @@ fun LauncherBar(
     search: BarSearch,
     button: BarButton,
     editing: BarEditing,
-    onReply: (NotificationRow, String) -> Boolean,
+    onReply: (AppPreview, String) -> Boolean,
     onOptions: (BarPage) -> Unit,
     music: BarMusic,
     modifier: Modifier = Modifier,

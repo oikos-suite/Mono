@@ -25,22 +25,20 @@ import kotlinx.coroutines.launch
 
 /**
  * The hero clock: a gentle pull down past the top of home's list grows the clock toward a display
- * size and brings in a short "today" summary, following the finger; letting go springs it back on
- * the theme's motion. [progress] overshoots below 0 briefly as it settles, which the clock shows as
- * a small bounce; draw the summary with [shown].
+ * size, following the finger; letting go springs it back on the theme's motion. Let go at full size, with
+ * nothing else waiting for a pull down, it drops the day card out ([onReleasedFull]). [progress]
+ * overshoots below 0 briefly as it settles, which the clock shows as a small bounce.
  */
 @Stable
 class HeroPull internal constructor(private val scope: CoroutineScope) {
     var progress by mutableFloatStateOf(0f)
         private set
 
-    /** [progress] clamped, for what fades. */
-    val shown: Float get() = progress.coerceIn(0f, 1f)
-
     internal var enabled = true
     internal var distance = 1f
     internal lateinit var settleSpec: FiniteAnimationSpec<Float>
     internal var onFull: () -> Unit = {}
+    internal var onReleasedFull: () -> Unit = {}
 
     private var pulled = 0f
     private var settle: Job? = null
@@ -60,6 +58,7 @@ class HeroPull internal constructor(private val scope: CoroutineScope) {
     /** The finger lifted: the clock springs back to its resting size. */
     fun release() {
         if (pulled == 0f && progress == 0f) return
+        if (pulled > 0f && progress >= 1f) onReleasedFull()
         pulled = 0f
         settle?.cancel()
         settle = scope.launch { animate(progress, 0f, animationSpec = settleSpec) { value, _ -> progress = value } }
@@ -69,11 +68,12 @@ class HeroPull internal constructor(private val scope: CoroutineScope) {
 /**
  * The hero pull. With a swipe-down action ([pullDownActive]) it peaks just short of the 72 dp at
  * which `rememberPullUpConnection` hands off (shade, quick settings, search), so the clock has
- * grown when the shade takes over; without one it has a longer, calmer travel and a tick at full.
+ * grown when the shade takes over; without one it has a longer, calmer travel, a tick at full and
+ * then, on letting go, the day ([onDay]).
  * Off under reduced motion: home then pulls as it always did.
  */
 @Composable
-fun rememberHeroPull(pullDownActive: Boolean): HeroPull {
+fun rememberHeroPull(pullDownActive: Boolean, onDay: () -> Unit): HeroPull {
     val scope = rememberCoroutineScope()
     val haptics = rememberMonoHaptics()
     val reduced = LocalReducedMotion.current
@@ -88,6 +88,11 @@ fun rememberHeroPull(pullDownActive: Boolean): HeroPull {
             {}
         } else {
             { haptics.threshold() }
+        }
+        hero.onReleasedFull = if (pullDownActive) {
+            {}
+        } else {
+            onDay
         }
     }
     return hero

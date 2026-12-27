@@ -14,6 +14,7 @@ import com.wander.mono.ui.bar.BarState
 import com.wander.mono.ui.bar.closesOnPress
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.edit.HomeEditing
+import com.wander.mono.ui.home.GlanceTouch
 import com.wander.mono.ui.home.HeroPull
 import com.wander.mono.ui.home.HomeLookViewModel
 import com.wander.mono.ui.home.HomeScreen
@@ -54,6 +55,7 @@ fun LauncherHome(
     val lifted by home.lifted.collectAsStateWithLifecycle()
     val justAdded by home.justAdded.collectAsStateWithLifecycle()
     val glance by home.glance.collectAsStateWithLifecycle()
+    val dayOpen by launcher.dayOpen.collectAsStateWithLifecycle()
     val look by homeLookModel.look.collectAsStateWithLifecycle()
     val shell by shellModel.shell.collectAsStateWithLifecycle()
     val doubleTapLock by gestures.doubleTapLock.collectAsStateWithLifecycle()
@@ -62,6 +64,7 @@ fun LauncherHome(
         rows = rows,
         lifted = lifted,
         glance = glance,
+        glanceTouch = GlanceTouch(dayOpen, launcher::toggleDay) { launcher.showClockSheet(true) },
         look = look,
         listState = listState,
         icons = icons,
@@ -73,12 +76,10 @@ fun LauncherHome(
         onLongPress = { sheet.show(it.key) },
         onAppInfo = { sheet.openAppInfo(it.key) },
         onGrantAccess = home::openListenerSettings,
-        onOpenEvent = home::openEvent,
         onOpenDrawer = { launcher.openDrawer() },
         gestureScroll = gestureScroll,
         onDoubleTap = if (doubleTapLock) gestures::lockScreen else null,
         onHomeOptions = { launcher.showHomeOptions(true) },
-        onClockOptions = { launcher.showClockSheet(true) },
         createWidgetView = widgets::createView,
         onWidgetLongPress = { widgets.showOptions(it.widget.placement.appWidgetId) },
         scrimEdges = scrimEdges,

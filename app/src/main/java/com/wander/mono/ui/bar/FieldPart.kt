@@ -18,7 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import com.wander.mono.ui.components.FollowDrag
-import com.wander.mono.ui.home.NotificationRow
+import com.wander.mono.ui.home.AppPreview
 
 /**
  * The bar's other part, at its end, the thumb's side: a round button at rest, a search field over the
@@ -31,7 +31,7 @@ internal fun FieldPart(
     pose: () -> BarPose,
     pull: FollowDrag,
     search: @Composable () -> Unit,
-    reply: @Composable (NotificationRow) -> Unit,
+    reply: @Composable (AppPreview) -> Unit,
     edit: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {

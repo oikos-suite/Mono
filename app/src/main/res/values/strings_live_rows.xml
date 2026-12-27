@@ -20,7 +20,6 @@
 
     <!-- Calendar card actions -->
     <string name="calendar_action_join">Join</string>
-    <string name="calendar_action_map">Map</string>
 
     <!-- Errors -->
     <string name="error_no_maps_app">No app can show this place</string>

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 private val Context.mutedStore by preferencesDataStore(name = "muted")
 
 /**
- * The apps whose notifications home leaves out: no badge, no preview, no live row. The shade and
+ * The apps whose notifications home leaves out: no badge, no message, nothing on the bar. The shade and
  * the drawer still show them. A file of its own, like quiet apps; keys are kept after removal.
  */
 @Singleton

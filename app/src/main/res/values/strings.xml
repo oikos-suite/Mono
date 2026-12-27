@@ -3,17 +3,15 @@
     <string name="app_name">Mono</string>
 
     <!-- Home -->
-    <string name="home_empty_title">Your calm place.</string>
-    <string name="home_empty_body">Pick the few apps you use every day.</string>
-    <string name="home_empty_choose">Choose favourites</string>
-    <string name="home_empty_hint">Swipe up for all apps</string>
-    <string name="home_next_alarm">Alarm %1$s</string>
+    <string name="home_empty_title">What do you keep close at hand?</string>
+    <string name="home_empty_body">A few apps are enough. The rest are a swipe up away.</string>
+    <string name="home_swipe_hint">Swipe up for all apps</string>
+    <string name="home_empty_choose">Choose my favourites</string>
     <string name="home_listener_prompt">Allow notification access for music and notification dots</string>
 
     <!-- Actions announced by TalkBack -->
     <string name="action_open">Open</string>
     <string name="action_app_options">App options</string>
-    <string name="action_open_drawer">All apps</string>
     <string name="action_home_options">Home options</string>
     <string name="action_back">Back</string>
     <string name="action_copy">Copy</string>
@@ -156,14 +154,10 @@
     <string name="preview_reply_hint">Message</string>
     <string name="preview_send">Send</string>
     <string name="preview_dismiss">Dismiss</string>
-    <string name="preview_open">Open notification</string>
     <plurals name="state_unread_messages">
         <item quantity="one">%1$d unread message</item>
         <item quantity="other">%1$d unread messages</item>
     </plurals>
-    <!-- Calendar -->
-    <string name="home_next_event">%1$s · %2$s</string>
-    <string name="home_event_now">now</string>
     <plurals name="home_event_in_minutes">
         <item quantity="one">in %1$d min</item>
         <item quantity="other">in %1$d min</item>
@@ -195,7 +189,6 @@
     <!-- Edit mode -->
     <string name="home_sheet_edit">Edit home</string>
     <string name="edit_done">Done</string>
-    <string name="edit_rename">Rename</string>
     <string name="edit_remove">Remove from home</string>
     <string name="edit_move_to_top">Move to top</string>
     <string name="edit_pick_hint">Pick an app to add to home</string>
@@ -206,7 +199,6 @@
     <string name="home_button_choose">Choose what this button opens</string>
     <string name="state_editing">Editing home</string>
     <string name="live_row_notification_preview">Notification preview</string>
-    <string name="live_row_calendar">Calendar</string>
 
     <!-- Rename -->
     <string name="sheet_rename">Rename</string>

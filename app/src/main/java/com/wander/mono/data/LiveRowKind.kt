@@ -10,8 +10,8 @@ import com.wander.mono.data.settings.StoredEnum
 /**
  * The kinds of live row that can hang under a favourite. Each can be switched off per app in edit
  * mode. [stored] is what is saved, so a constant can be renamed but its [stored] value never changed.
- * Now playing was one until it moved under the clock; refs saved for it no longer decode, so the
- * store drops them on read and a backup skips them ([LiveRowRef.isRetired]).
+ * Now playing was one until it moved to the bar, and the calendar until it moved under the clock; refs saved
+ * for them no longer decode, so the store drops them on read and a backup skips them ([LiveRowRef.isRetired]).
  */
 enum class LiveRowKind(
     override val stored: String,
@@ -19,7 +19,6 @@ enum class LiveRowKind(
     @param:DrawableRes val icon: Int,
 ) : StoredEnum {
     NotificationPreview("notification_preview", R.string.live_row_notification_preview, R.drawable.sym_notifications),
-    Calendar("calendar", R.string.live_row_calendar, R.drawable.sym_calendar_today),
     LiveUpdate("live_update", R.string.live_row_live_update, R.drawable.sym_hourglass_bottom),
     Timer("timer", R.string.live_row_timer, R.drawable.sym_timer),
     Navigation("navigation", R.string.live_row_navigation, R.drawable.sym_navigation),
@@ -42,7 +41,7 @@ data class LiveRowRef(val app: AppKey, val kind: LiveRowKind) {
         private const val SEPARATOR = '|'
 
         /** Kinds saved by older builds that are no longer live rows. */
-        private val RETIRED = listOf("now_playing")
+        private val RETIRED = listOf("now_playing", "calendar")
 
         /** Whether [encoded] is a ref of a retired kind: skipped where read, never malformed. */
         fun isRetired(encoded: String): Boolean = RETIRED.any { encoded.startsWith(it + SEPARATOR) }

@@ -23,7 +23,7 @@ import com.wander.mono.ui.home.Glance
 import com.wander.mono.ui.home.GlanceContent
 
 /**
- * The home clock as the settings below shape it, live: same face, lines and chips as home, with
+ * The home clock as the settings below shape it, live: same face and line as home, with
  * nothing to tap, at the compact size home takes in landscape so it can stay pinned over the rows
  * ([pinnedOf]) without eating the screen. Hidden from TalkBack, which reads the settings
  * themselves. Its sources (the clock tick, battery and alarm broadcasts) answer only once
@@ -53,6 +53,6 @@ private fun ClockPreview(shown: Glance) {
             .padding(horizontal = 24.dp)
             .clearAndSetSemantics {},
     ) {
-        GlanceContent(shown, taps = null, modifier = Modifier.fillMaxWidth(), compact = true)
+        GlanceContent(shown, touch = null, Modifier.fillMaxWidth().padding(vertical = 16.dp), compact = true)
     }
 }

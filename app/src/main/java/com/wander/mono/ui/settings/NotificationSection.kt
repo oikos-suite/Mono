@@ -8,7 +8,7 @@ import com.wander.mono.data.settings.PreviewSettings
 
 /**
  * How an app with notifications shows it on home: a count (or a dot), its latest one underneath,
- * and which ongoing ones become live rows under it.
+ * and which ongoing ones become live activities on the bar.
  */
 @Composable
 fun NotificationSection(settings: SettingsViewModel) {

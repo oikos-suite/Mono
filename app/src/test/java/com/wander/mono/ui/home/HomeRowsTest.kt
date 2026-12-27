@@ -28,8 +28,6 @@ class HomeRowsTest {
         when (it) {
             is HomeRow.App -> it.app.label + if (it.app.isMainProfile) "" else " (work)"
             HomeRow.ListenerPrompt -> "prompt"
-            is NotificationRow -> "notification:" + it.app.label
-            is CalendarRow -> "calendar"
             is WidgetHomeRow -> "widget:" + it.widget.placement.appWidgetId
             is HomeRow.Folder -> "folder:" + it.name
             is DigestRow -> "digest"

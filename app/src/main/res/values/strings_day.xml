@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The line under the clock: what matters most, then a quieter detail. -->
+    <string name="glance_quiet">Only the essentials</string>
+    <string name="glance_focused">One thing at a time</string>
+    <!-- An event and its time: "Dentist at 14:30". -->
+    <string name="glance_event_at">%1$s at %2$s</string>
+    <string name="glance_alarm_at">Alarm at %1$s</string>
+    <!-- How long until it: "in 7 hr, 20 min". -->
+    <string name="glance_in">in %1$s</string>
+    <!-- After the level, on the line and on the day card: "82% charging". -->
+    <string name="glance_battery_low">battery left</string>
+    <string name="glance_battery_charging">charging</string>
+    <string name="glance_battery_saver">battery saver on</string>
+
+    <!-- The day card, unfolded under the clock. -->
+    <string name="day_show">Show the day</string>
+    <string name="day_hide">Hide the day</string>
+    <string name="day_nothing">Nothing planned</string>
+    <string name="day_alarm">Alarm</string>
+    <string name="day_battery">Battery</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="day_until">Until %1$s</string>
+    <string name="day_in">In %1$s</string>
+    <!-- When, then where: "Tomorrow · 12 High Street". -->
+    <string name="day_detail">%1$s · %2$s</string>
+    <string name="day_video_call">Video call</string>
+    <string name="day_directions">Directions</string>
+    <string name="day_turn_off">Turn off</string>
+</resources>

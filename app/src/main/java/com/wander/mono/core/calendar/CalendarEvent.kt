@@ -20,13 +20,11 @@ data class CalendarEvent(
 )
 
 /**
- * What the calendar row and header show: the upcoming [events], when they were read ([at]) and the
- * package of the default calendar app, so the row can sit under it when it is a favourite.
- * [canOpenMaps] says an app can show a place, so an event's location may offer Map.
+ * What the line under the clock and the day card show: the upcoming [events] and when they were read
+ * ([at]). [canOpenMaps] says an app can show a place, so an event's location may offer the way there.
  */
 data class CalendarAgenda(
     val events: List<CalendarEvent>,
     val at: Long,
-    val appPackage: String?,
     val canOpenMaps: Boolean = false,
 )

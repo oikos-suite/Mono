@@ -1,6 +1,6 @@
 package com.wander.mono.ui.bar.media
 
-/** What the player under the clock can ask of the playing session. */
+/** What the player on the bar can ask of the playing session. */
 interface MediaControls {
     fun togglePlayPause()
 

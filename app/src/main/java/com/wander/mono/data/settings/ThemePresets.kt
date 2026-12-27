@@ -23,11 +23,11 @@ data class PresetLook(
  * the bundled wallpaper made for it, offered after applying and never set unasked.
  */
 enum class ThemePreset(val look: PresetLook, val wallpaper: BundledWallpaper?) {
-    /** Mono's own defaults: the wallpaper's colours and the original face, keeping the user's wallpaper. */
+    /** Mono's own defaults: the wallpaper's colours and Mono's own face, keeping the user's wallpaper. */
     Classic(
         PresetLook(
             palette = ThemePalette.Wallpaper,
-            clock = PresetClock(font = ClockFont.Flex, weight = 800, style = ClockStyle.Default),
+            clock = PresetClock(font = ClockFont.Flex, weight = 500, style = ClockStyle.Default),
             iconShape = IconShape.System,
             iconMode = IconMode.Colour,
             drawer = DrawerBackground.SoftBlur,

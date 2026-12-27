@@ -25,33 +25,40 @@ class NotificationPreviewViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutableReplying = MutableStateFlow<String?>(null)
 
-    /** The [NotificationRow.key] being replied to, on the bar. */
+    /** The [AppPreview.key] being replied to, on the bar. */
     val replying: StateFlow<String?> = mutableReplying.asStateFlow()
 
     private val mutableExpanded = MutableStateFlow<String?>(null)
 
-    /** The [NotificationRow.key] showing its conversations and actions. */
+    /** The [AppPreview.key] showing its conversations and actions. */
     val expanded: StateFlow<String?> = mutableExpanded.asStateFlow()
 
     /** The notification's own tap target, or the app when the notification has none. */
-    fun open(row: NotificationRow) {
+    fun open(row: AppPreview) {
         messages.report(notifications.open(row.preview) ?: apps.launch(row.app.key))
     }
 
     /** One conversation's deep link, or the app when it has none. */
-    fun open(row: NotificationRow, conversation: PreviewConversation) {
+    fun open(row: AppPreview, conversation: PreviewConversation) {
         messages.report(notifications.open(conversation) ?: apps.launch(row.app.key))
     }
 
     /** False when it could not be dismissed, so the row comes back. */
-    fun dismiss(row: NotificationRow): Boolean = messages.report(notifications.dismiss(row.preview))
+    fun dismiss(row: AppPreview): Boolean = messages.report(notifications.dismiss(row.preview))
 
-    fun setExpanded(row: NotificationRow, open: Boolean) {
+    fun toggle(row: AppPreview) = setExpanded(row, open = mutableExpanded.value != row.key)
+
+    /** Folds whichever messages are open: something else opens, or there is nothing left in them. */
+    fun collapse() {
+        mutableExpanded.value = null
+    }
+
+    fun setExpanded(row: AppPreview, open: Boolean) {
         mutableExpanded.value = if (open) row.key else mutableExpanded.value.takeIf { it != row.key }
         if (open && mutableReplying.value != row.key) mutableReplying.value = null
     }
 
-    fun setReplying(row: NotificationRow, open: Boolean) {
+    fun setReplying(row: AppPreview, open: Boolean) {
         mutableReplying.value = if (open) row.key else mutableReplying.value.takeIf { it != row.key }
         if (open && mutableExpanded.value != row.key) mutableExpanded.value = null
     }
@@ -65,11 +72,11 @@ class NotificationPreviewViewModel @Inject constructor(
         messages.report(notifications.fire(action))
     }
 
-    fun markRead(row: NotificationRow) {
+    fun markRead(row: AppPreview) {
         if (messages.report(notifications.markRead(row.preview))) setExpanded(row, open = false)
     }
 
-    fun mute(row: NotificationRow) {
+    fun mute(row: AppPreview) {
         if (messages.report(notifications.mute(row.preview))) {
             setExpanded(row, open = false)
             messages.show(R.string.preview_muted)
@@ -77,7 +84,7 @@ class NotificationPreviewViewModel @Inject constructor(
     }
 
     /** True once sent, so the field can clear and close. */
-    fun reply(row: NotificationRow, text: String): Boolean {
+    fun reply(row: AppPreview, text: String): Boolean {
         val sent = messages.report(notifications.reply(row.preview, text))
         if (sent) setReplying(row, open = false)
         return sent

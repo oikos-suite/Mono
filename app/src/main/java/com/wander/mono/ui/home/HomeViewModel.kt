@@ -7,8 +7,6 @@ import com.wander.mono.core.apps.AppCatalog
 import com.wander.mono.core.apps.AppKey
 import com.wander.mono.core.apps.LaunchSource
 import com.wander.mono.core.apps.LaunchableApp
-import com.wander.mono.core.calendar.CalendarActions
-import com.wander.mono.core.calendar.CalendarEvent
 import com.wander.mono.core.calendar.CalendarEvents
 import com.wander.mono.core.media.ListeningDevices
 import com.wander.mono.core.media.MediaSessions
@@ -33,7 +31,6 @@ import com.wander.mono.data.Routines
 import com.wander.mono.data.settings.BadgeSettings
 import com.wander.mono.data.settings.ClockSettings
 import com.wander.mono.data.settings.PreviewSettings
-import com.wander.mono.data.settings.QuietSettings
 import com.wander.mono.data.settings.SettingsStore
 import com.wander.mono.data.settings.clockLook
 import com.wander.mono.ui.UserMessages
@@ -66,7 +63,6 @@ class HomeViewModel @Inject constructor(
     liveRows: LiveRowPrefs,
     quiet: QuietMode,
     calendar: CalendarEvents,
-    private val calendarActions: CalendarActions,
     widgets: Widgets,
     listening: ListeningDevices,
     headphoneApps: HeadphoneApps,
@@ -94,8 +90,8 @@ class HomeViewModel @Inject constructor(
 
     /**
      * Null until the catalog is loaded, so an empty home is never shown by mistake. Apps muted on
-     * home lose their badge and live rows here; a focus and the quiet digest come after quiet mode,
-     * and folders group the result last.
+     * home lose their badge and messages here; the quiet digest comes after quiet mode, folders group
+     * the result, and a focus sets everything but its favourite aside last.
      */
     val rows: StateFlow<List<HomeRow>?> = combine(
         prefs.favorites,
@@ -104,16 +100,12 @@ class HomeViewModel @Inject constructor(
         media.state.map { it == MediaState.NoAccess }.distinctUntilChanged(),
         settings[BadgeSettings.ShowCounts],
         ::assembleHomeRows,
-    ).combine(shownPreviews, ::withPreviews).combine(
-        combine(calendar.agenda, liveRows.hidden, muted.apps) { agenda, hidden, off ->
-            agenda.unlessHidden(hidden).unlessMuted(off)
-        },
-        ::withCalendarRow,
-    ).combine(widgets.placed, ::withWidgetRows)
+    ).combine(shownPreviews, ::withPreviews)
+        .combine(widgets.placed, ::withWidgetRows)
         .combine(quiet.state, ::quietHomeRows)
-        .combine(activeFocus(focus.stored, focus::end), ::withFocus)
         .combine(shownDigest, ::withDigest)
         .combine(folders.folders, ::withFolders)
+        .combine(activeFocus(focus.stored, focus::end), ::withFocus)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     /**
@@ -126,25 +118,22 @@ class HomeViewModel @Inject constructor(
     ) { headphones, routine -> headphones + routine }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptySet())
 
-    /** The clock lines. */
+    /** The head of home: the clock, its line and the day under it. */
     val glance: StateFlow<Glance> = combine(
-        combine(time.now, time.nextAlarm, calendar.agenda, rows) { now, alarm, agenda, home ->
-            Glance(now, alarmWithinDay(alarm, now), glanceEvent(agenda, now, home))
+        combine(time.now, time.nextAlarm, calendar.agenda) { now, alarm, agenda ->
+            Glance(now, alarmWithinDay(alarm, now), agenda)
         },
-        // The battery receiver is registered only while its chip may show.
+        // The battery receiver is registered only while the line may show it.
         settings[ClockSettings.ShowBattery].flatMapLatest { on -> if (on) battery.state else flowOf(null) },
-        combine(quiet.enabled, settings[QuietSettings.Until], ::Pair),
+        quiet.enabled,
+        rows.map { focusedRow(it) != null }.distinctUntilChanged(),
         settings.clockLook(),
-    ) { base, power, (quietOn, until), look ->
-        base.copy(
-            battery = glanceBattery(power),
-            quiet = if (quietOn) QuietGlance(until) else null,
-            look = look,
-        )
+    ) { base, power, quietOn, focused, look ->
+        base.copy(battery = glanceBattery(power), quiet = quietOn, focused = focused, look = look)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        Glance(System.currentTimeMillis(), null),
+        Glance(System.currentTimeMillis()),
     )
 
     private val mutableJustAdded = MutableStateFlow<AppKey?>(null)
@@ -169,10 +158,6 @@ class HomeViewModel @Inject constructor(
 
     fun launch(app: LaunchableApp, source: LaunchSource?) {
         messages.report(actions.launch(app.key, source))
-    }
-
-    fun openEvent(event: CalendarEvent) {
-        messages.report(calendarActions.open(event))
     }
 
     fun openListenerSettings() {

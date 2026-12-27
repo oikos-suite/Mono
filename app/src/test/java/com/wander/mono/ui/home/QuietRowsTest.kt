@@ -14,7 +14,6 @@ class QuietRowsTest {
         HomeRow.App(phalanx, AppBadge.Count(3)),
         HomeRow.App(clock, AppBadge.Dot),
         HomeRow.ListenerPrompt,
-        CalendarRow(emptyList(), at = 0),
     )
 
     @Test

@@ -8,10 +8,11 @@ import com.wander.mono.core.notifications.PreviewExpansion
 import com.wander.mono.core.notifications.Redaction
 import com.wander.mono.ui.components.AppBadge
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-class NotificationRowTest {
+class AppPreviewTest {
     private val phalanx = app("org.phalanx.android", "Phalanx")
     private val clock = app("com.android.deskclock", "Clock")
     private val workPhalanx = app("org.phalanx.android", "Phalanx", serial = 10)
@@ -34,49 +35,36 @@ class NotificationRowTest {
 
     private fun owner(app: LaunchableApp) = PackageUser(app.key.packageName, app.key.userSerial)
 
-    private fun shape(rows: List<HomeRow>) = rows.map {
-        when (it) {
-            is HomeRow.App -> it.app.label + if (it.app.isMainProfile) "" else " (work)"
-            is NotificationRow -> "preview:" + it.preview.text
-            HomeRow.ListenerPrompt -> "prompt"
-            is CalendarRow -> "calendar"
-            is WidgetHomeRow -> "widget"
-            is HomeRow.Folder -> "folder"
-            is DigestRow -> "digest"
-        }
-    }
+    private fun words(rows: List<HomeRow>) = rows.map { (it as? HomeRow.App)?.preview?.text }
 
     @Test
-    fun `a preview sits right under its favourite, per profile`() {
+    fun `an app's messages are part of its own row, per profile`() {
         val rows = listOf(phalanx, clock, workPhalanx).map { HomeRow.App(it, AppBadge.None) }
         val previews = mapOf(owner(workPhalanx) to preview(owner(workPhalanx), "work"))
-        assertEquals(listOf("Phalanx", "Clock", "Phalanx (work)", "preview:work"), shape(withPreviews(rows, previews)))
-    }
-
-    @Test
-    fun `the preview sits under its favourite, before the access prompt`() {
-        val base = assembleHomeRows(
-            listOf(phalanx.key),
-            listOf(phalanx),
-            emptyMap(),
-            listenerMissing = true,
-            showCounts = true,
-        )
-        val rows = withPreviews(base, mapOf(owner(phalanx) to preview(owner(phalanx), "hi")))
-        assertEquals(listOf("Phalanx", "preview:hi", "prompt"), shape(rows))
+        assertEquals(listOf(null, null, "work"), words(withPreviews(rows, previews)))
     }
 
     @Test
     fun `previews of apps that are not favourites are not shown`() {
         val rows = listOf(HomeRow.App(clock, AppBadge.None))
         assertSame(rows, withPreviews(rows, emptyMap()))
-        assertEquals(listOf("Clock"), shape(withPreviews(rows, mapOf(owner(phalanx) to preview(owner(phalanx), "x")))))
+        assertEquals(rows, withPreviews(rows, mapOf(owner(phalanx) to preview(owner(phalanx), "x"))))
     }
 
     @Test
-    fun `the row is keyed by its app, so newer notifications update it in place`() {
-        val first = NotificationRow(phalanx, preview(owner(phalanx), "one"))
-        val second = NotificationRow(phalanx, preview(owner(phalanx), "two"))
+    fun `messages are keyed by their app, so newer ones update them in place`() {
+        val first = AppPreview(phalanx, preview(owner(phalanx), "one"))
+        val second = AppPreview(phalanx, preview(owner(phalanx), "two"))
         assertEquals(first.key, second.key)
+    }
+
+    @Test
+    fun `messages are found by their key, in a folder too, until they are gone`() {
+        val waiting = HomeRow.App(phalanx, AppBadge.Dot, preview(owner(phalanx), "hi"))
+        val folder = HomeRow.Folder("f", "Friends", listOf(waiting), AppBadge.Dot)
+        val key = waiting.messages?.key
+        assertEquals(waiting.messages, messagesFor(listOf(folder), key))
+        assertNull(messagesFor(listOf(HomeRow.App(phalanx, AppBadge.None)), key))
+        assertNull(messagesFor(listOf(folder), null))
     }
 }

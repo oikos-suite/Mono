@@ -31,7 +31,7 @@ import com.wander.mono.ui.drawer.ListOptions
 import com.wander.mono.ui.drawer.PrivateJump
 import com.wander.mono.ui.home.HomeRow
 import com.wander.mono.ui.home.NotificationPreviewViewModel
-import com.wander.mono.ui.home.replyingTo
+import com.wander.mono.ui.home.messagesFor
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.widgets.WidgetsViewModel
 
@@ -65,7 +65,7 @@ fun LauncherBarLayer(
     val music by bar.music.collectAsStateWithLifecycle()
     val app by button.app.collectAsStateWithLifecycle()
     val replying by previews.replying.collectAsStateWithLifecycle()
-    val reply = replyingTo(rows, replying).takeUnless { place.inDrawer || side == BarSide.Panel }
+    val reply = messagesFor(rows, replying).takeUnless { place.inDrawer || side == BarSide.Panel }
     val field = when {
         reply != null -> BarField.Reply(reply)
         editing && !place.inDrawer && side != BarSide.Panel -> BarField.Edit

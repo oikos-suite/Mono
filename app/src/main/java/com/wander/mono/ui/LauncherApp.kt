@@ -102,7 +102,6 @@ fun LauncherApp(
         edit,
         onEnter = { launcher.setEditing(true) },
         onHoldCancelled = sheet::dismiss,
-        onRename = rename::show,
     )
     val drawerMotion = rememberDrawerMotion(drawerOpen) { open ->
         if (open) launcher.openDrawer(focusSearch = swipeUp == SwipeUpAction.Search) else launcher.closeDrawer()
@@ -115,7 +114,7 @@ fun LauncherApp(
     // only when the swipe up is set to search.
     val panelPull = rememberPanelSearchPull { launcher.openDrawer(focusSearch = swipeUp == SwipeUpAction.Search) }
     val pullDown = gestures.pullDownFor(swipeDown) { launcher.openDrawer(focusSearch = true) }
-    val hero = rememberHeroPull(pullDownActive = pullDown != null)
+    val hero = rememberHeroPull(pullDownActive = pullDown != null, onDay = launcher::openDay)
     val homeGestures = rememberHeroConnection(
         rememberPullUpConnection(if (wide) panelPull else drawerMotion, onPullDown = pullDown),
         hero,

@@ -19,6 +19,8 @@ data class PreviewConversation(
     /** `StatusBarNotification.key` of its latest notification. */
     val key: String,
     val title: String?,
+    /** When its latest notification came in, epoch millis. */
+    val at: Long,
     /** Its last [MAX_MESSAGES] messages, oldest first. */
     val messages: List<PreviewMessage>,
     val redaction: Redaction,

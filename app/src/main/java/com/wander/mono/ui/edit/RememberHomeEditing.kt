@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wander.mono.core.apps.AppKey
 
 /**
  * Edit mode for home's [list]: on while [active], its edits going to [edit]. [onHoldCancelled]
@@ -18,7 +17,6 @@ fun rememberHomeEditing(
     edit: EditHomeViewModel,
     onEnter: () -> Unit,
     onHoldCancelled: () -> Unit,
-    onRename: (AppKey) -> Unit,
 ): HomeEditing {
     val toggles by edit.toggles.collectAsStateWithLifecycle()
     val reorder = remember(list) { ReorderState(list) }
@@ -31,7 +29,6 @@ fun rememberHomeEditing(
         onArrange = edit::arrange,
         onMove = edit::move,
         onRemove = edit::remove,
-        onRename = onRename,
         onSetLiveRow = edit::setLiveRow,
         onResizeWidget = edit::resizeWidget,
         onRemoveWidget = edit::removeWidget,

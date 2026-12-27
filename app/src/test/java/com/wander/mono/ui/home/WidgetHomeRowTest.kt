@@ -11,7 +11,6 @@ import org.junit.Test
 class WidgetHomeRowTest {
     private val wanda = app("com.wander.android")
     private val phalanx = app("org.phalanx.android")
-    private val calendar = CalendarRow(emptyList(), at = 0)
 
     private fun app(pkg: String) = HomeRow.App(LaunchableApp(AppKey(pkg, "$pkg.Main", 0), pkg, true), AppBadge.None)
 
@@ -22,15 +21,15 @@ class WidgetHomeRowTest {
 
     @Test
     fun noWidgetsLeavesRowsAlone() {
-        val rows = listOf(wanda, calendar, phalanx)
+        val rows = listOf(wanda, phalanx)
         assertEquals(rows, withWidgetRows(rows, emptyList()))
     }
 
     @Test
-    fun widgetGoesAfterItsFavouritesLiveRow() {
+    fun widgetGoesRightUnderItsFavourite() {
         val prompt = HomeRow.ListenerPrompt
-        val rows = withWidgetRows(listOf(wanda, calendar, phalanx, prompt), listOf(widget(1, wanda)))
-        assertEquals(keys(listOf(wanda, calendar)) + "widget:1" + keys(listOf(phalanx, prompt)), keys(rows))
+        val rows = withWidgetRows(listOf(wanda, phalanx, prompt), listOf(widget(1, wanda)))
+        assertEquals(keys(listOf(wanda)) + "widget:1" + keys(listOf(phalanx, prompt)), keys(rows))
     }
 
     @Test

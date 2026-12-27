@@ -1,6 +1,5 @@
 package com.wander.mono.ui.home
 
-import com.wander.mono.data.settings.GlanceLines
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,32 +32,16 @@ class HeroGrowTest {
     @Test
     fun `the clock never grows wider than its room`() {
         assertEquals(1.2f, heroScale(1f, room = 1.2f), 0.0001f)
-        assertEquals(1f, heroScale(1f, room = 0.8f), 0f)
+    }
+
+    @Test
+    fun `a clock too wide for its room is brought in to fit it, pulled or not`() {
+        assertEquals(0.8f, heroScale(0f, room = 0.8f), 0.0001f)
+        assertEquals(0.8f, heroScale(1f, room = 0.8f), 0.0001f)
     }
 
     @Test
     fun `a settling bounce dips just under the resting size`() {
         assertTrue(heroScale(-0.05f, room = 3f) < 1f)
-    }
-
-    @Test
-    fun `the simple preset keeps only the date line`() {
-        val all = GlanceLines()
-        assertEquals(
-            GlanceLines(date = true, alarm = false, event = false, battery = false),
-            shownLines(all, simple = true),
-        )
-        assertEquals(all, shownLines(all, simple = false))
-        assertEquals(
-            GlanceLines(date = false, alarm = false, event = false, battery = false),
-            shownLines(GlanceLines(date = false), simple = true),
-        )
-    }
-
-    @Test
-    fun `the summary brings in exactly what the header leaves out`() {
-        val shown = GlanceLines(date = true, alarm = false, event = true, battery = false)
-        assertEquals(GlanceLines(date = false, alarm = true, event = false, battery = true), summaryLines(shown))
-        assertEquals(GlanceLines(false, false, false, false), summaryLines(GlanceLines()))
     }
 }

@@ -16,7 +16,7 @@ class LiveRowTogglesTest {
 
     @Test
     fun `switches show available rows and rows switched off, nothing else`() {
-        val off = LiveRowRef(clock.key, LiveRowKind.Calendar)
+        val off = LiveRowRef(clock.key, LiveRowKind.Timer)
         val toggles = liveRowToggles(
             favorites = listOf(wanda, clock),
             available = mapOf(wanda.key to setOf(LiveRowKind.NotificationPreview)),

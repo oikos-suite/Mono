@@ -1,7 +1,6 @@
 package com.wander.mono.ui.home
 
 import com.wander.mono.core.apps.AppKey
-import com.wander.mono.core.calendar.CalendarAgenda
 import com.wander.mono.core.media.MediaState
 import com.wander.mono.core.notifications.LiveActivity
 import com.wander.mono.core.notifications.PackageUser
@@ -30,7 +29,3 @@ internal fun MediaState.unlessMuted(muted: Set<AppKey>): MediaState {
     if (this !is MediaState.Active) return this
     return if (muted.any { it.packageName == media.packageName }) MediaState.Idle else this
 }
-
-/** [this], or null when the calendar app is muted on home. */
-internal fun CalendarAgenda?.unlessMuted(muted: Set<AppKey>): CalendarAgenda? =
-    this?.takeUnless { agenda -> muted.any { it.packageName == agenda.appPackage } }
