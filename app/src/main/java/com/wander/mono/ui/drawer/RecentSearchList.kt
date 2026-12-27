@@ -20,13 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.mono.R
 import com.wander.mono.data.RecentSearch
-import com.wander.mono.ui.home.onWallpaper
 import com.wander.mono.ui.theme.schemeAnimateItem
 
 /**
@@ -40,21 +37,12 @@ internal fun RecentSearchList(recents: DrawerRecents, modifier: Modifier = Modif
         modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,
     ) {
-        item(key = "title") {
-            Text(
-                stringResource(R.string.search_recent),
-                style = MaterialTheme.typography.titleSmall.onWallpaper(),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = schemeAnimateItem()
-                    .padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
-                    .semantics { heading() },
-            )
-        }
+        item(key = "title") { GroupLabel(R.string.search_recent, schemeAnimateItem()) }
         items(recents.searches, key = { "${it.hitKey}\n${it.query}" }) { search ->
             RecentRow(search, recents.onUse, recents.onForget, schemeAnimateItem())
         }
         item(key = "forget") {
-            TextButton(recents.onForgetAll, schemeAnimateItem().padding(start = 20.dp, bottom = 8.dp)) {
+            TextButton(recents.onForgetAll, schemeAnimateItem().padding(start = ListMargin, bottom = 8.dp)) {
                 Text(stringResource(R.string.search_recent_forget_all))
             }
         }
@@ -71,22 +59,24 @@ private fun RecentRow(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = ListMargin)
             .clip(MaterialTheme.shapes.large)
             .clickable { onUse(search.query) }
             .heightIn(min = 52.dp)
-            .padding(start = 16.dp, end = 4.dp),
+            .padding(start = RowInset, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             painterResource(R.drawable.sym_history),
             contentDescription = null,
+            // Centred where the results' icons will be.
+            modifier = Modifier.padding(horizontal = (RowIcon - 24.dp) / 2),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             search.query,
-            style = MaterialTheme.typography.bodyLarge.onWallpaper(),
+            style = rowTitleStyle(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

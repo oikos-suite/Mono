@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.core.contacts.ContactReach
 import com.wander.mono.ui.bar.BarButtonViewModel
+import com.wander.mono.ui.drawer.DrawerSearch
 import com.wander.mono.ui.drawer.DrawerViewModel
 import com.wander.mono.ui.drawer.HitOutcome
 import com.wander.mono.ui.drawer.SearchHit
@@ -20,6 +21,7 @@ class DrawerOpener(
     private val drawer: DrawerViewModel,
     private val edit: EditHomeViewModel,
     private val button: BarButtonViewModel,
+    private val search: DrawerSearch,
 ) {
     private val picking: Boolean get() = launcher.picking.value != null
 
@@ -42,6 +44,14 @@ class DrawerOpener(
         launcher.closeDrawer()
     }
 
+    /** Straight to the private space's card, on the whole list whatever it showed. */
+    fun openPrivateSpace() {
+        search.end()
+        drawer.setQuery("")
+        drawer.clearListFilters()
+        launcher.openPrivateSpace()
+    }
+
     private fun pick(app: LaunchableApp) {
         when (launcher.picking.value) {
             PickTarget.HomeButton -> button.choose(app.key)
@@ -53,6 +63,7 @@ class DrawerOpener(
     private fun after(outcome: HitOutcome) {
         when (outcome) {
             HitOutcome.Opened -> launcher.closeDrawer()
+            HitOutcome.OpenPrivateSpace -> openPrivateSpace()
             HitOutcome.OpenMonoSettings -> launcher.openSettings()
             HitOutcome.Stayed -> Unit
         }
@@ -65,4 +76,7 @@ fun rememberDrawerOpener(
     drawer: DrawerViewModel,
     edit: EditHomeViewModel,
     button: BarButtonViewModel,
-): DrawerOpener = remember(launcher, drawer, edit, button) { DrawerOpener(launcher, drawer, edit, button) }
+    search: DrawerSearch,
+): DrawerOpener = remember(launcher, drawer, edit, button, search) {
+    DrawerOpener(launcher, drawer, edit, button, search)
+}

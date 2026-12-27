@@ -74,7 +74,7 @@ fun DrawerScreen(
     onReach: (SearchHit.Person, ContactReach) -> Unit,
     modifier: Modifier = Modifier,
     pick: DrawerPick? = null,
-    toPrivate: PrivateJump = remember { PrivateJump() },
+    toPrivate: PrivateJump = PrivateJump.None,
     landing: RailLanding? = null,
 ) {
     // With the keyboard: the bar rides up on it, and results rest on the bar.

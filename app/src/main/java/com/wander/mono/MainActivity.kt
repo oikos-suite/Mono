@@ -121,11 +121,8 @@ class MainActivity : ComponentActivity() {
         when (tileRequest ?: return) {
             TileRequest.Search -> launcher.openDrawer(focusSearch = true)
             TileRequest.LockPrivateSpace -> drawer.setPrivateLocked(true)
-            TileRequest.UnlockPrivateSpace -> {
-                // Into the drawer, where the private space's apps appear once it unlocks.
-                launcher.openDrawer()
-                drawer.setPrivateLocked(false)
-            }
+            // Into the drawer, at the private space's card, where its apps appear once it unlocks.
+            TileRequest.UnlockPrivateSpace -> launcher.openPrivateSpace()
         }
         tileRequest = null
     }

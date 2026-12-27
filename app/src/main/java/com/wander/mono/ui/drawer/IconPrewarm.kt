@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.wander.mono.data.settings.IconMode
 import com.wander.mono.ui.components.AppIcons
 
@@ -15,7 +14,7 @@ import com.wander.mono.ui.components.AppIcons
  * Bounded by the icon cache's own size; nothing in text-only mode.
  */
 @Composable
-internal fun PrewarmIcons(groups: List<AppGroup>, icons: AppIcons, size: Dp = ROW_ICON) {
+internal fun PrewarmIcons(groups: List<AppGroup>, icons: AppIcons, size: Dp = RowIcon) {
     val sizePx = with(LocalDensity.current) { size.roundToPx() }
     LaunchedEffect(groups, icons, sizePx) {
         if (icons.mode == IconMode.TextOnly) return@LaunchedEffect
@@ -26,6 +25,3 @@ internal fun PrewarmIcons(groups: List<AppGroup>, icons: AppIcons, size: Dp = RO
         }
     }
 }
-
-/** The icon size of a drawer row ([DrawerAppRow]'s default). */
-private val ROW_ICON = 40.dp

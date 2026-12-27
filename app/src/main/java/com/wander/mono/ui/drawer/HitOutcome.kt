@@ -8,6 +8,9 @@ enum class HitOutcome {
     /** Nothing left the drawer (a copied result, or a failure already reported): stay. */
     Stayed,
 
+    /** The private space was chosen: go to its card in the list and ask for its lock. */
+    OpenPrivateSpace,
+
     /** Mono's own settings page was chosen: open it over the drawer. */
     OpenMonoSettings,
 }

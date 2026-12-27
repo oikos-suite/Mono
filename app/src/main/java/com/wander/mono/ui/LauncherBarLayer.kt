@@ -28,12 +28,12 @@ import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.drawer.DrawerSearch
 import com.wander.mono.ui.drawer.DrawerViewModel
 import com.wander.mono.ui.drawer.ListOptions
-import com.wander.mono.ui.drawer.PrivateJump
 import com.wander.mono.ui.home.HomeRow
 import com.wander.mono.ui.home.NotificationPreviewViewModel
 import com.wander.mono.ui.home.messagesFor
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.widgets.WidgetsViewModel
+import kotlinx.coroutines.launch
 
 /**
  * The bar wired to the launcher: its search is the drawer's, a reply goes to the [rows]' notification
@@ -48,7 +48,6 @@ fun LauncherBarLayer(
     rows: List<HomeRow>?,
     editing: Boolean,
     search: DrawerSearch,
-    toPrivate: PrivateJump,
     icons: AppIcons,
     launcher: LauncherViewModel,
     drawer: DrawerViewModel,
@@ -119,7 +118,7 @@ fun LauncherBarLayer(
             onReply = previews::reply,
             onOptions = { page -> options(page, launcher, sheet) },
             music = music,
-            listOptions = { DrawerListOptions(launcher, drawer, toPrivate) },
+            listOptions = { DrawerListOptions(launcher, drawer, opener) },
         )
     }
 }
@@ -136,19 +135,15 @@ private fun options(page: BarPage, launcher: LauncherViewModel, sheet: AppSheetV
 
 /** The drawer's list options on the bar; picking an app for home leaves the private space out. */
 @Composable
-private fun DrawerListOptions(launcher: LauncherViewModel, drawer: DrawerViewModel, toPrivate: PrivateJump) {
+private fun DrawerListOptions(launcher: LauncherViewModel, drawer: DrawerViewModel, opener: DrawerOpener) {
     val state by drawer.state.collectAsStateWithLifecycle()
     val picking by launcher.picking.collectAsStateWithLifecycle()
     val space = (state.privateSpace as? PrivateSpaceState.Present)?.takeIf { picking == null }
     ListOptions(
         controls = state.controls,
         actions = drawer.listActions,
-        onPrivate = space?.let {
-            {
-                if (it.locked) drawer.setPrivateLocked(false)
-                toPrivate.go()
-            }
-        },
+        privateLocked = space?.locked,
+        onPrivate = opener::openPrivateSpace,
         onSettings = launcher::openSettings,
     )
 }

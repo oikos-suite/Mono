@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -94,7 +95,7 @@ class DrawerViewModel @Inject constructor(
     }
 
     /** What search looks in besides the apps themselves. */
-    private val searchable = searchableFor(sources, memory, query)
+    private val searchable = searchableFor(sources, memory, privateSpace, query)
 
     private val hidden = combine(prefs.hidden, hiddenLock.revealed, ::HiddenApps)
 
@@ -129,6 +130,7 @@ class DrawerViewModel @Inject constructor(
                 handOffs = sources.handOffs(q, extra.more.quickAnswers),
                 notices = extra.more.notices,
                 preferred = RecentSearches.preferredFor(extra.more.recent, q),
+                privateSpace = privateSpaceHit(q, privateSpace.name, extra.more.privateSpace),
                 webTarget = sources::webTarget,
             ),
             resultsQuery = builtFor(q, extra.contacts, extra.tracks),

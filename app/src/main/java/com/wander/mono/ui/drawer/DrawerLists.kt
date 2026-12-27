@@ -48,4 +48,4 @@ internal fun searchableShortcuts(shortcuts: List<AppShortcut>, work: List<WorkPr
 
 /** While picking an app for home, private ones are not offered: they never go on home. */
 internal fun pickable(results: List<SearchHit>): List<SearchHit> =
-    results.filterNot { it is SearchHit.App && it.entry.app.isPrivate }
+    results.filterNot { it is SearchHit.PrivateSpace || it is SearchHit.App && it.entry.app.isPrivate }

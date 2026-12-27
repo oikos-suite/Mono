@@ -25,6 +25,9 @@ class LauncherViewModel @Inject constructor(
 
     /** The drawer was opened from home's search button, so its search field takes focus and the keyboard. */
     val focusSearch: StateFlow<Boolean> = savedState.getStateFlow(FOCUS_SEARCH, false)
+
+    /** The drawer is on its way to the private space's card, until it gets there. */
+    val goingPrivate: StateFlow<Boolean> = savedState.getStateFlow(GOING_PRIVATE, false)
     val settingsOpen: StateFlow<Boolean> = savedState.getStateFlow(SETTINGS_OPEN, false)
     val homeOptionsOpen: StateFlow<Boolean> = savedState.getStateFlow(HOME_OPTIONS_OPEN, false)
 
@@ -58,6 +61,16 @@ class LauncherViewModel @Inject constructor(
         setAnimated(DRAWER_OPEN, true)
     }
 
+    /** Opens the drawer, or whatever of it is up, at the private space, which then asks for its lock. */
+    fun openPrivateSpace() {
+        savedState[GOING_PRIVATE] = true
+        openDrawer()
+    }
+
+    fun reachedPrivateSpace() {
+        savedState[GOING_PRIVATE] = false
+    }
+
     /** Closes the drawer; what it was opened for stays until [drawerClosed], so it fades out unchanged. */
     fun closeDrawer() = setAnimated(DRAWER_OPEN, false)
 
@@ -65,6 +78,7 @@ class LauncherViewModel @Inject constructor(
     fun drawerClosed() {
         savedState[PICK_TARGET] = null
         savedState[FOCUS_SEARCH] = false
+        savedState[GOING_PRIVATE] = false
     }
 
     fun setEditing(editing: Boolean) {
@@ -113,6 +127,7 @@ class LauncherViewModel @Inject constructor(
         mutableOverlaysAnimate.value = false
         savedState[DRAWER_OPEN] = false
         savedState[FOCUS_SEARCH] = false
+        savedState[GOING_PRIVATE] = false
         savedState[SETTINGS_OPEN] = false
         savedState[PICK_TARGET] = null
         savedState[EDITING] = false
@@ -143,6 +158,7 @@ class LauncherViewModel @Inject constructor(
     private companion object {
         const val DRAWER_OPEN = "drawer_open"
         const val FOCUS_SEARCH = "focus_search"
+        const val GOING_PRIVATE = "going_private"
         const val SETTINGS_OPEN = "settings_open"
         const val HOME_OPTIONS_OPEN = "home_options_open"
         const val DAY_OPEN = "day_open"

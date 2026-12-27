@@ -11,7 +11,7 @@ import com.wander.mono.ui.components.AppBadge
 import java.util.Locale
 
 /**
- * One search result: an app (hidden ones included), a shortcut, a sum or conversion, a timer or
+ * One search result: an app (hidden ones included), a shortcut, the private space, a sum or conversion, a timer or
  * alarm, a note or a call, a link or text to hand off, a contact, a notification, a song, a settings
  * page or the web.
  */
@@ -42,6 +42,19 @@ sealed interface SearchHit {
     ) : SearchHit {
         override val key: String get() = "shortcut:${shortcut.userSerial}/${shortcut.packageName}/${shortcut.id}"
         override val label: String get() = shortcut.label
+    }
+
+    /**
+     * The private space, found by its name; tapping goes to its card and asks for its lock. [hidden]: it
+     * has no card to go to while locked, because the user asked for no trace of it then.
+     */
+    data class PrivateSpace(
+        override val label: String,
+        val locked: Boolean,
+        val hidden: Boolean,
+        override val matched: List<IntRange> = emptyList(),
+    ) : SearchHit {
+        override val key: String get() = "private_space"
     }
 
     /** The query read as arithmetic or a unit conversion ("3.10686 mi"); tapping copies [result]. */

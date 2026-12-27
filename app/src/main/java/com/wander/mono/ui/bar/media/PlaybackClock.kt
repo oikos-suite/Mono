@@ -36,9 +36,3 @@ internal fun rememberPlaybackPosition(progress: PlaybackProgress): () -> Long {
     }
     return remember(progress) { { progress.positionAt(now) } }
 }
-
-/** The position at [nowMs] on the elapsed-realtime clock, clamped to the track. */
-private fun PlaybackProgress.positionAt(nowMs: Long): Long {
-    val elapsed = if (isAdvancing) ((nowMs - updatedAtMs).coerceAtLeast(0L) * speed).toLong() else 0L
-    return (positionMs + elapsed).coerceIn(0L, durationMs)
-}

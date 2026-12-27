@@ -14,10 +14,10 @@ data class PlaybackProgress(
     val updatedAtMs: Long,
     val isAdvancing: Boolean,
 ) {
-    /** The played fraction at [nowMs], clamped to 0..1. */
-    fun fractionAt(nowMs: Long): Float {
+    /** Where playback stands at [nowMs], within the track. */
+    fun positionAt(nowMs: Long): Long {
         val elapsed = if (isAdvancing) ((nowMs - updatedAtMs).coerceAtLeast(0L) * speed).toLong() else 0L
-        return ((positionMs + elapsed).toFloat() / durationMs).coerceIn(0f, 1f)
+        return (positionMs + elapsed).coerceIn(0L, durationMs)
     }
 
     /**

@@ -99,10 +99,10 @@
     <string name="home_sheet_quiet_off">Turn off quiet mode</string>
     <string name="quiet_tile_label">Quiet mode</string>
     <string name="quiet_zen_rule_name">Mono quiet mode</string>
-    <string name="quiet_gate_title">Quiet mode is on</string>
-    <string name="quiet_gate_body">Your quiet apps are on home. Everything else can wait.</string>
-    <string name="quiet_gate_show_all">Show all apps</string>
-    <string name="quiet_gate_back">Back to home</string>
+    <string name="quiet_gate_title">The rest can wait</string>
+    <string name="quiet_gate_body">Quiet mode is on. Your essential apps are on home.</string>
+    <string name="quiet_gate_show_all">Show all</string>
+    <string name="quiet_gate_back">Back to calm</string>
     <string name="settings_quiet">Quiet mode</string>
     <string name="settings_quiet_mode">Use quiet mode</string>
     <string name="settings_quiet_apps">Quiet apps</string>
@@ -112,7 +112,7 @@
 
     <!-- Hidden apps -->
     <string name="drawer_unlock_hidden">Search hidden apps too</string>
-    <string name="drawer_private">Private</string>
+    <string name="drawer_private">Private space</string>
     <string name="drawer_private_unlock">Unlock private space</string>
     <string name="drawer_private_lock">Lock private space</string>
     <string name="drawer_private_settings">Private space settings</string>

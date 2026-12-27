@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,10 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.mono.R
@@ -29,6 +30,22 @@ import com.wander.mono.core.apps.AppKey
 import com.wander.mono.data.settings.IconMode
 import com.wander.mono.ui.components.AppIcon
 import com.wander.mono.ui.components.AppIcons
+import com.wander.mono.ui.home.onWallpaper
+
+/** The private space, found by its name: tapping goes to its card and asks for its lock. */
+@Composable
+fun PrivateSpaceRow(hit: SearchHit.PrivateSpace, icons: AppIcons, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    SymbolRow(
+        symbol = if (hit.locked) R.drawable.sym_lock else R.drawable.sym_lock_open,
+        title = hit.label,
+        subtitle = stringResource(if (hit.locked) R.string.search_private_locked else R.string.search_private_open),
+        clickLabel = R.string.action_open,
+        icons = icons,
+        onClick = onOpen,
+        modifier = modifier,
+        matched = hit.matched,
+    )
+}
 
 /** The calculator's answer, large; tapping copies it. */
 @Composable
@@ -41,7 +58,7 @@ fun CalculationRow(hit: SearchHit.Calculation, icons: AppIcons, onCopy: () -> Un
         icons = icons,
         onClick = onCopy,
         modifier = modifier,
-        titleStyle = MaterialTheme.typography.headlineSmall,
+        titleStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Medium).onWallpaper(),
     )
 }
 
@@ -123,7 +140,8 @@ fun ShareRow(hit: SearchHit.ShareText, icons: AppIcons, onShare: () -> Unit, mod
 /**
  * A result that is not an app: a symbol where app rows have their icon, or the icon of the [app] it
  * comes from (none in text-only mode, like apps), a title with what the query [matched] highlighted,
- * and what kind of result it is underneath, when there is something to say.
+ * and what kind of result it is underneath, when there is something to say. It ends in what else can be
+ * done with it ([trailing]).
  */
 @Composable
 internal fun SymbolRow(
@@ -134,49 +152,53 @@ internal fun SymbolRow(
     icons: AppIcons,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    titleStyle: TextStyle = rowTitleStyle(),
     matched: List<IntRange> = emptyList(),
     app: AppKey? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = MIN_ROW_HEIGHT)
             .rowPress(onClickLabel = stringResource(clickLabel), onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = RowInset, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (app != null) {
-            AppIcon(app, icons)
+            AppIcon(app, icons, size = RowIcon)
         } else if (icons.mode != IconMode.TextOnly) {
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(symbol),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            SymbolDisc(symbol)
         }
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(
                 rememberHighlighted(title, matched),
                 style = titleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            subtitle?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            subtitle?.let { RowDetail(it) }
         }
+        trailing()
+    }
+}
+
+/** A symbol on a disc the size of an app's icon, on the accent for the top result. */
+@Composable
+private fun SymbolDisc(@DrawableRes symbol: Int) {
+    val scheme = MaterialTheme.colorScheme
+    val top = LocalTopHit.current
+    Box(
+        Modifier
+            .size(RowIcon)
+            .background(if (top) scheme.primary else scheme.surfaceContainerHighest, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(symbol),
+            contentDescription = null,
+            tint = if (top) scheme.onPrimary else scheme.onSurfaceVariant,
+        )
     }
 }

@@ -30,7 +30,6 @@ import com.wander.mono.ui.components.outOfFocus
 import com.wander.mono.ui.components.rememberCredentialPrompt
 import com.wander.mono.ui.components.rememberPullUpConnection
 import com.wander.mono.ui.drawer.DrawerViewModel
-import com.wander.mono.ui.drawer.PrivateJump
 import com.wander.mono.ui.drawer.RailLanding
 import com.wander.mono.ui.drawer.rememberDrawerSearch
 import com.wander.mono.ui.edit.EditEffects
@@ -51,6 +50,7 @@ import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.sheet.RenameViewModel
 import com.wander.mono.ui.theme.LocalReducedMotion
 import com.wander.mono.ui.widgets.WidgetsViewModel
+import kotlinx.coroutines.launch
 
 /**
  * Home, with the drawer and settings sliding over it, the bar under the thumb over home and the drawer
@@ -139,17 +139,16 @@ fun LauncherApp(
     EditEffects(editing, rows, homeList)
     val bar = rememberBarState()
     val search = rememberDrawerSearch(drawerOpen, focusSearch)
-    val opener = rememberDrawerOpener(launcher, drawer, edit, button)
-    val toPrivate = remember { PrivateJump() }
+    val opener = rememberDrawerOpener(launcher, drawer, edit, button, search)
     LauncherBack(launcher, drawer, query, search, focusSearch, drawerOpen, editingOn, wide)
     val barLayer = @Composable { side: BarSide, place: BarPlace, modifier: Modifier ->
         LauncherBarLayer(
-            side, bar, place, rows, editingOn, search, toPrivate, homeIcons, launcher, drawer, opener, sheet, modifier,
+            side, bar, place, rows, editingOn, search, homeIcons, launcher, drawer, opener, sheet, modifier,
         )
     }
     val drawerContent = @Composable { revealed: () -> Float, landing: RailLanding? ->
         LauncherDrawer(
-            revealed, quietOn, search, toPrivate, homeIcons, launcher, drawer, opener, sheet, unlockHidden,
+            revealed, quietOn, search, homeIcons, launcher, drawer, opener, sheet, unlockHidden,
             landing = landing,
         )
     }
@@ -205,6 +204,7 @@ fun LauncherApp(
                         enabled = !drawerOpen && !editingOn && !quietOn && railOnList,
                         drawerMotion = drawerMotion,
                         onOpenDrawer = { launcher.openDrawer() },
+                        onOpenPrivate = opener::openPrivateSpace,
                         onLaunchApp = { drawer.launch(it) },
                         onLongPress = { sheet.show(it.key) },
                     )

@@ -9,14 +9,14 @@ import com.wander.mono.core.system.SettingsPage
 import com.wander.mono.core.system.WebSearchTarget
 
 /**
- * Everything search shows for a query, in this order: its [actions] (a sum, a conversion, a timer
- * or an alarm, from [SearchActions]), a typed command ([CommandQuery]: a note, or a call to the best
- * contact with a number; a typed number is one of the [actions]), apps (the best one first; before the command when
- * an app's name starts with the query, so "note pad" still finds Note Pad), shortcuts, the query as a link to
- * open, contacts, notifications, songs in Wanda, settings pages, and only when nothing else matched,
- * a web search handed to the browser; then, last, sharing the query when it was pasted text. A
- * result the user opened for this very query before ([SearchHistory][com.wander.mono.data.SearchHistory])
- * comes first.
+ * Everything search shows for a query, in this order: the private space when it is asked for by name, its
+ * [actions] (a sum, a conversion, a timer or an alarm, from [SearchActions]), a typed command
+ * ([CommandQuery]: a note, or a call to the best contact with a number; a typed number is one of the
+ * [actions]), apps (the best one first; before the command when an app's name starts with the query, so
+ * "note pad" still finds Note Pad), shortcuts, the query as a link to open, contacts, notifications, songs
+ * in Wanda, settings pages, and only when nothing else matched, a web search handed to the browser; then,
+ * last, sharing the query when it was pasted text. A result the user opened for this very query before
+ * ([SearchHistory][com.wander.mono.data.SearchHistory]) comes first.
  */
 internal object SearchResults {
     const val MAX_CONTACTS = 5
@@ -38,6 +38,7 @@ internal object SearchResults {
         handOffs: List<SearchHit> = emptyList(),
         notices: List<NotificationPreview> = emptyList(),
         preferred: String? = null,
+        privateSpace: SearchHit.PrivateSpace? = null,
         webTarget: () -> WebSearchTarget?,
     ): List<SearchHit> {
         if (query.isBlank()) return emptyList()
@@ -46,6 +47,7 @@ internal object SearchResults {
         val dial = callee?.takeIf { CommandQuery.number(it) == null }?.let { dialFor(it, contacts) }
         val (commands, answers) = (actions + listOfNotNull(dial)).partition(::isCommand)
         val hits = buildList {
+            addAll(listOfNotNull(privateSpace))
             addAll(answers)
             val apps = AppSearch.search(query, entries, shortcuts)
             if (namedBy(query, apps)) addAll(apps + commands) else addAll(commands + apps)

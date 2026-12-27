@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,21 +14,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.wander.mono.ui.theme.capFontScale
 import kotlin.math.roundToInt
 
 /**
- * The letter being scrubbed, shown beside the finger, just clear of the bowed letters: a plain
- * circle in the inverse surface, light on a dark wallpaper, that pops in as the scrub starts,
- * stays right by the finger and shrinks back and fades on release; the letter in it simply changes
- * as the finger moves on. It stays on the rail, [railHeight] tall, at either end, and on the list's side of it: left of
- * a rail on the right ([mirror] 1f), right of one on the left (-1f), in screen terms whatever the
- * layout direction. [modifier] places it at the rail's top corner on that side. With a [symbol]
+ * The letter being scrubbed, shown beside the finger, just clear of the bowed letters: a drop on the
+ * accent, its tip to the rail, that pops in as the scrub starts, stays right by the finger and shrinks
+ * back and fades on release; the letter in it simply changes as the finger moves on. It stays on the
+ * rail, [railHeight] tall, at either end, and on the list's side of it: left of a rail on the right
+ * ([mirror] 1f), right of one on the left (-1f), in screen terms whatever the layout direction. [modifier] places it at the rail's top corner on that side. With a [symbol]
  * (the private space's lock) it shows that instead.
  */
 @Composable
@@ -62,35 +61,46 @@ internal fun RailBubble(
                 val scale = SMALLEST + (1f - SMALLEST) * grow
                 scaleX = scale
                 scaleY = scale
+                // The drop's tight corner, turned to face the rail.
+                rotationZ = -TIP_TURN * mirror
             }
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.inverseSurface),
+            .background(MaterialTheme.colorScheme.primary, if (mirror > 0f) DropToRight else DropToLeft),
         contentAlignment = Alignment.Center,
     ) {
+        val upright = Modifier.graphicsLayer { rotationZ = TIP_TURN * mirror }
         if (symbol != null) {
             Icon(
                 painterResource(symbol),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.inverseOnSurface,
-                modifier = Modifier.size(SYMBOL_SIZE),
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = upright.size(SYMBOL_SIZE),
             )
         } else {
             // Swapped at once, never rolled: mid-roll, a fast scrub shows two letters at a time.
             Text(
                 letter,
                 // Capped, so the letter stays inside the circle at the largest font sizes.
-                style = MaterialTheme.typography.headlineSmall.capFontScale(GLYPH_MAX_FONT_SCALE),
-                color = MaterialTheme.colorScheme.inverseOnSurface,
+                style = MaterialTheme.typography.headlineLarge.capFontScale(GLYPH_MAX_FONT_SCALE),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = upright,
             )
         }
     }
 }
 
-private val BUBBLE_SIZE = 56.dp
+private val BUBBLE_SIZE = 72.dp
 
-private val SYMBOL_SIZE = 28.dp
+/** Round but for one corner, which [TIP_TURN] points at the rail. */
+private val DropToRight = AbsoluteRoundedCornerShape(50, 50, TIP_CORNER, 50)
+private val DropToLeft = AbsoluteRoundedCornerShape(50, 50, 50, TIP_CORNER)
 
-/** headlineSmall grows with the font scale up to this inside the bubble: still clear of its edges. */
+private const val TIP_CORNER = 11
+private const val TIP_TURN = 45f
+
+private val SYMBOL_SIZE = 32.dp
+
+/** headlineLarge grows with the font scale up to this inside the bubble: still clear of its edges. */
 private const val GLYPH_MAX_FONT_SCALE = 1.3f
 
 /** Space between the bubble and the bowed letter under the finger. */

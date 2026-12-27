@@ -13,6 +13,8 @@
     <string name="drawer_work_resume_full">Resume work apps</string>
 
     <!-- Search result groups -->
+    <string name="search_private_locked">Locked, tap to open it</string>
+    <string name="search_private_open">Open, at the foot of the drawer</string>
     <string name="search_section_apps">Apps</string>
     <string name="search_section_shortcuts">Shortcuts</string>
     <string name="search_section_contacts">Contacts</string>

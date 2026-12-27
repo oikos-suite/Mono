@@ -30,9 +30,12 @@ internal class RailHold {
     }
 }
 
-/** Fades what does not belong to the held letter out, and back in on release. */
+/** Sets what does not belong to the held letter back, and brings it forward again on release. */
 @Composable
 internal fun Modifier.heldFade(shown: Boolean): Modifier {
-    val alpha by animateFloatAsState(if (shown) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val alpha by animateFloatAsState(if (shown) 1f else HELD_BACK_ALPHA, MaterialTheme.motionScheme.fastEffectsSpec())
     return graphicsLayer { this.alpha = alpha }
 }
+
+/** What steps back stays in sight, faint: the letter is a place in the list, not a page of its own. */
+private const val HELD_BACK_ALPHA = 0.14f

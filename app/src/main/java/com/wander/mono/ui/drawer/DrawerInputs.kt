@@ -1,6 +1,8 @@
 package com.wander.mono.ui.drawer
 
 import com.wander.mono.core.apps.AppShortcut
+import com.wander.mono.core.apps.PrivateSpace
+import com.wander.mono.core.apps.PrivateSpaceState
 import com.wander.mono.core.apps.WorkProfile
 import com.wander.mono.core.contacts.Contact
 import com.wander.mono.core.notifications.ConversationKey
@@ -21,13 +23,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 /** What search looks in besides the apps themselves, for [query]; sources switched off come in empty. */
-internal fun searchableFor(sources: SearchSources, memory: SearchMemory, query: Flow<String>): Flow<Searchable> =
+internal fun searchableFor(
+    sources: SearchSources,
+    memory: SearchMemory,
+    privateSpace: PrivateSpace,
+    query: Flow<String>,
+): Flow<Searchable> =
     combine(
         sources.shortcuts(),
         sources.contacts(query),
         sources.tracks(query),
         sources.pages(),
-        combine(sources.quickAnswers(), sources.notices(), memory.recent, ::SearchExtras),
+        combine(sources.quickAnswers(), sources.notices(), memory.recent, privateSpace.state, ::SearchExtras),
         ::Searchable,
     )
 
@@ -60,11 +67,15 @@ internal data class Searchable(
     val more: SearchExtras,
 )
 
-/** Whether quick answers (and hand-offs) are on, the notifications to look in, the remembered searches. */
+/**
+ * Whether quick answers (and hand-offs) are on, the notifications to look in, the remembered searches, and
+ * the private space, which its name finds.
+ */
 internal data class SearchExtras(
     val quickAnswers: Boolean,
     val notices: List<NotificationPreview>,
     val recent: List<RecentSearch>,
+    val privateSpace: PrivateSpaceState,
 )
 
 /** Every app, and the work profiles to list theirs apart. */

@@ -1,10 +1,6 @@
 package com.wander.mono.ui.drawer
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -27,7 +23,7 @@ import com.wander.mono.ui.components.AppIcons
 
 /**
  * The private space at the very bottom of the drawer: its state, a button to lock or unlock it and,
- * on Android 16, its settings; its apps under that while it is unlocked.
+ * on Android 16, its settings; its apps under that while it is unlocked. [lit] as the list is sent to it.
  */
 @Composable
 internal fun PrivateSection(
@@ -35,20 +31,25 @@ internal fun PrivateSection(
     apps: List<DrawerEntry>,
     icons: AppIcons,
     actions: PrivateSpaceActions,
+    lit: Boolean,
     onLaunchApp: (LaunchableApp) -> Unit,
     onLongPress: (LaunchableApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ProfileCard(
-        title = R.string.drawer_private,
-        symbol = if (space.locked) R.drawable.sym_lock else R.drawable.sym_lock_open,
-        status = if (space.locked) R.string.drawer_private_locked else R.string.drawer_private_open,
+        head = ProfileHead(
+            title = R.string.drawer_private,
+            status = if (space.locked) R.string.drawer_private_locked else R.string.drawer_private_open,
+            symbol = R.drawable.sym_lock,
+            openSymbol = R.drawable.sym_lock_open,
+        ),
         open = !space.locked,
         apps = apps,
         icons = icons,
         onLaunchApp = onLaunchApp,
         onLongPress = onLongPress,
         modifier = modifier,
+        lit = lit,
     ) {
         if (space.canOpenSettings) {
             IconButton(onClick = actions.onOpenSettings) {
@@ -57,7 +58,6 @@ internal fun PrivateSection(
         }
         // An action, not a toggle: TalkBack reads what tapping does ("Unlock private space").
         ProfileButton(
-            symbol = if (space.locked) R.drawable.sym_lock_open else R.drawable.sym_lock,
             label = if (space.locked) R.string.drawer_unlock else R.string.drawer_lock,
             description = if (space.locked) R.string.drawer_private_unlock else R.string.drawer_private_lock,
             onPress = { actions.onSetLocked(!space.locked) },
@@ -77,9 +77,11 @@ internal fun WorkSectionCard(
 ) {
     val profile = section.profile
     ProfileCard(
-        title = R.string.drawer_work,
-        symbol = R.drawable.sym_work,
-        status = if (profile.paused) R.string.drawer_work_paused else R.string.drawer_work_on,
+        head = ProfileHead(
+            title = R.string.drawer_work,
+            status = if (profile.paused) R.string.drawer_work_paused else R.string.drawer_work_on,
+            symbol = R.drawable.sym_work,
+        ),
         open = !profile.paused,
         apps = section.apps,
         icons = icons,
@@ -89,7 +91,6 @@ internal fun WorkSectionCard(
     ) {
         if (profile.canToggle) {
             ProfileButton(
-                symbol = if (profile.paused) R.drawable.sym_play_arrow_filled else R.drawable.sym_pause_filled,
                 label = if (profile.paused) R.string.drawer_work_resume else R.string.drawer_work_pause,
                 description = if (profile.paused) R.string.drawer_work_resume_full else R.string.drawer_work_pause_full,
                 onPress = { onSetPaused(profile, !profile.paused) },
@@ -101,7 +102,6 @@ internal fun WorkSectionCard(
 /** A short tonal button ("Unlock"); [description] says in full what it does, for TalkBack. */
 @Composable
 private fun ProfileButton(
-    @DrawableRes symbol: Int,
     @StringRes label: Int,
     @StringRes description: Int,
     onPress: () -> Unit,
@@ -110,7 +110,6 @@ private fun ProfileButton(
     FilledTonalButton(
         onClick = onPress,
         shapes = ButtonDefaults.shapes(),
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         modifier = Modifier.clearAndSetSemantics {
             contentDescription = spoken
             role = Role.Button
@@ -120,8 +119,6 @@ private fun ProfileButton(
             }
         },
     ) {
-        Icon(painterResource(symbol), null, Modifier.size(ButtonDefaults.IconSize))
-        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(stringResource(label))
     }
 }

@@ -45,10 +45,9 @@ import kotlinx.coroutines.launch
  * [listState] is the caller's, so the list keeps its place while search results show instead.
  * TalkBack gets a "Jump to" action per letter on the list itself. Rows rise in as the list first
  * shows, and its ends fade out while there is more to scroll to. While a finger holds a letter on the
- * rail, only that letter's apps stay; the rest fade out. Opened from a scrub on home that [landed] on a
+ * rail, only that letter's apps stay; the rest step back. Opened from a scrub on home that [landed] on a
  * letter, the list starts there as if that letter were still held, and the rest fade in around it once
- * the drawer is [revealed];
- * [onLanded] hears that it has, so the list shown again after a search starts as usual.
+ * the drawer is [revealed]; [onLanded] hears that it has, so the list shown again after a search starts as usual.
  */
 @Composable
 internal fun DrawerAppList(
@@ -94,12 +93,14 @@ internal fun DrawerAppList(
             onLanded()
         }
     }
-    FollowPrivateJump(toPrivate, listState, state.groups.size + state.work.size)
+    val privateLit = followPrivateJump(toPrivate, listState, state.groups.size + state.work.size, space) {
+        privateActions?.onSetLocked?.invoke(false)
+    }
     val letters = state.sections.size
     val bounce = rememberBounceOverscroll()
     val atStart = state.railAtStart
-    val sideStart = if (atStart && showRail) RAIL_WIDTH else 16.dp
-    val sideEnd = if (!atStart && showRail) RAIL_WIDTH else 16.dp
+    val sideStart = if (atStart && showRail) RAIL_WIDTH else ListMargin
+    val sideEnd = if (!atStart && showRail) RAIL_WIDTH else ListMargin
     // Not the keyboard: the list and rail would re-measure, and the letters reflow, every frame it slides.
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val clear = navigationBottom + BarRoom
@@ -114,7 +115,7 @@ internal fun DrawerAppList(
                 // Inside the fading edges, which stay at the screen's edges while the rows bounce.
                 .graphicsLayer { translationY = bounce.offset }
                 .semantics { customActions = jumpActions },
-            contentPadding = PaddingValues(start = sideStart, end = sideEnd, bottom = clear + chips + 8.dp),
+            contentPadding = PaddingValues(sideStart, 12.dp, sideEnd, clear + chips + 8.dp),
             overscrollEffect = bounce,
         ) {
             appGroupItems(state.groups, icons, listState, entrance, onLaunchApp, onLongPress) { index ->
@@ -139,6 +140,7 @@ internal fun DrawerAppList(
                         state.privateApps,
                         icons,
                         privateActions,
+                        privateLit,
                         onLaunchApp,
                         onLongPress,
                         schemeAnimateItem().heldFade(hold.heldGroup(lead, letters) < 0),

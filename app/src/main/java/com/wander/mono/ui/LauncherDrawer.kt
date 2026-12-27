@@ -19,6 +19,7 @@ import com.wander.mono.ui.drawer.PrivateSpaceActions
 import com.wander.mono.ui.drawer.RailLanding
 import com.wander.mono.ui.quiet.QuietDrawerGate
 import com.wander.mono.ui.sheet.AppSheetViewModel
+import kotlinx.coroutines.launch
 
 /**
  * The drawer's content wired to the launcher, the same whether it rises over home or stands beside
@@ -32,7 +33,6 @@ fun LauncherDrawer(
     revealed: () -> Float,
     quiet: Boolean,
     search: DrawerSearch,
-    toPrivate: PrivateJump,
     icons: AppIcons,
     launcher: LauncherViewModel,
     drawer: DrawerViewModel,
@@ -47,6 +47,7 @@ fun LauncherDrawer(
     val state by drawer.state.collectAsStateWithLifecycle()
     val recent by drawer.recentSearches.collectAsStateWithLifecycle()
     val picking by launcher.picking.collectAsStateWithLifecycle()
+    val goingPrivate by launcher.goingPrivate.collectAsStateWithLifecycle()
     val buttonChosen by button.chosen.collectAsStateWithLifecycle()
     val privateActions = remember(drawer) { PrivateSpaceActions(drawer::setPrivateLocked, drawer::openPrivateSettings) }
     // Looking for something by name is no idle scroll through every app: quiet mode lets it through.
@@ -77,7 +78,7 @@ fun LauncherDrawer(
                         DrawerPick(R.string.edit_pick_button_hint, (opener::useSearch).takeIf { buttonChosen })
                 }
             },
-            toPrivate = toPrivate,
+            toPrivate = remember(goingPrivate) { PrivateJump(goingPrivate, launcher::reachedPrivateSpace) },
             landing = landing,
         )
     }
