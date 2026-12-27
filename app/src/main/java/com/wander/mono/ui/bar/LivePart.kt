@@ -30,15 +30,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.wander.mono.ui.components.FollowDrag
 import kotlin.math.roundToInt
-
-/** What the live part's touches do: [pull] is what a vertical drag moves while the part does not open. */
-internal class LiveTouches(
-    val pull: FollowDrag,
-    val onOptions: (BarPage) -> Unit,
-    val swipeToSkip: Boolean,
-)
 
 /**
  * What is going on, beside the field: a round picture, two lines and a button at rest, and pulled up,

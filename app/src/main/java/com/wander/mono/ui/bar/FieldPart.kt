@@ -20,18 +20,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.wander.mono.ui.components.FollowDrag
 import com.wander.mono.ui.home.NotificationRow
 
-/** What the bar's field is for right now. Anything but [Search] takes the whole bar. */
-sealed interface BarField {
-    /** Finds anything, or opens the app chosen for the button. */
-    data object Search : BarField
-
-    /** Answers [row]'s notification without leaving home. */
-    data class Reply(val row: NotificationRow) : BarField
-
-    /** Edit mode's tools. */
-    data object Edit : BarField
-}
-
 /**
  * The bar's other part, at its end, the thumb's side: a round button at rest, a search field over the
  * drawer or with nothing live, and the whole bar while replying or editing. It changes what it holds

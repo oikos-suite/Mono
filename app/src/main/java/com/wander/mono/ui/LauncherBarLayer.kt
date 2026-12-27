@@ -35,17 +35,6 @@ import com.wander.mono.ui.home.replyingTo
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.widgets.WidgetsViewModel
 
-/** Which bar this is: the only one, over home and the drawer alike, or one of the wide layout's two. */
-enum class BarSide {
-    Whole,
-
-    /** Under home's pane: what is going on, a reply, edit mode's tools. The search is the panel's. */
-    Home,
-
-    /** Under the drawer's pane: the search field. */
-    Panel,
-}
-
 /**
  * The bar wired to the launcher: its search is the drawer's, a reply goes to the [rows]' notification
  * being answered, edit mode ([editing]) brings its tools. [place] is where it stands; [side] what of

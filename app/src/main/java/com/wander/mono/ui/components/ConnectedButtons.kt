@@ -1,6 +1,5 @@
 package com.wander.mono.ui.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -25,20 +24,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
-/**
- * One button of a connected group: its [label], or its [icon] with the label read out. [main] is the
- * one the group is for, on the primary colour; [weight] its share of the width at rest, [corner] its
- * corners at rest as a share of its height when they say something of their own (playing or paused).
- */
-class ConnectedAction(
-    val label: String,
-    @param:DrawableRes val icon: Int? = null,
-    val main: Boolean = false,
-    val weight: Float = 1f,
-    val corner: Float? = null,
-    val onClick: () -> Unit,
-)
 
 /**
  * [actions] side by side as one M3 Expressive connected group, [height] tall and as wide as it is

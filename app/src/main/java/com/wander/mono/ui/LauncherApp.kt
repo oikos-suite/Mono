@@ -55,7 +55,8 @@ import com.wander.mono.ui.widgets.WidgetsViewModel
 /**
  * Home, with the drawer and settings sliding over it, the bar under the thumb over home and the drawer
  * alike, the long-press sheets and the error snackbar. On a wide window ([rememberWideWindow]) the
- * drawer stands beside home instead, each with its own bar, and settings opens as a two-pane hub. Every overlay recedes what is under it the same way ([recede]).
+ * drawer stands beside home instead, each with its own bar, and settings opens as a two-pane hub.
+ * Every overlay recedes what is under it the same way ([recede]).
  */
 @Composable
 fun LauncherApp(
