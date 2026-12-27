@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.customActions
@@ -77,7 +79,9 @@ internal fun BarStrip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BarPicture(page)
-        Column(Modifier.weight(1f).graphicsLayer { alpha = words() }) { StripWords(page) }
+        Column(Modifier.weight(1f).wrapContentHeight(unbounded = true).graphicsLayer { alpha = words() }) {
+            StripWords(page)
+        }
         Row(
             Modifier.graphicsLayer { alpha = words() },
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -124,9 +128,10 @@ private fun TwoLines(first: String, second: String?) {
     SecondLine(second)
 }
 
+/** Left out when the user's text size leaves the bar no room for it: the open page still says it. */
 @Composable
 private fun SecondLine(text: String?) {
-    if (text.isNullOrBlank()) return
+    if (text.isNullOrBlank() || !fitsTwoLines()) return
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
@@ -134,6 +139,14 @@ private fun SecondLine(text: String?) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+}
+
+@Composable
+private fun fitsTwoLines(): Boolean {
+    val type = MaterialTheme.typography
+    return with(LocalDensity.current) {
+        type.titleMedium.lineHeight.toDp() + type.bodyMedium.lineHeight.toDp() <= BarHeight - 4.dp
+    }
 }
 
 @Composable
