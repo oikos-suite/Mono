@@ -16,6 +16,7 @@ public class Main extends Activity {
         super.onCreate(state);
         String what = getIntent().getStringExtra("what");
         if (what != null) show(what);
+        if (what != null) finish();
     }
 
     private void show(String what) {

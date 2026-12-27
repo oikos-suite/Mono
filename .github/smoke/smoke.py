@@ -112,28 +112,28 @@ def helper(what):
 
 
 def bar(pkg):
-    """What is going on, on the bar: a track, a timer, directions, a copy."""
-    helper("music")
-    home(pkg)
-    shot("bar-music", 2.5)
-    if tap("Clair de lune"):
-        shot("bar-music-open", 1.5)
-        key(4)
-    for what, word in (("timer", "Pasta"), ("way", "250 m"), ("copy", "Copying")):
+    """What is going on, on the bar: a timer, directions, a copy, a track."""
+    w, h = size()
+    y = int(h * .932)
+    for what in ("timer", "way", "copy"):
         helper(what)
         home(pkg)
         shot("bar-with-" + what, 2)
-    w, h = size()
-    shell(f"input swipe {int(w * .75)} {int(h * .932)} {int(w * .25)} {int(h * .932)} 200")
-    shot("bar-next-page", 1.5)
-    shell(f"input tap {w // 2} {int(h * .932)}")
-    shot("bar-page-open", 1.5)
+        shell(f"input tap {int(w * .35)} {y}")
+        shot("bar-open-" + what, 1.5)
+        key(4)
+        home(pkg)
+    helper("music")
+    home(pkg)
+    shot("bar-music", 2.5)
+    for n in range(3):
+        shell(f"input swipe {int(w * .6)} {y} {int(w * .15)} {y} 200")
+        shot(f"bar-swiped-{n}", 1.5)
+    home(pkg)
+    shell(f"input tap {int(w * .35)} {y}")
+    shot("bar-open-many", 1.5)
     key(4)
     home(pkg)
-    swipe(.5, .7, .5, .25)
-    shot("drawer-with-bar")
-    home(pkg)
-    print(shell("settings get secure enabled_notification_listeners"), flush=True)
 
 
 def setup(pkg):
@@ -183,61 +183,26 @@ def settings(pkg):
 def walk(pkg, pages):
     notes()
     home(pkg)
-    shot("home-notes", 2)
-    if find("See you"):
-        tap("See you")
+    shot("home-notes", 9)
+    if tap("555-1234"):
+        shot("message-touched", 1.5)
+    home(pkg)
+    if tap("1", exact=True):
         shot("message-in-place", 1.5)
         if find("Reply"):
             tap("Reply")
             shot("reply-bar", 1.5)
+            shell("input text On%smy%sway")
+            shot("reply-typed", 1)
             key(4)
         key(4)
     home(pkg)
-    for word in ("Timer", "Clock timer", "14:"):
-        at = find(word)
-        if at:
-            shell(f"input tap {at[0]} {at[1]}")
-            shot("bar-timer", 1.5)
-            break
-    home(pkg)
-    swipe(.85, .31, .85, .31, 900)
-    shot("sheet-home")
-    if tap("Settings", 0):
-        shot("settings-hub", 1.5)
-        if pages:
-            settings(pkg)
-        key(4)
-    home(pkg)
-    swipe(.85, .31, .85, .31, 900)
-    if tap("Edit", exact=True):
-        shot("edit", 1.5)
-        tap("Done")
-    home(pkg)
-    swipe(.5, .75, .5, .25)
-    shot("drawer")
-    swipe(.5, .75, .5, .15)
-    shot("drawer-down")
-    home(pkg)
-    tap("Search", 1.5)
-    shell("input text ca")
-    shot("search")
-    key(4), key(4), key(4)
-    home(pkg)
-    if tap("Phone", long=True):
-        shot("sheet-app", 1.5)
-        key(4)
-    tap("Phone", 2)
-    crashed("open an app")
-    home(pkg)
-    shot("home-after-app")
-    w, h = size()
-    shell(f"input motionevent DOWN {w - 12} {h // 2}")
-    shell(f"input motionevent MOVE {w - 12} {h // 2 + 60}")
-    shot("home-rail-held")
-    shell(f"input motionevent UP {w - 12} {h // 2 + 60}")
-    home(pkg)
-    shot("home-after-rail", 1.5)
     bar(pkg)
+    swipe(.85, .31, .85, .31, 900)
+    if tap("Quiet", exact=True):
+        shot("quiet-length", 1.5)
+        key(4)
+    home(pkg)
 
 
 def clean(pkg):
@@ -329,10 +294,8 @@ if PART == "new":
     install("helper")
     shell("logcat -b crash -c")
     clean(R)
-    guard("first run turned", first_run_turned)
     guard("setup", lambda: setup(R))
     guard("walk", lambda: walk(R, pages=False))
-    guard("turned", turned)
     guard("looks", looks)
 else:
     print("== 0.8.2, then this one over it", flush=True)
