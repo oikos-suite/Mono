@@ -28,7 +28,7 @@ data class ListControls(
     val categories: List<AppCategory> = emptyList(),
 )
 
-/** What the drawer's list options menu ([ListMenu]) and category chips change. */
+/** What the drawer's list options menu ([ListOptions]) and category chips change. */
 class DrawerListActions(
     val onProfile: (ProfileFilter) -> Unit,
     val onToggleCategories: () -> Unit,

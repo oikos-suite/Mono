@@ -22,8 +22,8 @@ import android.text.format.DateFormat as AndroidDateFormat
  * for the user's locale and 12/24-hour setting, styled and filtered by the user's clock settings.
  * Each line and pill opens what it names.
  * [compact] (a phone in landscape) trades the airy spacing and display size for list room;
- * [reachable] sits it low, over home's button. [hero] is how far the hero pull has grown it.
- * A long press on the clock runs [onClockOptions]. [player] goes under it all: the player under the clock.
+ * [reachable] sits it low, over the bar. [hero] is how far the hero pull has grown it.
+ * A long press on the clock runs [onClockOptions].
  */
 @Composable
 fun GlanceHeader(
@@ -34,12 +34,11 @@ fun GlanceHeader(
     simple: Boolean = false,
     hero: () -> Float = { 0f },
     onClockOptions: (() -> Unit)? = null,
-    player: @Composable () -> Unit = {},
     actions: GlanceActionsViewModel = viewModel(),
     alarms: AlarmDismissViewModel = viewModel(),
 ) {
     val taps = remember(actions) { actions.taps() }
-    GlanceContent(glance, taps, modifier, compact, reachable, simple, hero, alarms::dismissNext, onClockOptions, player)
+    GlanceContent(glance, taps, modifier, compact, reachable, simple, hero, alarms::dismissNext, onClockOptions)
 }
 
 /**
@@ -58,7 +57,6 @@ fun GlanceContent(
     hero: () -> Float = { 0f },
     onDismissAlarm: (() -> Unit)? = null,
     onClockOptions: (() -> Unit)? = null,
-    player: @Composable () -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
     // Re-read on every minute tick; flipping the setting also sends ACTION_TIME_CHANGED.
@@ -98,7 +96,6 @@ fun GlanceContent(
             GlancePills(glance, lines, withQuiet = true, taps, onDismissAlarm, timeSkeleton, centred)
         }
         HeroSummary(glance, summaryLines(lines), hero, timeSkeleton, taps, onDismissAlarm, centred)
-        player()
     }
 }
 

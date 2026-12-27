@@ -4,21 +4,22 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.ThemeViewModel
+import com.wander.mono.ui.bar.BarViewModel
 import com.wander.mono.ui.theme.isDark
 
 /**
- * The artwork colour (ARGB) home's scrim leans toward while the player under the clock is playing;
+ * The artwork colour (ARGB) home's scrim leans toward while something plays;
  * null when paused or stopped, with no artwork, with high contrast (nothing may soften the scrim's
  * job), or over "solid black wallpaper", where those pixels stay off. Both view models are the
- * activity's own, the ones home and the theme already read.
+ * activity's own, the ones the bar and the theme already read.
  */
 @Composable
 internal fun playerTint(
     highContrast: Boolean,
-    home: HomeViewModel = viewModel(),
+    bar: BarViewModel = viewModel(),
     themes: ThemeViewModel = viewModel(),
 ): Int? {
-    val player = home.player.collectAsStateWithLifecycle().value
+    val player = bar.player.collectAsStateWithLifecycle().value
     val theme = themes.theme.collectAsStateWithLifecycle().value
     val dark = theme?.mode?.isDark() == true
     // An unread theme leaves it untinted rather than guess.

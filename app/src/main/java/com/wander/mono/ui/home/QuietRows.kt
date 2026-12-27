@@ -1,25 +1,15 @@
 package com.wander.mono.ui.home
 
-import com.wander.mono.core.notifications.LiveActivityKind
 import com.wander.mono.core.quiet.QuietState
 import com.wander.mono.ui.components.AppBadge
 
 /**
- * Home in quiet mode: only the quiet favourites, without badges and, under a kept favourite, its
- * running timer or directions: useful, not distracting. The player under the clock stays (the user
- * started it). Every other live row (progress, previews, prompts, and any added later) is left out.
+ * Home in quiet mode: only the quiet favourites, without badges. Every live row (previews, prompts,
+ * and any added later) is left out; what helps with what the user is doing stays on the bar.
  */
 internal fun quietHomeRows(rows: List<HomeRow>, quiet: QuietState): List<HomeRow> {
     if (!quiet.enabled) return rows
-    val kept = rows.mapNotNullTo(HashSet()) { row -> (row as? HomeRow.App)?.app?.key?.takeIf { it in quiet.apps } }
-    return rows.mapNotNull { row ->
-        when (row) {
-            is HomeRow.App -> row.takeIf { it.app.key in kept }?.copy(badge = AppBadge.None)
-            is LiveActivityRow -> row.takeIf { it.app.key in kept && it.activity.kind in QUIET_LIVE_KINDS }
-            else -> null
-        }
-    }
+    return rows.filterIsInstance<HomeRow.App>()
+        .filter { it.app.key in quiet.apps }
+        .map { it.copy(badge = AppBadge.None) }
 }
-
-/** The live rows quiet mode keeps: they help with what the user is doing rather than pull them away. */
-private val QUIET_LIVE_KINDS = setOf(LiveActivityKind.Timer, LiveActivityKind.Navigation)

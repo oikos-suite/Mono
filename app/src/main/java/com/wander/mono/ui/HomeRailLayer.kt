@@ -6,13 +6,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.wander.mono.core.apps.LaunchableApp
+import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.components.rememberMonoHaptics
 import com.wander.mono.ui.drawer.DrawerUiState
 import com.wander.mono.ui.drawer.PrewarmIcons
 import com.wander.mono.ui.drawer.RailScrubStrip
 import com.wander.mono.ui.home.HeldLetterGroup
-import com.wander.mono.ui.home.HomeButtonRoom
 import com.wander.mono.ui.home.HomeRail
 import com.wander.mono.ui.home.HomeRailState
 
@@ -51,11 +51,11 @@ fun BoxScope.HomeRailLayer(
             modifier = Modifier.fadeBehindDrawer(drawerMotion),
         )
     }
-    HomeRail(rail, drawer.sections, drawer.railAtStart, bottomClearance = HomeButtonRoom) {
+    HomeRail(rail, drawer.sections, drawer.railAtStart, bottomClearance = BarRoom) {
         haptics.confirm()
         drawerMotion.openInPlace()
         onOpenDrawer()
     }
     // Last, so it is on top: a finger landing on the edge is the strip's, whatever shows there.
-    RailScrubStrip(rail.scrub, enabled, drawer.railAtStart, bottomClearance = HomeButtonRoom)
+    RailScrubStrip(rail.scrub, enabled, drawer.railAtStart, bottomClearance = BarRoom)
 }

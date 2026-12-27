@@ -1,13 +1,19 @@
 package com.wander.mono.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import com.wander.mono.ui.bar.BarPlace
 import com.wander.mono.ui.components.FollowDrag
 import com.wander.mono.ui.components.ReadableLayout
 
@@ -19,6 +25,32 @@ import com.wander.mono.ui.components.ReadableLayout
 fun rememberWideWindow(): Boolean {
     val size = LocalWindowInfo.current.containerSize
     return with(LocalDensity.current) { ReadableLayout.isWide(size.width.toDp(), size.height.toDp()) }
+}
+
+/**
+ * Home and the drawer side by side, each over its own [bar]: what is going on under home, the search
+ * under the drawer. A drag up on either goes to [pull].
+ */
+@Composable
+fun WidePanes(
+    home: @Composable () -> Unit,
+    drawer: @Composable () -> Unit,
+    bar: @Composable (BarSide, BarPlace, Modifier) -> Unit,
+    pull: FollowDrag,
+    covered: Boolean,
+) {
+    Row(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            home()
+            val place = BarPlace({ 0f }, inDrawer = false, pull, covered, liveOnly = true)
+            bar(BarSide.Home, place, Modifier.align(Alignment.BottomCenter))
+        }
+        Box(Modifier.weight(1f)) {
+            drawer()
+            val place = BarPlace({ 1f }, inDrawer = true, pull, covered)
+            bar(BarSide.Panel, place, Modifier.align(Alignment.BottomCenter))
+        }
+    }
 }
 
 /**

@@ -50,9 +50,10 @@ import kotlinx.coroutines.launch
 /**
  * The latest notification under its favourite, Niagara style: one small [PreviewLine] tucked under
  * the name. Tap expands it to "title · text" on two lines, its conversations and actions, and Reply
- * when the notification takes text (swiping its favourite right expands it too); a sideways swipe
- * dismisses it (when the shade would let it). Hidden content only says there is something new. For
- * TalkBack the swipe is a Dismiss action and opening an Open action on the text, the focusable node.
+ * when the notification takes text, which is typed on the bar (swiping its favourite right expands it
+ * too); a sideways swipe dismisses it (when the shade would let it). Hidden content only says there
+ * is something new. For TalkBack the swipe is a Dismiss action and opening an Open action on the text,
+ * the focusable node.
  */
 @Composable
 fun NotificationPreviewRow(
@@ -62,15 +63,14 @@ fun NotificationPreviewRow(
 ) {
     val replying by previews.replying.collectAsStateWithLifecycle()
     val expandedKey by previews.expanded.collectAsStateWithLifecycle()
-    val expanded = replying == row.key && row.preview.reply != null
+    val answering = replying == row.key
     val showsMore = expandedKey == row.key
     val scope = rememberCoroutineScope()
-    // Back closes the reply first, then the expansion (spec 8).
-    BackHandler(enabled = expanded) { previews.setReplying(row, open = false) }
-    BackHandler(enabled = showsMore && !expanded) { previews.setExpanded(row, open = false) }
+    // The bar takes back first while it holds a reply (spec 8).
+    BackHandler(enabled = showsMore && !answering) { previews.setExpanded(row, open = false) }
 
     // A newer notification starts with a fresh swipe state, even when the last one was swiped away.
-    // Only the state is keyed: the content stays, so a reply being typed keeps its text and focus.
+    // Only the state is keyed: the content stays, and updates in place.
     val swipe = key(row.preview.key) { rememberSwipeToDismissBoxState() }
     val dismissLabel = stringResource(R.string.preview_dismiss)
     val openLabel = stringResource(R.string.preview_open)
@@ -83,18 +83,17 @@ fun NotificationPreviewRow(
     SwipeToDismissBox(
         state = swipe,
         backgroundContent = {},
-        modifier = modifier.tuckUp(tuck),
-        gesturesEnabled = row.preview.isClearable && !expanded,
+        modifier = modifier.tuckUp(tuck).inViewWhile(answering),
+        gesturesEnabled = row.preview.isClearable && !answering,
         onDismiss = { if (!previews.dismiss(row)) scope.launch { swipe.reset() } },
     ) {
         PreviewContent(
             preview = row.preview,
-            expanded = expanded,
+            answering = answering,
             showsMore = showsMore,
             actions = actions,
             onToggleMore = { previews.setExpanded(row, open = !showsMore) },
-            onReplyToggle = { previews.setReplying(row, open = true) },
-            onSend = { previews.reply(row, it) },
+            onReply = { previews.setReplying(row, open = true) },
         ) {
             PreviewExpanded(
                 expansion = row.preview.expansion,
@@ -111,16 +110,15 @@ fun NotificationPreviewRow(
 @Composable
 private fun PreviewContent(
     preview: NotificationPreview,
-    expanded: Boolean,
+    answering: Boolean,
     showsMore: Boolean,
     actions: List<CustomAccessibilityAction>,
     onToggleMore: () -> Unit,
-    onReplyToggle: () -> Unit,
-    onSend: (String) -> Boolean,
+    onReply: () -> Unit,
     more: @Composable () -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
-    val open = showsMore || expanded
+    val open = showsMore || answering
     val toggleLabel = stringResource(if (showsMore) R.string.preview_collapse else R.string.preview_expand)
     val toggle = Modifier
         .clip(MaterialTheme.shapes.small)
@@ -133,7 +131,7 @@ private fun PreviewContent(
             .animateContentSize(motion.defaultSpatialSpec()),
     ) {
         if (open) {
-            PreviewHeadline(preview, expanded, onReplyToggle, toggle)
+            PreviewHeadline(preview, answering, onReply, toggle)
         } else {
             ProvideTextStyle(TextStyle().onWallpaper()) {
                 PreviewLine(preview, toggle.fillMaxWidth().padding(vertical = 2.dp))
@@ -146,13 +144,6 @@ private fun PreviewContent(
         ) {
             more()
         }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
-        ) {
-            ReplyField(hint = preview.reply?.hint, onSend = onSend, modifier = Modifier.padding(top = 4.dp))
-        }
     }
 }
 
@@ -160,8 +151,8 @@ private fun PreviewContent(
 @Composable
 private fun PreviewHeadline(
     preview: NotificationPreview,
-    expanded: Boolean,
-    onReplyToggle: () -> Unit,
+    answering: Boolean,
+    onReply: () -> Unit,
     toggle: Modifier,
 ) {
     val stacked = isLargeFontScale()
@@ -183,21 +174,21 @@ private fun PreviewHeadline(
                     .wrapContentHeight(Alignment.CenterVertically)
                     .padding(vertical = 4.dp),
             )
-            if (!stacked) ReplyButton(preview, expanded, onReplyToggle)
+            if (!stacked) ReplyButton(preview, answering, onReply)
         }
-        if (stacked) ReplyButton(preview, expanded, onReplyToggle, Modifier.align(Alignment.End))
+        if (stacked) ReplyButton(preview, answering, onReply, Modifier.align(Alignment.End))
     }
 }
 
 @Composable
 private fun ReplyButton(
     preview: NotificationPreview,
-    expanded: Boolean,
-    onReplyToggle: () -> Unit,
+    answering: Boolean,
+    onReply: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reply = preview.reply?.takeIf { !expanded } ?: return
-    TextButton(onClick = onReplyToggle, modifier = modifier) {
+    val reply = preview.reply?.takeIf { !answering } ?: return
+    TextButton(onClick = onReply, modifier = modifier) {
         Text(reply.label.ifBlank { stringResource(R.string.preview_reply) })
     }
 }

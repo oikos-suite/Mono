@@ -11,9 +11,7 @@
     <string name="digest_expand">Show notifications</string>
     <!-- The digest's close button, and TalkBack for tapping it when there is nothing to show. -->
     <string name="digest_dismiss">Dismiss</string>
-    <!-- Under the focused favourite: when its focus ends ("until 15:30"). -->
-    <string name="focus_until">Focused until %1$s</string>
-    <!-- Under the focused favourite, and in its sheet: ends the focus now. -->
+    <!-- In the focused favourite.s sheet: ends the focus now. -->
     <string name="focus_end">End focus</string>
     <!-- App sheet: dims every other row on home and hides their badges for an hour. -->
     <string name="sheet_focus_hour">Focus for 1 hour</string>

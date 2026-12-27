@@ -2,7 +2,6 @@ package com.wander.mono.ui.home
 
 import android.content.Context
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -27,6 +26,7 @@ import com.wander.mono.data.settings.IconMode
 import com.wander.mono.data.settings.LIST_POSITIONS
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.components.besidePreview
+import com.wander.mono.ui.drawer.listFadingEdges
 import com.wander.mono.ui.edit.HomeEditing
 import com.wander.mono.ui.edit.ReorderableFavorite
 import com.wander.mono.ui.edit.ReorderableWidget
@@ -38,7 +38,6 @@ import com.wander.mono.ui.home.folders.FolderViewModel
 import com.wander.mono.ui.home.folders.flattenFolders
 import com.wander.mono.ui.home.folders.folderMemberKeys
 import com.wander.mono.ui.home.folders.openFolders
-import com.wander.mono.ui.home.live.LiveActivityCard
 import com.wander.mono.ui.theme.schemeAnimateItem
 
 /**
@@ -48,8 +47,8 @@ import com.wander.mono.ui.theme.schemeAnimateItem
  * [lifted] favourites go first while headphones are connected or a routine is on, outside edit
  * mode only. The [pulse] favourite, just added, pulses once. Open folders show their favourites
  * under them, indented; edit mode shows every favourite on its own, in the saved order, folders
- * and all. The quiet digest leads once quiet mode ends; a focus dims every row but the focused
- * favourite's.
+ * and all. The quiet digest leads once quiet mode ends; a focus, or a reply being typed
+ * on the bar, dims every row but its favourite's.
  */
 @Composable
 internal fun HomeList(
@@ -61,7 +60,6 @@ internal fun HomeList(
     previews: NotificationPreviewViewModel,
     pulse: AppKey?,
     onPulsed: (AppKey) -> Unit,
-    contentPadding: PaddingValues,
     position: Int,
     onLaunch: (LaunchableApp, LaunchSource?) -> Unit,
     onLongPress: (LaunchableApp) -> Unit,
@@ -86,8 +84,11 @@ internal fun HomeList(
     )
     val swipes by extras.swipes.collectAsStateWithLifecycle()
     val overLimit by extras.overLimit.collectAsStateWithLifecycle()
-    // A focus sets the other rows back; edit mode shows none.
-    val focused = focusedApp(rows).takeUnless { editing.active }
+    // A reply on the bar sets every row but its app's back, as a focus does; edit mode shows no focus.
+    val focusedOn by focus.focused.collectAsStateWithLifecycle()
+    val replying by previews.replying.collectAsStateWithLifecycle()
+    val leading = replyingTo(rows, replying)?.app?.key
+        ?: focusedOnHome(rows, focusedOn).takeUnless { editing.active }
     val inline = rememberInlineShortcuts(listState, editing.active)
     // A preview lines up with its favourite's name, so it reads as that app's.
     val previewStart = favoriteRowMetrics(LocalRowDensity.current).labelStart(icons.mode != IconMode.TextOnly)
@@ -101,9 +102,8 @@ internal fun HomeList(
     val flat = rows?.let(::flattenFolders)
     LazyColumn(
         state = listState,
-        modifier = modifier.then(inline.outsideTouch),
+        modifier = modifier.then(inline.outsideTouch).listFadingEdges(listState),
         verticalArrangement = ListPlacement(placement),
-        contentPadding = contentPadding,
     ) {
         // The prompt row is not a favourite: the empty state shows until there is one.
         if (flat != null && !editing.active && flat.none { it is HomeRow.App }) {
@@ -127,7 +127,7 @@ internal fun HomeList(
             } else {
                 schemeAnimateItem()
             }
-            val animated = placed.focusDim(dimmedByFocus(row, focused))
+            val animated = placed.focusDim(dimmedByFocus(row, leading))
             when (row) {
                 is HomeRow.App -> ReorderableFavorite(
                     // Its preview row says what one notification is: no "1" beside the name.
@@ -163,10 +163,8 @@ internal fun HomeList(
                 )
                 HomeRow.ListenerPrompt -> ListenerPromptRow(onGrantAccess, animated)
                 is DigestRow -> DigestCard(row, icons, previews, contextual::digestSeen, animated)
-                is FocusRow -> FocusBar(row, focus::end, animated.padding(start = previewStart))
                 is NotificationRow -> NotificationPreviewRow(row, animated.padding(start = previewStart), previews)
                 is CalendarRow -> CalendarCard(row, onOpenEvent, animated)
-                is LiveActivityRow -> LiveActivityCard(row, icons, animated)
                 is WidgetHomeRow -> if (editing.active) {
                     ReorderableWidget(row, movable, flat.orEmpty(), editing, animated)
                 } else {

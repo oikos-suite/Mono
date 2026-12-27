@@ -17,9 +17,7 @@ import com.wander.mono.data.LauncherPrefs
 import com.wander.mono.data.LiveRowPrefs
 import com.wander.mono.data.LiveRowRef
 import com.wander.mono.data.WidgetPrefs
-import com.wander.mono.data.settings.HomeLookSettings
 import com.wander.mono.data.settings.PreviewSettings
-import com.wander.mono.data.settings.RowDensity
 import com.wander.mono.data.settings.SettingsStore
 import com.wander.mono.data.settings.liveActivityKinds
 import com.wander.mono.ui.sheet.AppRemovals
@@ -30,19 +28,17 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Edit mode's changes to the home list: order, removal, additions, per-app live rows, widgets,
- * row density and where the list sits.
+ * Edit mode's changes to the home list: order, removal, additions, per-app live rows and widgets.
  */
 @HiltViewModel
 class EditHomeViewModel @Inject constructor(
     catalog: AppCatalog,
     previews: NotificationPreviews,
-    private val settings: SettingsStore,
+    settings: SettingsStore,
     calendar: CalendarEvents,
     liveActivities: LiveActivities,
     private val prefs: LauncherPrefs,
@@ -68,17 +64,6 @@ class EditHomeViewModel @Inject constructor(
         liveRowToggles(shown, available, hidden)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
-    /** Where a short list sits, in percent of the free room above it; the toolbar's Position slider. */
-    val listPosition: StateFlow<Int> = settings[HomeLookSettings.ListPosition].stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        HomeLookSettings.ListPosition.default,
-    )
-
-    /** How roomy the favourite rows are, which the toolbar's Density button names. */
-    val density: StateFlow<RowDensity> = settings[HomeLookSettings.Density]
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeLookSettings.Density.default)
-
     /** Saves a drag: the favourites' new order, then each widget under the favourite now above it. */
     fun arrange(arrangement: HomeArrangement) = launch {
         prefs.reorderFavorites(arrangement.favorites)
@@ -97,13 +82,6 @@ class EditHomeViewModel @Inject constructor(
     fun resizeWidget(appWidgetId: Int, size: WidgetSize) = launch { widgets.resize(appWidgetId, size) }
 
     fun removeWidget(appWidgetId: Int) = launch { widgets.remove(appWidgetId) }
-
-    /** The next row density, so the user sees each in place (spec 4.6). */
-    fun cycleDensity() = launch {
-        settings.set(HomeLookSettings.Density, settings[HomeLookSettings.Density].first().next())
-    }
-
-    fun setListPosition(percent: Int) = launch { settings.set(HomeLookSettings.ListPosition, percent) }
 
     private fun launch(change: suspend () -> Unit) {
         viewModelScope.launch { change() }

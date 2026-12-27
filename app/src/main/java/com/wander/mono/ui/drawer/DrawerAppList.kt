@@ -22,13 +22,13 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.mono.R
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.core.apps.PrivateSpaceState
 import com.wander.mono.core.apps.WorkProfile
 import com.wander.mono.data.settings.DrawerSort
+import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.theme.schemeAnimateItem
 import kotlinx.coroutines.flow.first
@@ -38,12 +38,11 @@ import kotlinx.coroutines.launch
  * The listed apps in their groups (new apps, then letters; or by install age), with the letter rail
  * in A–Z order, then a card per work profile and the private space at the end; no private space
  * without [privateActions] (while picking an app for home, where private apps never go).
- * Bare, as Niagara's: the list runs from the top to the bottom of the screen, under the search
- * [dock] (its height over the navigation bar), its last rows scrolling clear of it; its ends give like
- * rubber and bounce back ([BounceOverscroll]). The rail runs down to the dock ([DrawerRail]), and a
- * jump puts its letter at the top. Category chips, when turned on in the list options, unfold just
- * above the dock. [listState] is the caller's, so the list keeps its place while search results show
- * instead.
+ * Bare, as Niagara's: the list runs from the top to the bottom of the screen, under the bar, its last
+ * rows scrolling clear of it; its ends give like rubber and bounce back ([BounceOverscroll]). The rail
+ * runs down to the bar ([DrawerRail]), and a jump puts its letter at the top, or the private space's
+ * card ([toPrivate]). Category chips, when turned on in the list options, unfold just above the bar.
+ * [listState] is the caller's, so the list keeps its place while search results show instead.
  * TalkBack gets a "Jump to" action per letter on the list itself. Rows rise in as the list first
  * shows, and its ends fade out while there is more to scroll to. While a finger holds a letter on the
  * rail, only that letter's apps stay; the rest fade out. Opened from a scrub on home that [landed] on a
@@ -60,8 +59,8 @@ internal fun DrawerAppList(
     onSetWorkPaused: (WorkProfile, Boolean) -> Unit,
     onLaunchApp: (LaunchableApp) -> Unit,
     onLongPress: (LaunchableApp) -> Unit,
-    dock: Dp,
     listState: LazyListState,
+    toPrivate: PrivateJump,
     modifier: Modifier = Modifier,
     landed: Int = RailLanding.NONE,
     onLanded: () -> Unit = {},
@@ -95,6 +94,7 @@ internal fun DrawerAppList(
             onLanded()
         }
     }
+    FollowPrivateJump(toPrivate, listState, state.groups.size + state.work.size)
     val letters = state.sections.size
     val bounce = rememberBounceOverscroll()
     val atStart = state.railAtStart
@@ -102,7 +102,7 @@ internal fun DrawerAppList(
     val sideEnd = if (!atStart && showRail) RAIL_WIDTH else 16.dp
     // Not the keyboard: the list and rail would re-measure, and the letters reflow, every frame it slides.
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val clear = navigationBottom + dock
+    val clear = navigationBottom + BarRoom
     // Turned on, the chips sit over the list's foot: its last rows scroll clear of them too.
     val chips = if (choices.showCategories && state.controls.categories.isNotEmpty()) CHIPS_ROOM else 0.dp
     Box(modifier.fillMaxSize()) {
@@ -157,5 +157,5 @@ internal fun DrawerAppList(
     }
 }
 
-/** The category chips' row, with its gap above the dock. */
+/** The category chips' row, with its gap above the bar. */
 private val CHIPS_ROOM = 56.dp

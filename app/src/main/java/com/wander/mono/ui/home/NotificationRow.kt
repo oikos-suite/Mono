@@ -21,3 +21,15 @@ internal fun withPreviews(rows: List<HomeRow>, previews: Map<PackageUser, Notifi
         if (row is HomeRow.App && preview != null) listOf(row, NotificationRow(row.app, preview)) else listOf(row)
     }
 }
+
+/** The row being replied to, by its key: under its favourite or in the quiet digest; null once it is gone. */
+internal fun replyingTo(rows: List<HomeRow>?, key: String?): NotificationRow? {
+    if (key == null) return null
+    return rows.orEmpty().firstNotNullOfOrNull { row ->
+        when (row) {
+            is NotificationRow -> row.takeIf { it.key == key }
+            is DigestRow -> row.previews.firstOrNull { it.key == key }
+            else -> null
+        }
+    }
+}

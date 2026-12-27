@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.wander.mono.R
 import com.wander.mono.data.settings.LIST_POSITIONS
 
-/** What the list position slider and edit mode's Position control call [percent]: top, bottom or between. */
+/** What the list position slider calls [percent]: top, bottom or between. */
 @Composable
 fun listPositionLabel(percent: Int): String = when (percent) {
     LIST_POSITIONS.first -> stringResource(R.string.list_position_top)

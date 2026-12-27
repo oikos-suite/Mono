@@ -5,10 +5,6 @@ enum class RowDensity(override val stored: String) : StoredEnum {
     Compact("compact"),
     Default("default"),
     Comfortable("comfortable"),
-    ;
-
-    /** The next density, back to the first after the last, for edit mode's Density button. */
-    fun next(): RowDensity = entries[(ordinal + 1) % entries.size]
 }
 
 object HomeLookSettings {
@@ -20,7 +16,7 @@ object HomeLookSettings {
     /** Home's row text in percent, on top of the system font size: it only ever grows. */
     val LabelScale = IntSetting("home_label_scale", default = 100, range = LABEL_SCALES)
 
-    /** One-handed: the clock moves down above home's button, so everything sits in thumb reach. */
+    /** One-handed: the clock moves down above the bar, so everything sits in thumb reach. */
     val Reachable = BooleanSetting("home_reachable_layout", default = false)
 
     /**

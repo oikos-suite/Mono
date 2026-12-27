@@ -22,22 +22,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wander.mono.ui.edit.EditToolbarClearance
-import com.wander.mono.ui.home.HomeButtonRoom
+import com.wander.mono.ui.bar.BarRoom
 
 /**
  * Mono's error and confirmation messages from [launcher], with their Undo where one is offered and
- * a reject haptic for failures, as a snackbar above the bottom inset and clear of what home keeps
- * at its foot: its round button, or the floating toolbar while [editing].
- * Over the drawer or settings ([overlayOpen]) nothing is there, so it sits on the inset itself.
+ * a reject haptic for failures, as a snackbar above the bottom inset and clear of the bar under home
+ * and the drawer. Over settings ([overSettings]) nothing is there, so it sits on the inset itself.
  */
 @Composable
 fun LauncherSnackbar(
     launcher: LauncherViewModel,
-    overlayOpen: Boolean,
-    editing: Boolean,
+    overSettings: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -60,7 +56,7 @@ fun LauncherSnackbar(
         }
     }
     val clearance by animateDpAsState(
-        snackbarClearance(overlayOpen, editing),
+        if (overSettings) 0.dp else BarRoom,
         MaterialTheme.motionScheme.defaultSpatialSpec(),
     )
     SnackbarHost(
@@ -75,11 +71,4 @@ fun LauncherSnackbar(
 /** A failure is felt as well as read (spec 6); the reject pattern only exists from Android 11. */
 private fun View.rejectHaptic() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) performHapticFeedback(HapticFeedbackConstants.REJECT)
-}
-
-/** How far above the bottom inset the snackbar sits, clear of home's dock or edit toolbar. */
-private fun snackbarClearance(overlayOpen: Boolean, editing: Boolean): Dp = when {
-    overlayOpen -> 0.dp
-    editing -> EditToolbarClearance
-    else -> HomeButtonRoom
 }

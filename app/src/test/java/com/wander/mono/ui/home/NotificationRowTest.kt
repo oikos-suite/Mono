@@ -40,11 +40,9 @@ class NotificationRowTest {
             is NotificationRow -> "preview:" + it.preview.text
             HomeRow.ListenerPrompt -> "prompt"
             is CalendarRow -> "calendar"
-            is LiveActivityRow -> "live"
             is WidgetHomeRow -> "widget"
             is HomeRow.Folder -> "folder"
             is DigestRow -> "digest"
-            is FocusRow -> "focus"
         }
     }
 

@@ -192,12 +192,16 @@ class DrawerViewModel @Inject constructor(
     /** A contact's Call, Message or Email action. */
     fun reach(hit: SearchHit.Person, how: ContactReach): HitOutcome = opener.reach(hit, how, query.value)
 
-    /** Searches remembered while the setting is on, offered as chips while the field is empty. */
+    /** Searches remembered while the setting is on, offered while the field is empty. */
     val recentSearches: StateFlow<List<RecentSearch>> = memory.recent
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun forgetRecent(search: RecentSearch) {
         viewModelScope.launch { memory.forget(search) }
+    }
+
+    fun forgetAllRecent() {
+        viewModelScope.launch { memory.forgetAll() }
     }
 
     /**

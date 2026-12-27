@@ -10,7 +10,7 @@ data class WidgetHomeRow(val widget: PlacedWidget) : HomeRow {
 
 /**
  * Puts the widgets into the assembled home list: each one under its favourite, after that
- * favourite's own live rows (notification preview, calendar, live activities) so they stay right
+ * favourite's own live rows (notification preview, calendar) so they stay right
  * under their app; widgets placed above the first favourite go first.
  */
 internal fun withWidgetRows(rows: List<HomeRow>, widgets: List<PlacedWidget>): List<HomeRow> {
@@ -33,5 +33,4 @@ internal fun withWidgetRows(rows: List<HomeRow>, widgets: List<PlacedWidget>): L
 }
 
 /** Live rows that sit right under the favourite they belong to. */
-private fun HomeRow.belongsToAppAbove(): Boolean =
-    this is NotificationRow || this is CalendarRow || this is LiveActivityRow
+private fun HomeRow.belongsToAppAbove(): Boolean = this is NotificationRow || this is CalendarRow

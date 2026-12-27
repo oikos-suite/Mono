@@ -25,7 +25,7 @@ class NotificationPreviewViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutableReplying = MutableStateFlow<String?>(null)
 
-    /** The [NotificationRow.key] whose reply field is open. */
+    /** The [NotificationRow.key] being replied to, on the bar. */
     val replying: StateFlow<String?> = mutableReplying.asStateFlow()
 
     private val mutableExpanded = MutableStateFlow<String?>(null)
@@ -54,6 +54,11 @@ class NotificationPreviewViewModel @Inject constructor(
     fun setReplying(row: NotificationRow, open: Boolean) {
         mutableReplying.value = if (open) row.key else mutableReplying.value.takeIf { it != row.key }
         if (open && mutableExpanded.value != row.key) mutableExpanded.value = null
+    }
+
+    /** The drawer or settings came over home: the bar is needed for something else. */
+    fun stopReplying() {
+        mutableReplying.value = null
     }
 
     fun fire(action: PreviewAction) {

@@ -20,8 +20,6 @@
     <string name="density_compact">Compact</string>
     <string name="density_default">Default</string>
     <string name="density_comfortable">Comfortable</string>
-    <!-- Edit toolbar button: "Row density: Compact". -->
-    <string name="edit_density">Row density: %1$s</string>
 
     <!-- Hiding an app -->
     <string name="action_undo">Undo</string>

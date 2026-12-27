@@ -19,20 +19,19 @@ class HomeContextTest {
     private fun owner(app: LaunchableApp) = PackageUser(app.key.packageName, app.key.userSerial)
 
     @Test
-    fun `a focus strips the other badges and puts its row under the favourite`() {
+    fun `a focus strips the other badges and sets the other rows back`() {
         val rows = listOf(HomeRow.App(mail, AppBadge.Dot), HomeRow.App(chat, AppBadge.Count(2)))
         val focused = withFocus(rows, Focus(chat.key, until = 1_000))
-        assertEquals(
-            listOf(HomeRow.App(mail, AppBadge.None), HomeRow.App(chat, AppBadge.Count(2)), FocusRow(chat.key, 1_000)),
-            focused,
-        )
-        assertEquals(chat.key, focusedApp(focused))
+        assertEquals(listOf(HomeRow.App(mail, AppBadge.None), HomeRow.App(chat, AppBadge.Count(2))), focused)
+        assertEquals(chat.key, focusedOnHome(focused, chat.key))
+        assertEquals(listOf(true, false), focused.map { dimmedByFocus(it, chat.key) })
     }
 
     @Test
     fun `a focus on an app not on home changes nothing`() {
         val rows = listOf(HomeRow.App(mail, AppBadge.Dot))
         assertEquals(rows, withFocus(rows, Focus(maps.key, until = 1_000)))
+        assertNull(focusedOnHome(rows, maps.key))
     }
 
     @Test

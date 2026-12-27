@@ -10,27 +10,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.wander.mono.ui.bar.BarState
+import com.wander.mono.ui.bar.closesOnPress
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.edit.HomeEditing
 import com.wander.mono.ui.home.HeroPull
-import com.wander.mono.ui.home.HomeButtonViewModel
 import com.wander.mono.ui.home.HomeLookViewModel
-import com.wander.mono.ui.home.HomePlayerSlot
 import com.wander.mono.ui.home.HomeScreen
 import com.wander.mono.ui.home.HomeScrimLayer
 import com.wander.mono.ui.home.HomeShellViewModel
 import com.wander.mono.ui.home.HomeViewModel
 import com.wander.mono.ui.home.ScrimEdges
-import com.wander.mono.ui.home.media.collapsesPlayerOutside
-import com.wander.mono.ui.home.rememberHomePlayerExpansion
 import com.wander.mono.ui.sheet.AppSheetViewModel
 import com.wander.mono.ui.widgets.WidgetsViewModel
 
 /**
  * Home wired to the launcher, the same over the whole window or as the wide layout's left pane.
  * [covered] is true while the drawer or settings hides it, so a just-added favourite pulses only
- * once home is in view again, and the player under the clock goes back to how it starts.
+ * once home is in view again. A press anywhere on it closes the [bar], open over its foot, and still
+ * does what it was for.
  */
 @Composable
 fun LauncherHome(
@@ -48,12 +46,11 @@ fun LauncherHome(
     gestureScroll: NestedScrollConnection,
     hero: HeroPull,
     scrimEdges: ScrimEdges,
+    bar: BarState,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
-    homeButton: HomeButtonViewModel = viewModel(),
 ) {
     val rows by home.rows.collectAsStateWithLifecycle()
-    val buttonApp by homeButton.app.collectAsStateWithLifecycle()
     val lifted by home.lifted.collectAsStateWithLifecycle()
     val justAdded by home.justAdded.collectAsStateWithLifecycle()
     val glance by home.glance.collectAsStateWithLifecycle()
@@ -61,8 +58,6 @@ fun LauncherHome(
     val shell by shellModel.shell.collectAsStateWithLifecycle()
     val doubleTapLock by gestures.doubleTapLock.collectAsStateWithLifecycle()
     val heroProgress = remember(hero) { { hero.progress } }
-    val player by home.player.collectAsStateWithLifecycle()
-    val expansion = rememberHomePlayerExpansion(listState, covered)
     HomeScreen(
         rows = rows,
         lifted = lifted,
@@ -80,7 +75,6 @@ fun LauncherHome(
         onGrantAccess = home::openListenerSettings,
         onOpenEvent = home::openEvent,
         onOpenDrawer = { launcher.openDrawer() },
-        onSearch = { launcher.openDrawer(focusSearch = true) },
         gestureScroll = gestureScroll,
         onDoubleTap = if (doubleTapLock) gestures::lockScreen else null,
         onHomeOptions = { launcher.showHomeOptions(true) },
@@ -88,16 +82,10 @@ fun LauncherHome(
         createWidgetView = widgets::createView,
         onWidgetLongPress = { widgets.showOptions(it.widget.placement.appWidgetId) },
         scrimEdges = scrimEdges,
-        // A press anywhere on home outside the expanded player collapses it.
-        modifier = modifier.collapsesPlayerOutside(expansion),
+        modifier = modifier.closesOnPress(bar),
         contentModifier = contentModifier,
         shell = shell,
         hero = heroProgress,
-        nowPlaying = { compact ->
-            HomePlayerSlot(player, expansion, home, icons, compact, onOptions = { launcher.showMediaSheet(true) })
-        },
-        buttonApp = buttonApp,
-        onChooseButton = { launcher.pickApp(PickTarget.HomeButton) },
     )
 }
 

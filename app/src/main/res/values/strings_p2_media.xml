@@ -5,8 +5,6 @@
 
     <!-- TalkBack: tapping the player's artwork, or its action, opens the app that plays. -->
     <string name="media_open_player">Open the player</string>
-    <!-- TalkBack: the app chip on the expanded player; %1$s is the app's name. -->
-    <string name="media_open_app">Open %1$s</string>
     <!-- Between the title and the artist on the player's one-line strip. -->
     <string name="media_title_separator" translatable="false">" · "</string>
 
@@ -15,6 +13,4 @@
     <string name="list_position_top">Top</string>
     <string name="list_position_bottom">Bottom</string>
     <string name="list_position_percent">%1$d%%</string>
-    <!-- Edit toolbar: the list position button and its slider; %1$s is where it sits now. -->
-    <string name="edit_position">List position: %1$s</string>
 </resources>
