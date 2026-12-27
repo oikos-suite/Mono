@@ -14,8 +14,8 @@ import androidx.compose.ui.util.lerp
  *   the drawer's own backdrop is the only scrim.
  * - settings: everything under it (home, and the drawer when opened from there) recedes as one
  *   and goes out of focus, under one dim ([overlayDim] of [overlayScrim]).
- * - a sheet: everything under it, settings included, recedes a little less; the sheet's own scrim,
- *   the same colour as [overlayScrim], is the only one.
+ * - a sheet: everything under it, settings included, recedes a little less, under one scrim,
+ *   [overlayScrim] again ([SheetStage]).
  * Each recedes by its overlay's cover, which a predictive back swipe hands back, so the swipe seeks
  * the whole stack at once. Scrims and dims are layers of their own that never recede, so no edge
  * of theirs shows as the layers shrink.

@@ -27,6 +27,7 @@ import com.wander.mono.ui.components.PressMorph
 import com.wander.mono.ui.components.expressivePress
 import com.wander.mono.ui.components.instantPress
 import com.wander.mono.ui.components.previewText
+import com.wander.mono.ui.components.sheet.iconOrigin
 import com.wander.mono.ui.home.FavoriteIconGap
 import com.wander.mono.ui.home.FavoriteRowInset
 import com.wander.mono.ui.home.HomeCardCorner
@@ -83,7 +84,7 @@ internal fun FolderRow(
         horizontalArrangement = Arrangement.spacedBy(FavoriteIconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FolderTile(row.apps, icons, open, metrics.iconSize)
+        FolderTile(row.apps.map { it.app.key }, icons, open, metrics.iconSize, Modifier.iconOrigin(row.id))
         Column(Modifier.weight(1f)) {
             Text(
                 row.name,

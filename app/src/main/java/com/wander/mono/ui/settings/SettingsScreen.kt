@@ -36,16 +36,18 @@ import kotlin.coroutines.cancellation.CancellationException
  * it (its scroll kept, nothing in it re-animated on return): the page opens out of a rounded card
  * as the hub steps back and dims; back (predictive, the page shrinking into that card and leaning
  * off the swiped edge as the hub comes forward, then fading on the swipe's own path) returns to
- * the hub, and back on the hub closes settings via [onBack]. The hub only dims, never blurs: text
+ * the hub, and back on the hub closes settings via [onBack]. Opened straight on a page ([start]), there
+ * is no hub to return to: back closes settings from there. The hub only dims, never blurs: text
  * coming back into focus as the page leaves would read as a flicker.
  */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    start: SettingsCategory? = null,
     settings: SettingsViewModel = viewModel(),
 ) {
-    var page by rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
+    var page by rememberSaveable { mutableStateOf(start) }
     // The page on screen: the open one, or the one still leaving after back.
     var shown by remember { mutableStateOf(page) }
     val scope = rememberCoroutineScope()
@@ -60,7 +62,7 @@ fun SettingsScreen(
     val fade = motion.defaultEffectsSpec<Float>()
     val open = page != null
     LaunchedEffect(open) { back.follow(open, spatial, fade) }
-    PredictiveBackHandler(enabled = open) { progress ->
+    PredictiveBackHandler(enabled = open && page != start) { progress ->
         try {
             progress.collect { back.swipe(it.progress, backLean(it.swipeEdge)) }
             page = null
@@ -100,7 +102,7 @@ fun SettingsScreen(
             key(showing) {
                 SettingsPage(
                     showing.title,
-                    onBack = { page = null },
+                    onBack = { if (showing == start) onBack() else page = null },
                     modifier = Modifier.backMorph({ back.morph }, { back.lean }, fade = { back.opacity }),
                 ) {
                     categoryPage(showing, settings)

@@ -108,7 +108,7 @@ fun LauncherBarLayer(
                 app = app.takeUnless { side == BarSide.Panel },
                 icons = icons,
                 onLaunch = opener::launch,
-                onChoose = { launcher.pickApp(PickTarget.HomeButton) },
+                onChoose = { launcher.showSheet(LauncherSheet.BarButton) },
             ),
             editing = BarEditing(
                 onAddApp = { launcher.pickApp(PickTarget.Favorite) },
@@ -126,10 +126,10 @@ fun LauncherBarLayer(
 /** What a long press on the bar's live part opens: the player's sheet, or the app's behind anything else. */
 private fun options(page: BarPage, launcher: LauncherViewModel, sheet: AppSheetViewModel) {
     when (page) {
-        is BarPage.Music -> launcher.showMediaSheet(true)
+        is BarPage.Music -> launcher.showSheet(LauncherSheet.Music)
         is BarPage.Live -> page.app?.let { sheet.show(it.key) }
         is BarPage.Focused -> sheet.show(page.app.key)
-        is BarPage.Quiet -> launcher.showHomeOptions(true)
+        is BarPage.Quiet -> launcher.showSheet(LauncherSheet.Home)
     }
 }
 
@@ -144,7 +144,7 @@ private fun DrawerListOptions(launcher: LauncherViewModel, drawer: DrawerViewMod
         actions = drawer.listActions,
         privateLocked = space?.locked,
         onPrivate = opener::openPrivateSpace,
-        onSettings = launcher::openSettings,
+        onSettings = { launcher.openSettings() },
     )
 }
 

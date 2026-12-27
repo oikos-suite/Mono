@@ -8,9 +8,4 @@
     <string name="sheet_short_unhide">Show</string>
     <string name="sheet_short_folder">Folder</string>
     <string name="sheet_short_take_out">Take out</string>
-    <string name="sheet_short_swipe_left">Swipe</string>
-    <string name="sheet_short_daily_limit">Limit</string>
-    <string name="sheet_short_mute">Mute</string>
-    <string name="sheet_short_headphones">Headphones</string>
-    <string name="sheet_short_lock">Lock</string>
 </resources>

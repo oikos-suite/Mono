@@ -27,23 +27,11 @@ import androidx.compose.ui.unit.dp
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.core.apps.WorkProfile
 import com.wander.mono.core.contacts.ContactReach
-import com.wander.mono.data.RecentSearch
 import com.wander.mono.ui.bar.BarRoom
 import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.components.readableColumn
 import com.wander.mono.ui.home.LocalWallpaperTextShadow
 import com.wander.mono.ui.theme.LocalHighContrast
-
-/** What the drawer is picking an app for, in words, and the way back to search instead of any app. */
-class DrawerPick(@param:StringRes val hint: Int, val onUseSearch: (() -> Unit)?)
-
-/** The remembered searches and what the list of them does: use one again, forget one, or all. */
-class DrawerRecents(
-    val searches: List<RecentSearch>,
-    val onUse: (String) -> Unit,
-    val onForget: (RecentSearch) -> Unit,
-    val onForgetAll: () -> Unit,
-)
 
 /**
  * All apps, alphabetical (or newest first), with the letter rail and category chips, and the work
@@ -53,6 +41,7 @@ class DrawerRecents(
  * and the best result sits right on it. Contacts in the results offer [onReach]'s actions. Drawn on
  * the background the user chose, an even veil that stays put and fades in with the drawer while only
  * the content rises, its blur following how far the drawer is [revealed].
+ * While it is picking an app for home, [pick] says what for.
  * A scrub of home's rail let go on a letter ([landing]) opens it at that letter.
  */
 @Composable
@@ -73,7 +62,7 @@ fun DrawerScreen(
     onSetWorkPaused: (WorkProfile, Boolean) -> Unit,
     onReach: (SearchHit.Person, ContactReach) -> Unit,
     modifier: Modifier = Modifier,
-    pick: DrawerPick? = null,
+    @StringRes pick: Int? = null,
     toPrivate: PrivateJump = PrivateJump.None,
     landing: RailLanding? = null,
 ) {
@@ -109,7 +98,7 @@ fun DrawerScreen(
                 .windowInsetsPadding(topAndSides)
                 .readableColumn(),
         ) {
-            if (pick != null) PickHint(pick.hint, pick.onUseSearch)
+            if (pick != null) PickHint(pick)
             Crossfade(
                 targetState = view,
                 modifier = Modifier.weight(1f).fillMaxWidth(),

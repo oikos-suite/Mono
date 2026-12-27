@@ -3,17 +3,11 @@ package com.wander.mono.ui.settings
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
@@ -78,36 +72,20 @@ fun BackupSection(backup: BackupViewModel = viewModel()) {
         }
     }
     if (choosingSeal) {
-        SealBackupDialog(
+        SealBackupSheet(
             onSeal = { passphrase ->
-                choosingSeal = false
                 backup.sealNextExport(passphrase)
                 picker { saveSealed.launch("${fileName()}.$SEALED_EXTENSION") }
             },
-            onPlain = {
-                choosingSeal = false
-                picker { save.launch("${fileName()}.json") }
-            },
+            onPlain = { picker { save.launch("${fileName()}.json") } },
             onDismiss = { choosingSeal = false },
         )
     }
-    sealed?.let { prompt -> OpenSealedDialog(prompt, onOpen = backup::openSealed, onDismiss = backup::cancelSealed) }
-    if (pending != null) RestoreDialog(onConfirm = backup::confirmRestore, onDismiss = backup::cancelRestore)
+    sealed?.let { prompt -> OpenSealedSheet(prompt, onOpen = backup::openSealed, onDismiss = backup::cancelSealed) }
+    if (pending != null) RestoreSheet(onConfirm = backup::confirmRestore, onDismiss = backup::cancelRestore)
 }
 
 private fun fileName() = "mono-backup-${LocalDate.now()}"
-
-@Composable
-private fun RestoreDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(painterResource(R.drawable.sym_upload), contentDescription = null) },
-        title = { Text(stringResource(R.string.backup_restore_title)) },
-        text = { Text(stringResource(R.string.backup_restore_text)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.backup_restore_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.backup_restore_cancel)) } },
-    )
-}
 
 private const val MIME_JSON = "application/json"
 

@@ -38,12 +38,6 @@ class DrawerOpener(
     /** The keyboard's action key: the top result, once it is the typed query's own. */
     fun launchTop() = drawer.withTopResult(picking, ::launch)
 
-    /** The bar's button goes back to search instead of opening any app. */
-    fun useSearch() {
-        button.useSearch()
-        launcher.closeDrawer()
-    }
-
     /** Straight to the private space's card, on the whole list whatever it showed. */
     fun openPrivateSpace() {
         search.end()

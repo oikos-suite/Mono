@@ -32,6 +32,7 @@ import com.wander.mono.ui.components.AppLabel
 import com.wander.mono.ui.components.PreviewLine
 import com.wander.mono.ui.components.besidePreview
 import com.wander.mono.ui.components.rememberRowAccent
+import com.wander.mono.ui.components.sheet.iconOrigin
 
 /**
  * An app in the drawer or in search results: icon and name, with what search matched in [name]
@@ -68,7 +69,7 @@ fun DrawerAppRow(
     ) {
         val archived = entry.app.archived
         val dim = Modifier.alpha(if (archived) ARCHIVED_ALPHA else 1f)
-        AppIcon(entry.app.key, icons, dim, size = RowIcon)
+        AppIcon(entry.app.key, icons, dim.iconOrigin(entry.app.key), size = RowIcon)
         Column(dim.weight(1f, fill = false)) {
             val preview = entry.preview.takeIf { note == null }
             AppLabel(entry.app, entry.badge.besidePreview(preview != null), style = rowTitleStyle(), name = name)

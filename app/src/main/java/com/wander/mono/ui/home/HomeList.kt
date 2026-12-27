@@ -27,7 +27,6 @@ import com.wander.mono.ui.drawer.listFadingEdges
 import com.wander.mono.ui.edit.HomeEditing
 import com.wander.mono.ui.edit.ReorderableWidget
 import com.wander.mono.ui.edit.isMovable
-import com.wander.mono.ui.home.folders.FolderOverlays
 import com.wander.mono.ui.home.folders.FolderRow
 import com.wander.mono.ui.home.folders.FolderViewModel
 import com.wander.mono.ui.home.folders.flattenFolders
@@ -86,7 +85,6 @@ internal fun HomeList(
         extras.recheckUsage()
         onStopOrDispose {}
     }
-    FolderOverlays(folders)
     // Edit mode, and the moves it saves, work on the favourites themselves, never on folders.
     val flat = rows?.let(::flattenFolders)
     LazyColumn(

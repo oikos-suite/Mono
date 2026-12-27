@@ -7,10 +7,8 @@ import android.os.Build
 import android.view.View
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,12 +16,17 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -35,14 +38,11 @@ private sealed interface Preview {
     data object Layout : Preview
 
     data class Icon(val image: ImageBitmap) : Preview
-
-    /** Not read yet: the entry keeps a preview's room, so the list does not jump when it arrives. */
-    data object Loading : Preview
 }
 
 /**
- * The provider's preview image, else (Android 12+, main profile) its preview layout, else its icon.
- * Empty room the provider's size while loading; nothing at all when the provider has none of these.
+ * The provider's preview image, else (Android 12+, main profile) its preview layout, else its icon, as
+ * large as it fits in the room it is given; nothing while it loads, or when the provider has none of these.
  */
 @Composable
 internal fun WidgetPreview(
@@ -52,32 +52,29 @@ internal fun WidgetPreview(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val preview by produceState<Preview?>(Preview.Loading, info) {
+    val preview by produceState<Preview?>(null, info) {
         value = withContext(Dispatchers.IO) { loadPreview(context, info, isMainProfile) }
     }
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
         when (val shown = preview) {
             is Preview.Picture -> Image(
                 shown.image,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.heightIn(max = MAX_PREVIEW_HEIGHT),
+                alignment = Alignment.CenterStart,
+                modifier = Modifier.fillMaxSize(),
             )
             Preview.Layout -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                AndroidView(
-                    factory = { createPreview(it, info) },
-                    modifier = Modifier.fillMaxWidth().height(layoutHeight(context, info)),
-                )
+                AndroidView(factory = { createPreview(it, info) }, modifier = Modifier.shrinkToFit(info.leastSize()))
             }
             is Preview.Icon -> Image(shown.image, contentDescription = null, modifier = Modifier.size(ICON_SIZE))
-            Preview.Loading -> Spacer(Modifier.height(layoutHeight(context, info)))
             null -> Unit
         }
     }
 }
 
 private fun loadPreview(context: Context, info: AppWidgetProviderInfo, isMainProfile: Boolean): Preview? {
-    val maxPx = (MAX_PREVIEW_HEIGHT.value * context.resources.displayMetrics.density * 2).toInt()
+    val maxPx = (MAX_PICTURE.value * context.resources.displayMetrics.density).toInt()
     val picture = info.loadPreviewImage(context, 0)
     // A preview layout is inflated with the package's resources as Mono's own profile sees them.
     val hasLayout = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && info.previewLayout != 0 && isMainProfile
@@ -99,11 +96,22 @@ private fun Drawable.scaledBitmap(maxPx: Int): ImageBitmap {
         .asImageBitmap()
 }
 
-/** The provider's minimum height, kept within what fits a picker entry. */
-private fun layoutHeight(context: Context, info: AppWidgetProviderInfo) =
-    (info.minHeight / context.resources.displayMetrics.density)
-        .coerceIn(MIN_LAYOUT_HEIGHT.value, MAX_PREVIEW_HEIGHT.value).dp
+/** The least room the provider asks for, in pixels: the size its preview layout is drawn for. */
+private fun AppWidgetProviderInfo.leastSize() = IntSize(minWidth.coerceAtLeast(1), minHeight.coerceAtLeast(1))
 
-private val MAX_PREVIEW_HEIGHT = 160.dp
-private val MIN_LAYOUT_HEIGHT = 72.dp
+/** Laid out at [size] as on home, then drawn as small as the room asks, rather than squeezed into it. */
+private fun Modifier.shrinkToFit(size: IntSize): Modifier = layout { measurable, room ->
+    val placeable = measurable.measure(Constraints.fixed(size.width, size.height))
+    val scale = minOf(1f, room.maxWidth / size.width.toFloat(), room.maxHeight / size.height.toFloat())
+    layout((size.width * scale).roundToInt(), (size.height * scale).roundToInt()) {
+        placeable.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0f)
+        }
+    }
+}
+
+/** The longer side of a picture kept in memory: a card's width, as sharp as any screen shows it. */
+private val MAX_PICTURE = 240.dp
 private val ICON_SIZE = 48.dp

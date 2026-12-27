@@ -49,11 +49,15 @@ import com.wander.mono.ui.components.readableColumn
 /**
  * Settings on a wide window: the hub's categories down the left, the chosen one's page beside
  * them, so moving between pages is one tap and never a back. Back closes settings ([onBack]); the
- * first category is open to start with.
+ * first category is open to start with, or the one asked for ([start]).
  */
 @Composable
-fun SettingsTwoPane(onBack: () -> Unit, settings: SettingsViewModel = viewModel()) {
-    var page by rememberSaveable { mutableStateOf(SettingsCategory.entries.first()) }
+fun SettingsTwoPane(
+    onBack: () -> Unit,
+    start: SettingsCategory = SettingsCategory.entries.first(),
+    settings: SettingsViewModel = viewModel(),
+) {
+    var page by rememberSaveable { mutableStateOf(start) }
     // Opened from the drawer's search field, the keyboard would otherwise stay up over the list.
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(keyboard) { keyboard?.hide() }

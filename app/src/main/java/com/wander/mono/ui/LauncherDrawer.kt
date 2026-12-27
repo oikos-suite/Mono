@@ -5,11 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
-import com.wander.mono.ui.bar.BarButtonViewModel
 import com.wander.mono.ui.components.AppIcons
-import com.wander.mono.ui.drawer.DrawerPick
 import com.wander.mono.ui.drawer.DrawerRecents
 import com.wander.mono.ui.drawer.DrawerScreen
 import com.wander.mono.ui.drawer.DrawerSearch
@@ -41,14 +38,12 @@ fun LauncherDrawer(
     unlockHidden: () -> Unit,
     modifier: Modifier = Modifier,
     landing: RailLanding? = null,
-    button: BarButtonViewModel = viewModel(),
 ) {
     val query by drawer.query.collectAsStateWithLifecycle()
     val state by drawer.state.collectAsStateWithLifecycle()
     val recent by drawer.recentSearches.collectAsStateWithLifecycle()
     val picking by launcher.picking.collectAsStateWithLifecycle()
     val goingPrivate by launcher.goingPrivate.collectAsStateWithLifecycle()
-    val buttonChosen by button.chosen.collectAsStateWithLifecycle()
     val privateActions = remember(drawer) { PrivateSpaceActions(drawer::setPrivateLocked, drawer::openPrivateSettings) }
     // Looking for something by name is no idle scroll through every app: quiet mode lets it through.
     val searching = search.isOpen || query.isNotEmpty()
@@ -72,10 +67,8 @@ fun LauncherDrawer(
             modifier = modifier,
             pick = picking?.let { target ->
                 when (target) {
-                    PickTarget.Favorite -> DrawerPick(R.string.edit_pick_hint, onUseSearch = null)
-                    // Once the button opens an app, it can go back to search.
-                    PickTarget.HomeButton ->
-                        DrawerPick(R.string.edit_pick_button_hint, (opener::useSearch).takeIf { buttonChosen })
+                    PickTarget.Favorite -> R.string.edit_pick_hint
+                    PickTarget.HomeButton -> R.string.edit_pick_button_hint
                 }
             },
             toPrivate = remember(goingPrivate) { PrivateJump(goingPrivate, launcher::reachedPrivateSpace) },

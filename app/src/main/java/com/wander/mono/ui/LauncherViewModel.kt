@@ -2,6 +2,7 @@ package com.wander.mono.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.wander.mono.ui.settings.SettingsCategory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -12,8 +13,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * What is open over home (drawer, settings, home options, the clock and media sheets; kept across
- * rotation and process death) and what a home press does. Settings opens over the drawer, so back
+ * What is open over home (drawer, settings, one of its own sheets; kept across rotation and process
+ * death) and what a home press does. Settings opens over the drawer, so back
  * from settings returns there.
  */
 @HiltViewModel
@@ -29,16 +30,15 @@ class LauncherViewModel @Inject constructor(
     /** The drawer is on its way to the private space's card, until it gets there. */
     val goingPrivate: StateFlow<Boolean> = savedState.getStateFlow(GOING_PRIVATE, false)
     val settingsOpen: StateFlow<Boolean> = savedState.getStateFlow(SETTINGS_OPEN, false)
-    val homeOptionsOpen: StateFlow<Boolean> = savedState.getStateFlow(HOME_OPTIONS_OPEN, false)
+
+    /** The page settings opened straight on, from what it is about; null for its hub. */
+    val settingsPage: StateFlow<SettingsCategory?> = savedState.getStateFlow(SETTINGS_PAGE, null)
+
+    /** The sheet of the launcher's own that is open; null when none is. */
+    val sheet: StateFlow<LauncherSheet?> = savedState.getStateFlow(SHEET, null)
 
     /** The day unfolded under the clock. */
     val dayOpen: StateFlow<Boolean> = savedState.getStateFlow(DAY_OPEN, false)
-
-    /** The clock's own sheet, from a long press on it: its face, live. */
-    val clockSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(CLOCK_SHEET_OPEN, false)
-
-    /** The player's sheet, from a long press on it on the bar. */
-    val mediaSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(MEDIA_SHEET_OPEN, false)
 
     /** Edit mode: favourites can be dragged and removed, and their live rows switched. */
     val editing: StateFlow<Boolean> = savedState.getStateFlow(EDITING, false)
@@ -82,23 +82,25 @@ class LauncherViewModel @Inject constructor(
     }
 
     fun setEditing(editing: Boolean) {
-        savedState[HOME_OPTIONS_OPEN] = false
+        savedState[SHEET] = null
         savedState[EDITING] = editing
     }
 
     /** Opens the drawer so the next app tapped goes to [target] instead of being launched. */
     fun pickApp(target: PickTarget) = openDrawer(picking = target)
 
-    fun openSettings() {
-        savedState[HOME_OPTIONS_OPEN] = false
+    /** Opens settings, straight on [page] when what was asked for is there. */
+    fun openSettings(page: SettingsCategory? = null) {
+        savedState[SHEET] = null
+        savedState[SETTINGS_PAGE] = page
         setAnimated(SETTINGS_OPEN, true)
     }
 
     fun closeSettings() = setAnimated(SETTINGS_OPEN, false)
 
-    /** The long-press options for home itself, opened from the clock or an empty spot. */
-    fun showHomeOptions(show: Boolean) {
-        savedState[HOME_OPTIONS_OPEN] = show
+    /** Opens [sheet] in place of the one that is open; null closes it. */
+    fun showSheet(sheet: LauncherSheet?) {
+        savedState[SHEET] = sheet
     }
 
     fun openDay() {
@@ -107,14 +109,6 @@ class LauncherViewModel @Inject constructor(
 
     fun toggleDay() {
         savedState[DAY_OPEN] = !dayOpen.value
-    }
-
-    fun showClockSheet(show: Boolean) {
-        savedState[CLOCK_SHEET_OPEN] = show
-    }
-
-    fun showMediaSheet(show: Boolean) {
-        savedState[MEDIA_SHEET_OPEN] = show
     }
 
     /**
@@ -142,9 +136,7 @@ class LauncherViewModel @Inject constructor(
         val wasOpen = drawerOpen.value || settingsOpen.value || editing.value || dayOpen.value
         closeDrawer()
         closeSettings()
-        showHomeOptions(false)
-        showClockSheet(false)
-        showMediaSheet(false)
+        showSheet(null)
         setEditing(false)
         savedState[DAY_OPEN] = false
         if (alreadyOnHome && !wasOpen) mutableScrollToTop.tryEmit(Unit)
@@ -160,10 +152,9 @@ class LauncherViewModel @Inject constructor(
         const val FOCUS_SEARCH = "focus_search"
         const val GOING_PRIVATE = "going_private"
         const val SETTINGS_OPEN = "settings_open"
-        const val HOME_OPTIONS_OPEN = "home_options_open"
+        const val SETTINGS_PAGE = "settings_page"
+        const val SHEET = "sheet"
         const val DAY_OPEN = "day_open"
-        const val CLOCK_SHEET_OPEN = "clock_sheet_open"
-        const val MEDIA_SHEET_OPEN = "media_sheet_open"
         const val EDITING = "editing"
         const val PICK_TARGET = "pick_target"
     }

@@ -64,7 +64,6 @@
     <string name="widget_picker_title">Widgets</string>
     <string name="widget_picker_empty">No installed app offers widgets</string>
     <string name="widget_picker_work_app">%1$s · %2$s</string>
-    <string name="widget_size">Size</string>
     <string name="widget_size_small">Small</string>
     <string name="widget_size_medium">Medium</string>
     <string name="widget_size_large">Large</string>
@@ -124,9 +123,9 @@
     <string name="settings_hidden_empty">No hidden apps</string>
 
     <!-- App usage -->
-    <string name="sheet_usage_under_minute">Today: under a minute</string>
-    <string name="sheet_usage_minutes">Today: %1$d min</string>
-    <string name="sheet_usage_hours">Today: %1$d h %2$d min</string>
+    <string name="sheet_usage_under_minute">Under a minute today</string>
+    <string name="sheet_usage_minutes">%1$d min today</string>
+    <string name="sheet_usage_hours">%1$d h %2$d min today</string>
 
     <string name="settings_backup">Backup</string>
     <string name="settings_backup_export">Save to a file</string>
@@ -192,8 +191,7 @@
     <string name="edit_remove">Remove from home</string>
     <string name="edit_move_to_top">Move to top</string>
     <string name="edit_pick_hint">Pick an app to add to home</string>
-    <string name="edit_pick_button_hint">Pick an app for home\'s button</string>
-    <string name="home_button_use_search">Use search</string>
+    <string name="edit_pick_button_hint">Pick an app for the round button</string>
     <string name="home_button_search">Search apps</string>
     <string name="home_button_app">Open %1$s</string>
     <string name="home_button_choose">Choose what this button opens</string>
@@ -202,12 +200,10 @@
 
     <!-- Rename -->
     <string name="sheet_rename">Rename</string>
-    <string name="sheet_headphones_top">First on home with headphones</string>
-    <string name="rename_title">Rename app</string>
-    <string name="rename_field">Name</string>
-    <string name="rename_original">Original name: %1$s</string>
+    <string name="sheet_headphones_top">First with headphones</string>
+    <string name="rename_field">Name on this phone</string>
     <string name="rename_save">Save</string>
-    <string name="rename_reset">Use original name</string>
+    <string name="rename_reset">Use “%1$s”</string>
     <string name="rename_cancel">Cancel</string>
 
     <!-- Errors -->

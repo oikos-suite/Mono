@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import com.wander.mono.core.apps.AppKey
 import com.wander.mono.data.settings.IconMode
 import com.wander.mono.ui.components.AppIcon
 import com.wander.mono.ui.components.AppIcons
-import com.wander.mono.ui.home.HomeRow
 import com.wander.mono.ui.theme.LocalIconMask
 import kotlin.math.roundToInt
 
@@ -31,12 +31,12 @@ import kotlin.math.roundToInt
  * icon. Decorative: the row names the folder.
  */
 @Composable
-internal fun FolderTile(apps: List<HomeRow.App>, icons: AppIcons, open: Boolean, size: Dp) {
+internal fun FolderTile(apps: List<AppKey>, icons: AppIcons, open: Boolean, size: Dp, modifier: Modifier = Modifier) {
     if (icons.mode == IconMode.TextOnly) return
     val mini = size * MINI_FRACTION
     val gap = size * GAP_FRACTION
     Box(
-        Modifier
+        modifier
             .size(size)
             .clip(folderShape(open))
             .background(MaterialTheme.colorScheme.secondaryContainer),
@@ -45,7 +45,7 @@ internal fun FolderTile(apps: List<HomeRow.App>, icons: AppIcons, open: Boolean,
         Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
             apps.take(PREVIEWED).chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    pair.forEach { AppIcon(it.app.key, icons, size = mini) }
+                    pair.forEach { AppIcon(it, icons, size = mini) }
                 }
             }
         }

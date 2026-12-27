@@ -6,12 +6,12 @@ import com.wander.mono.core.apps.AppCatalog
 import com.wander.mono.core.apps.AppKey
 import com.wander.mono.core.apps.LaunchableApp
 import com.wander.mono.data.HomeButtonApp
+import com.wander.mono.data.LauncherPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,16 +24,18 @@ import kotlinx.coroutines.launch
 class BarButtonViewModel @Inject constructor(
     private val choice: HomeButtonApp,
     catalog: AppCatalog,
+    prefs: LauncherPrefs,
 ) : ViewModel() {
     /** The app the button opens now; null means search. */
     val app: StateFlow<LaunchableApp?> = combine(choice.stored, catalog.apps) { key, apps ->
         key?.let { chosen -> apps?.firstOrNull { it.key == chosen } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    /** An app is chosen, listed or not: the pick screen offers to go back to search. */
-    val chosen: StateFlow<Boolean> = choice.stored
-        .map { it != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+    /** What its sheet offers besides search: the favourites on home, and the app it opens now if it is not one. */
+    val offered: StateFlow<List<LaunchableApp>> = combine(prefs.favorites, catalog.apps, app) { favorites, apps, now ->
+        val installed = apps.orEmpty().associateBy { it.key }
+        (favorites.mapNotNull(installed::get) + listOfNotNull(now)).distinctBy { it.key }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun choose(app: AppKey) {
         viewModelScope.launch { choice.set(app) }

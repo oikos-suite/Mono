@@ -1,6 +1,7 @@
 package com.wander.mono.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ListItem
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -32,11 +33,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wander.mono.R
 import com.wander.mono.core.system.BundledWallpaper
 import com.wander.mono.core.system.WallpaperTarget
-import com.wander.mono.ui.components.MonoSheet
 import com.wander.mono.ui.components.PressMorph
-import com.wander.mono.ui.components.SegmentedColumn
 import com.wander.mono.ui.components.expressivePress
 import com.wander.mono.ui.components.instantPress
+import com.wander.mono.ui.components.sheet.MonoSheet
+import com.wander.mono.ui.components.sheet.SheetColumn
+import com.wander.mono.ui.components.sheet.SheetOption
+import com.wander.mono.ui.components.sheet.SheetOptions
+import com.wander.mono.ui.components.sheet.SheetTitle
 
 /**
  * Mono's bundled wallpapers as a row of previews; a tap asks where it goes (home, lock or both
@@ -54,7 +58,11 @@ fun WallpapersSection(looks: LooksViewModel = viewModel()) {
         }
     }
     picked?.let { wallpaper ->
-        WallpaperTargetSheet(onDismiss = { picked = null }) { target -> looks.setWallpaper(wallpaper, target) }
+        WallpaperTargetSheet(
+            wallpaper,
+            onDismiss = { picked = null },
+            onPick = { target -> looks.setWallpaper(wallpaper, target) },
+        )
     }
 }
 
@@ -84,24 +92,34 @@ private fun WallpaperTile(wallpaper: BundledWallpaper, onClick: () -> Unit) {
     }
 }
 
-/** Where the picked wallpaper goes; the sheet slides away before it is set. */
+/** Where the picked wallpaper goes, under a phone wearing it; the sheet slides away over it being set. */
 @Composable
-private fun WallpaperTargetSheet(onDismiss: () -> Unit, onPick: (WallpaperTarget) -> Unit) {
+private fun WallpaperTargetSheet(
+    wallpaper: BundledWallpaper,
+    onDismiss: () -> Unit,
+    onPick: (WallpaperTarget) -> Unit,
+) {
     MonoSheet(onDismissRequest = onDismiss) { dismiss ->
-        Text(
-            stringResource(R.string.wallpaper_set_on),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        SegmentedColumn(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)) {
-            WallpaperTarget.entries.forEach { target ->
-                ListItem(
-                    colors = settingRowColors(),
-                    modifier = Modifier.clickable(role = Role.Button) { dismiss { onPick(target) } },
-                ) {
-                    Text(stringResource(target.label()))
-                }
+        SheetColumn {
+            Box(
+                Modifier
+                    .padding(bottom = 14.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .border(4.dp, MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(PreviewCorner))
+                    .padding(4.dp)
+                    .size(PreviewWidth, PreviewHeight)
+                    .clip(RoundedCornerShape(PreviewCorner - 4.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            ) {
+                WallpaperThumbnail(wallpaper.image, PreviewWidth, Modifier.fillMaxSize())
             }
+            SheetTitle(stringResource(wallpaper.label), stringResource(R.string.wallpaper_set_on))
+            SheetOptions(
+                WallpaperTarget.entries.map { target ->
+                    SheetOption(stringResource(target.label())) { dismiss { onPick(target) } }
+                },
+                columns = WallpaperTarget.entries.size,
+            )
         }
     }
 }
@@ -116,3 +134,7 @@ private fun WallpaperTarget.label(): Int = when (this) {
 private val TileWidth = 96.dp
 private val TileHeight = 200.dp
 private val TileCorner = 26.dp
+
+private val PreviewWidth = 118.dp
+private val PreviewHeight = 210.dp
+private val PreviewCorner = 30.dp

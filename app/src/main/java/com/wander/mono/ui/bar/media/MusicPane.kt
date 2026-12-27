@@ -75,11 +75,15 @@ private fun MusicHead(media: PlayingMedia, controls: MediaControls, modifier: Mo
 /** Where the media is heard; a tap opens the system's output switcher for the playing app. */
 @Composable
 private fun OutputButton(output: AudioOutput, onSwitch: () -> Unit) {
-    val label = when (output) {
-        is AudioOutput.Local -> stringResource(R.string.media_output_named, output.name)
-        AudioOutput.Remote -> stringResource(R.string.media_output_named, stringResource(R.string.media_output_remote))
-    }
+    val label = stringResource(R.string.media_output_named, outputName(output))
     FilledTonalIconButton(onClick = onSwitch) { Icon(painterResource(R.drawable.sym_headphones), label) }
+}
+
+/** What the output is called: the headphones' or speaker's own name, or another device. */
+@Composable
+internal fun outputName(output: AudioOutput): String = when (output) {
+    is AudioOutput.Local -> output.name
+    AudioOutput.Remote -> stringResource(R.string.media_output_remote)
 }
 
 /** The swipe to skip, for the directions the session can skip. */

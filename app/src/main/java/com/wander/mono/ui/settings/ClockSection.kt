@@ -30,61 +30,63 @@ import com.wander.mono.ui.theme.clockStyle
 
 /** The clock's face: font, weight, size, layout, alignment and how the date reads. */
 @Composable
-fun ClockSection(settings: SettingsViewModel) {
+fun ClockSection(settings: SettingsViewModel) = SettingsGroup(R.string.settings_clock) { ClockRows(settings) }
+
+/** The rows of [ClockSection], which the clock's own sheet shows too. */
+@Composable
+internal fun ClockRows(settings: SettingsViewModel) {
     val font = settings.collect(ClockSettings.Font) ?: return
-    SettingsGroup(R.string.settings_clock) {
-        ClockFontRow(settings, font)
-        if (font.isVariable) {
-            SliderSetting(
-                settings,
-                ClockSettings.Weight,
-                title = R.string.settings_clock_weight,
-                step = CLOCK_WEIGHT_STEP,
-                icon = R.drawable.sym_format_bold,
-                range = weightStops(font),
-            ) { it.toString() }
-        }
+    ClockFontRow(settings, font)
+    if (font.isVariable) {
         SliderSetting(
             settings,
-            ClockSettings.Size,
-            title = R.string.settings_clock_size,
-            step = CLOCK_SIZE_STEP,
-            icon = R.drawable.sym_format_size,
+            ClockSettings.Weight,
+            title = R.string.settings_clock_weight,
+            step = CLOCK_WEIGHT_STEP,
+            icon = R.drawable.sym_format_bold,
+            range = weightStops(font),
         ) { it.toString() }
-        ChoiceSetting(
-            settings,
-            ClockSettings.Style,
-            R.string.settings_clock_style,
-            R.drawable.sym_view_agenda,
-        ) { style ->
-            when (style) {
-                ClockStyle.Default -> R.string.settings_clock_style_default
-                ClockStyle.Stacked -> R.string.settings_clock_style_stacked
-                ClockStyle.Small -> R.string.settings_clock_style_small
-            }
+    }
+    SliderSetting(
+        settings,
+        ClockSettings.Size,
+        title = R.string.settings_clock_size,
+        step = CLOCK_SIZE_STEP,
+        icon = R.drawable.sym_format_size,
+    ) { it.toString() }
+    ChoiceSetting(
+        settings,
+        ClockSettings.Style,
+        R.string.settings_clock_style,
+        R.drawable.sym_view_agenda,
+    ) { style ->
+        when (style) {
+            ClockStyle.Default -> R.string.settings_clock_style_default
+            ClockStyle.Stacked -> R.string.settings_clock_style_stacked
+            ClockStyle.Small -> R.string.settings_clock_style_small
         }
-        ChoiceSetting(
-            settings,
-            ClockSettings.Alignment,
-            R.string.settings_clock_alignment,
-            R.drawable.sym_format_align_center,
-        ) { alignment ->
-            when (alignment) {
-                ClockAlignment.Start -> R.string.settings_clock_align_start
-                ClockAlignment.Center -> R.string.settings_clock_align_center
-            }
+    }
+    ChoiceSetting(
+        settings,
+        ClockSettings.Alignment,
+        R.string.settings_clock_alignment,
+        R.drawable.sym_format_align_center,
+    ) { alignment ->
+        when (alignment) {
+            ClockAlignment.Start -> R.string.settings_clock_align_start
+            ClockAlignment.Center -> R.string.settings_clock_align_center
         }
-        val locale = LocalConfiguration.current.locales[0]
-        val today = remember { System.currentTimeMillis() }
-        ChoiceTextSetting(
-            settings,
-            ClockSettings.Date,
-            R.string.settings_clock_date,
-            R.drawable.sym_today,
-            wrap = true,
-        ) {
-            remember(it, locale) { format(today, it.skeleton, locale) }
-        }
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    val today = remember { System.currentTimeMillis() }
+    ChoiceTextSetting(
+        settings,
+        ClockSettings.Date,
+        R.string.settings_clock_date,
+        R.drawable.sym_today,
+        wrap = true,
+    ) {
+        remember(it, locale) { format(today, it.skeleton, locale) }
     }
 }
 

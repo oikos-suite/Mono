@@ -17,8 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Folders on home: which are open, the options sheet of one, and the name dialog, for a new
- * folder (from an app's options) or a rename. What is open survives rotation.
+ * Folders on home: which are open, and the options sheet of one. What is open survives rotation.
  */
 @HiltViewModel
 class FolderViewModel @Inject constructor(
@@ -41,11 +40,6 @@ class FolderViewModel @Inject constructor(
     ) { id, all -> all.firstOrNull { it.id == id } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    private val mutableNaming = MutableStateFlow<FolderNaming?>(null)
-
-    /** The name dialog's purpose, while it is open. */
-    val naming: StateFlow<FolderNaming?> = mutableNaming.asStateFlow()
-
     fun toggle(id: String) = setOpen(if (id in mutableOpen.value) mutableOpen.value - id else mutableOpen.value + id)
 
     /** Closes the folder holding [app], once the app is launched from it, so home is tidy on return. */
@@ -58,28 +52,13 @@ class FolderViewModel @Inject constructor(
         savedState[OPTIONS] = id
     }
 
-    /** Names a new folder that will hold [app]. */
-    fun startNewFolder(app: AppKey) {
-        mutableNaming.value = FolderNaming.New(app)
+    /** A new folder called [name] in place of [app], which goes in it; a blank name changes nothing. */
+    fun create(name: String, app: AppKey) {
+        viewModelScope.launch { store.create(name, app) }
     }
 
-    fun startRename(folder: HomeFolder) {
-        mutableNaming.value = FolderNaming.Rename(folder)
-    }
-
-    fun dismissNaming() {
-        mutableNaming.value = null
-    }
-
-    /** Saves the dialog's [name]; a blank one changes nothing. */
-    fun saveName(naming: FolderNaming, name: String) {
-        dismissNaming()
-        viewModelScope.launch {
-            when (naming) {
-                is FolderNaming.New -> store.create(name, naming.app)
-                is FolderNaming.Rename -> store.rename(naming.folder.id, name)
-            }
-        }
+    fun rename(id: String, name: String) {
+        viewModelScope.launch { store.rename(id, name) }
     }
 
     fun addTo(id: String, app: AppKey) {
@@ -106,11 +85,4 @@ class FolderViewModel @Inject constructor(
         const val OPTIONS = "folder_options"
         const val STOP_TIMEOUT_MS = 5_000L
     }
-}
-
-/** What the folder name dialog is for. */
-sealed interface FolderNaming {
-    data class New(val app: AppKey) : FolderNaming
-
-    data class Rename(val folder: HomeFolder) : FolderNaming
 }

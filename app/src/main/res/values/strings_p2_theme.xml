@@ -32,10 +32,10 @@
     <string name="wallpaper_dune">Dune</string>
     <string name="wallpaper_mist">Mist</string>
     <string name="wallpaper_sage">Sage</string>
-    <string name="wallpaper_set_on">Set wallpaper on</string>
+    <string name="wallpaper_set_on">Apply this wallpaper to</string>
     <string name="wallpaper_target_home">Home screen</string>
     <string name="wallpaper_target_lock">Lock screen</string>
-    <string name="wallpaper_target_both">Home and lock screens</string>
+    <string name="wallpaper_target_both">Both</string>
     <string name="wallpaper_applied">Wallpaper set</string>
     <string name="wallpaper_failed">Couldn\'t set the wallpaper</string>
     <string name="wallpaper_not_allowed">This device doesn\'t allow changing the wallpaper</string>

@@ -15,6 +15,4 @@
     <string name="focus_end">End focus</string>
     <!-- App sheet: dims every other row on home and hides their badges for an hour. -->
     <string name="sheet_focus_hour">Focus for 1 hour</string>
-    <!-- App sheet, short label of the focus button. -->
-    <string name="sheet_short_focus">Focus</string>
 </resources>

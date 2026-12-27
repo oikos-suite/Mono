@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App sheet: the app lock. -->
-    <string name="sheet_lock">Lock with screen lock</string>
+    <string name="sheet_lock">Lock</string>
     <!-- Spoken for the small lock after a locked app's name. -->
     <string name="sheet_locked">Locked</string>
 
@@ -21,7 +21,7 @@
     </plurals>
     <string name="backup_seal_mismatch">The passphrases don\'t match</string>
     <string name="backup_seal_confirm">Encrypt and save</string>
-    <string name="backup_seal_skip">No passphrase</string>
+    <string name="backup_seal_skip">Save without a passphrase</string>
 
     <!-- Encrypted backups: restoring. -->
     <string name="backup_open_title">Encrypted backup</string>

@@ -3,6 +3,7 @@ package com.wander.mono.ui.sheet
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.mono.core.apps.AppKey
+import com.wander.mono.data.CustomLabels
 import com.wander.mono.data.FavoriteSwipes
 import com.wander.mono.data.HomeFolder
 import com.wander.mono.data.HomeFolders
@@ -23,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * How an app's options shape home: its folder, its swipe left, its notifications on home and its
+ * How an app's options shape home: its name, its folder, its swipe left, its notifications on home and its
  * daily limit. Kept apart from [AppSheetViewModel], which owns what the sheet is about.
  */
 @HiltViewModel
@@ -32,6 +33,7 @@ class AppSheetStructureViewModel @Inject constructor(
     private val swipes: FavoriteSwipes,
     private val muted: MutedApps,
     private val limits: UsageLimits,
+    private val labels: CustomLabels,
     settings: SettingsStore,
 ) : ViewModel() {
     // Eager: the sheet opens with its rows already there, not a frame later.
@@ -53,6 +55,11 @@ class AppSheetStructureViewModel @Inject constructor(
     /** Keeps the sheet open, so the switch is seen to change. */
     fun setMuted(app: AppKey, muted: Boolean) {
         viewModelScope.launch { this@AppSheetStructureViewModel.muted.setMuted(app, muted) }
+    }
+
+    /** Null or blank goes back to the app's own name. */
+    fun rename(app: AppKey, name: String?) {
+        viewModelScope.launch { labels.setLabel(app, name) }
     }
 
     fun setLimit(app: AppKey, minutes: Int?) {

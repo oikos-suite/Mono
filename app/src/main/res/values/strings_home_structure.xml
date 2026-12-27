@@ -18,19 +18,14 @@
     <string name="folder_name_field">Folder name</string>
     <string name="folder_create">Create</string>
 
-    <!-- App options: home's structure -->
-    <string name="sheet_add_to_folder">Add to folder…</string>
     <!-- %1$s is the folder's name. -->
     <string name="sheet_take_out_of_folder">Take out of %1$s</string>
-    <string name="sheet_swipe_left">Swipe left…</string>
-    <string name="sheet_mute_on_home">Hide notifications on home</string>
-    <string name="sheet_daily_limit">Daily limit…</string>
+    <string name="sheet_mute_on_home">Mute on home</string>
     <string name="sheet_page_folder">Add to folder</string>
     <string name="sheet_page_swipe_left">Swipe left</string>
     <string name="sheet_page_daily_limit">Daily limit</string>
     <string name="sheet_new_folder">New folder</string>
     <!-- A choice named by the user or an app: a folder, a shortcut, a time. -->
-    <string name="sheet_choice" translatable="false">%1$s</string>
     <string name="swipe_nothing">Nothing</string>
     <string name="limit_none">No limit</string>
     <string name="limit_minutes">%1$d min</string>

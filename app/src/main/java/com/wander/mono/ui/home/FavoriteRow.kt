@@ -27,6 +27,7 @@ import com.wander.mono.ui.components.AppIcons
 import com.wander.mono.ui.components.AppLabel
 import com.wander.mono.ui.components.Unfold
 import com.wander.mono.ui.components.previewText
+import com.wander.mono.ui.components.sheet.iconOrigin
 import com.wander.mono.ui.theme.secondaryTextColor
 import com.wander.mono.ui.theme.textAlpha
 
@@ -65,7 +66,7 @@ internal fun FavoriteRow(
         horizontalArrangement = Arrangement.spacedBy(FavoriteIconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(row.app.key, icons, size = metrics.iconSize)
+        AppIcon(row.app.key, icons, Modifier.iconOrigin(row.app.key), metrics.iconSize)
         Column(Modifier.weight(1f)) {
             AppLabel(app = row.app, badge = AppBadge.None, style = metrics.labelStyle().onWallpaper())
             RowLine(lineOf(row).takeUnless { messagesOpen })

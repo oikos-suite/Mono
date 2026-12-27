@@ -1,14 +1,13 @@
 package com.wander.mono.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -24,11 +23,12 @@ import com.wander.mono.ui.bar.BarButtonViewModel
 import com.wander.mono.ui.bar.BarPlace
 import com.wander.mono.ui.bar.rememberBarState
 import com.wander.mono.ui.components.AppIcons
-import com.wander.mono.ui.components.SheetBack
 import com.wander.mono.ui.components.depthScrim
 import com.wander.mono.ui.components.outOfFocus
 import com.wander.mono.ui.components.rememberCredentialPrompt
 import com.wander.mono.ui.components.rememberPullUpConnection
+import com.wander.mono.ui.components.sheet.SheetHost
+import com.wander.mono.ui.components.sheet.SheetStage
 import com.wander.mono.ui.drawer.DrawerViewModel
 import com.wander.mono.ui.drawer.RailLanding
 import com.wander.mono.ui.drawer.rememberDrawerSearch
@@ -44,10 +44,10 @@ import com.wander.mono.ui.home.givesWayToHeldLetter
 import com.wander.mono.ui.home.rememberHeroConnection
 import com.wander.mono.ui.home.rememberHeroPull
 import com.wander.mono.ui.quiet.QuietViewModel
+import com.wander.mono.ui.settings.SettingsCategory
 import com.wander.mono.ui.settings.SettingsScreen
 import com.wander.mono.ui.settings.SettingsTwoPane
 import com.wander.mono.ui.sheet.AppSheetViewModel
-import com.wander.mono.ui.sheet.RenameViewModel
 import com.wander.mono.ui.theme.LocalReducedMotion
 import com.wander.mono.ui.widgets.WidgetsViewModel
 import kotlinx.coroutines.launch
@@ -67,7 +67,6 @@ fun LauncherApp(
     drawer: DrawerViewModel = viewModel(),
     sheet: AppSheetViewModel = viewModel(),
     edit: EditHomeViewModel = viewModel(),
-    rename: RenameViewModel = viewModel(),
     quiet: QuietViewModel = viewModel(),
     widgets: WidgetsViewModel = viewModel(),
     gestures: GestureViewModel = viewModel(),
@@ -78,7 +77,7 @@ fun LauncherApp(
     val swipeDown by gestures.swipeDown.collectAsStateWithLifecycle()
     val focusSearch by launcher.focusSearch.collectAsStateWithLifecycle()
     val settingsOpen by launcher.settingsOpen.collectAsStateWithLifecycle()
-    val sheetOpen = anySheetOpen(launcher, sheet, rename, widgets)
+    val settingsPage by launcher.settingsPage.collectAsStateWithLifecycle()
     val overlaysAnimate by launcher.overlaysAnimate.collectAsStateWithLifecycle()
     val rows by home.rows.collectAsStateWithLifecycle()
     val query by drawer.query.collectAsStateWithLifecycle()
@@ -120,12 +119,8 @@ fun LauncherApp(
         hero,
     )
     val settings = rememberOverlayPresence(settingsOpen)
-    val motion = MaterialTheme.motionScheme
-    val sheetCover by animateFloatAsState(
-        if (sheetOpen) 1f else 0f,
-        if (sheetOpen) motion.defaultSpatialSpec() else motion.fastSpatialSpec(),
-    )
-    val sheetBack = remember { SheetBack() }
+    val sheets = remember { SheetHost() }
+    SideEffect { sheets.animates = overlaysAnimate }
 
     val reducedMotion = LocalReducedMotion.current
     LaunchedEffect(launcher, reducedMotion) {
@@ -169,14 +164,13 @@ fun LauncherApp(
     }
     // The blur is motion of its own: with motion reduced, what is under settings only dims.
     val settingsDim = depthScrim(overlayScrim(), blur = !reducedMotion)
-    val sheetDepth = { coverOf(sheetCover, sheetBack.progress) }
-    Box(Modifier.fillMaxSize().onSizeChanged { drawerMotion.travel = it.height * TRAVEL_FRACTION }) {
+    SheetStage(sheets, Modifier.onSizeChanged { drawerMotion.travel = it.height * TRAVEL_FRACTION }) {
         // Scrims never scale with the layers they lie on, so no edge of theirs shows as those recede.
         LauncherHomeScrim(
             homeLookModel, shellModel, editing.active, scrimEdges, homeList, wide,
             if (wide) Modifier else Modifier.fadeBehindDrawer(drawerMotion),
         )
-        Box(Modifier.fillMaxSize().recede(sheetDepth, OverlayLevel.Sheet)) {
+        Box(Modifier.fillMaxSize().recede(sheets::cover, OverlayLevel.Sheet)) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -233,15 +227,19 @@ fun LauncherApp(
         }
         Spacer(Modifier.fillMaxSize().overlayDim(settings::cover, settingsDim))
         // Receding under a sheet as the layers under it do, in step.
-        Box(Modifier.fillMaxSize().recede(sheetDepth, OverlayLevel.Sheet)) {
+        Box(Modifier.fillMaxSize().recede(sheets::cover, OverlayLevel.Sheet)) {
             SettingsLayer(settings, settingsOpen, animateExit = overlaysAnimate, onBack = launcher::closeSettings) {
                 // Hidden apps unlocked in settings (its list, a backup) stay open only until it closes.
                 DisposableEffect(Unit) { onDispose(drawer::relockHidden) }
-                if (wide) SettingsTwoPane(launcher::closeSettings) else SettingsScreen(launcher::closeSettings)
+                if (wide) {
+                    SettingsTwoPane(launcher::closeSettings, settingsPage ?: SettingsCategory.Home)
+                } else {
+                    SettingsScreen(launcher::closeSettings, start = settingsPage)
+                }
             }
         }
         LauncherSnackbar(launcher, overSettings = settingsOpen, Modifier.align(Alignment.BottomCenter))
+        LauncherSheets(launcher, sheet, quiet, widgets, gestures, homeIcons)
     }
-    LauncherSheets(launcher, sheet, rename, quiet, widgets, homeIcons, sheetBack)
     AppLockGate()
 }
