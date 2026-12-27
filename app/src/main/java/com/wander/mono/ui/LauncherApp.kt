@@ -225,7 +225,13 @@ fun LauncherApp(
         Spacer(Modifier.fillMaxSize().overlayDim(settings::cover, settingsDim))
         // Receding under a sheet as the layers under it do, in step.
         Box(Modifier.fillMaxSize().recede(sheets::cover, OverlayLevel.Sheet)) {
-            SettingsLayer(settings, settingsOpen, animateExit = overlaysAnimate, onBack = launcher::closeSettings) {
+            SettingsLayer(
+                settings,
+                settingsOpen,
+                animateExit = overlaysAnimate,
+                touched = { sheets.origins.touched },
+                onBack = launcher::closeSettings,
+            ) {
                 // Hidden apps unlocked in settings (its list, a backup) stay open only until it closes.
                 DisposableEffect(Unit) { onDispose(drawer::relockHidden) }
                 LauncherSettings(launcher, opener, homeIcons, wide, settingsPage)

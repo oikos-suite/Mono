@@ -8,20 +8,23 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import com.wander.mono.ui.components.backResistance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * How much of a full-screen overlay (settings) is in: [presence] 0 to 1 as it enters and leaves,
- * and [back], how far a predictive back swipe has taken it. Both drive the overlay and, through
- * [cover], the layers under it, so a back swipe seeks one transition: the overlay gives way and
- * what is under it comes forward together. A committed swipe leaves [back] where it was, so the
- * overlay leaves from where the finger took it.
+ * How much of a surface that takes the whole window (settings, one of its pages) is in: [presence] 0 to 1
+ * as it enters and leaves, from [origin] and back to it, and [back], how far a predictive back swipe has
+ * taken it. Both drive the overlay and, through [cover], the layers under it, so a back swipe seeks one
+ * transition: the overlay gives way and what is under it comes forward together. A committed swipe leaves
+ * [back] where it was, so the overlay leaves from where the finger took it.
  */
 @Stable
 class OverlayPresence internal constructor(open: Boolean, private val scope: CoroutineScope) {
@@ -30,6 +33,14 @@ class OverlayPresence internal constructor(open: Boolean, private val scope: Cor
         private set
 
     var back by mutableFloatStateOf(0f)
+        private set
+
+    /** Which way the last back swipe pulled it (`backLean`). */
+    var lean by mutableFloatStateOf(0f)
+        private set
+
+    /** The bounds in the window of what opened it, which it grows out of; null when unknown. */
+    var origin by mutableStateOf<Rect?>(null)
         private set
 
     internal lateinit var enterSpec: FiniteAnimationSpec<Float>
@@ -44,10 +55,17 @@ class OverlayPresence internal constructor(open: Boolean, private val scope: Cor
     /** How much the overlay covers the layers under it: they recede by this much. */
     val cover: Float get() = coverOf(shown, back)
 
-    /** The view model opened or closed it; [animated] false when Mono was off screen. */
-    fun follow(open: Boolean, animated: Boolean) {
+    /** Any of it is on screen. */
+    val isSeen: Boolean get() = presence > 0f
+
+    /**
+     * It was opened, out of [from], or closed; [animated] false when Mono was off screen. Closing, it is
+     * gone the moment it is back in its origin: the end of the spring would only flash it there again.
+     */
+    fun follow(open: Boolean, animated: Boolean, from: Rect? = null) {
         if (open == target) return
         target = open
+        if (open) origin = from
         animation?.cancel()
         // Each opening starts whole, whatever the last back swipe left.
         if (open) {
@@ -61,13 +79,18 @@ class OverlayPresence internal constructor(open: Boolean, private val scope: Cor
         animation = scope.launch {
             animate(presence, if (open) 1f else 0f, animationSpec = if (open) enterSpec else exitSpec) { value, _ ->
                 presence = value
+                if (!open && value <= 0f) {
+                    presence = 0f
+                    cancel()
+                }
             }
         }
     }
 
-    fun swipeBack(progress: Float) {
+    fun swipeBack(progress: Float, towards: Float) {
         backSettle?.cancel()
         back = progress
+        lean = towards
     }
 
     /** The swipe was abandoned: the overlay grows back. */
