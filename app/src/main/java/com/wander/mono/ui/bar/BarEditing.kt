@@ -41,7 +41,7 @@ internal fun EditContent(editing: BarEditing) {
         Spacer(Modifier.weight(1f))
         Button(
             editing.onDone,
-            Modifier.heightIn(min = TOOL_HEIGHT),
+            modifier = Modifier.heightIn(min = TOOL_HEIGHT),
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.edit_done)) }
     }
